@@ -328,6 +328,62 @@ func (s *Store) getSessionDump(ctx context.Context, query string, args ...any) (
 	return dump, true, nil
 }
 
+// legacySessionDumpSummary is the focus summary of a dump imported from a
+// legacy tw-flow session note, which carries no focus section of its own.
+const legacySessionDumpSummary = "legacy session note"
+
+// insertLegacySessionDump stores one legacy session note as the next dump of
+// its session, unless the session already holds a legacy dump, so a repeated
+// import adds nothing. The note keeps its free text: it has none of the fixed
+// dump sections. An acknowledged note becomes a read dump; any other note is
+// pending and resume delivers it.
+func insertLegacySessionDump(ctx context.Context, tx *sql.Tx, projectID string, sessionID string, content string, acknowledgedAt string, createdAt string) error {
+	var existing int
+	if err := tx.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM session_dumps
+		WHERE project_id = ? AND session_id = ? AND origin = 'legacy'
+	`, projectID, sessionID).Scan(&existing); err != nil {
+		return fmt.Errorf("check legacy session dump %s: %w", sessionID, err)
+	}
+	if existing > 0 {
+		return nil
+	}
+	blob, size, checksum, err := encodeSessionDump(content)
+	if err != nil {
+		return err
+	}
+	var rowScope string
+	err = tx.QueryRowContext(ctx, `
+		SELECT scope FROM sessions WHERE project_id = ? AND session_id = ?
+	`, projectID, sessionID).Scan(&rowScope)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return fmt.Errorf("resolve legacy session scope %s: %w", sessionID, err)
+	}
+	scope := scopeLabel(focusScopeFor(sessionID, rowScope))
+	status := task.SessionDumpPending
+	if acknowledgedAt != "" {
+		status = task.SessionDumpRead
+	}
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO session_dumps
+			(id, project_id, session_id, scope, sequence, status, created_at,
+			 delivered_at, acknowledged_at, focus_summary, content_encoding,
+			 content_blob, content_size, content_sha256, updated_at, origin)
+		VALUES (
+			?, ?, ?, ?,
+			(SELECT COALESCE(MAX(sequence), 0) + 1 FROM session_dumps
+			 WHERE project_id = ? AND session_id = ?),
+			?, ?, '', ?, ?, ?, ?, ?, ?, ?, 'legacy'
+		)
+	`, newUUID(), projectID, sessionID, scope,
+		projectID, sessionID,
+		status, createdAt, acknowledgedAt, legacySessionDumpSummary, sessionDumpEncoding,
+		blob, size, checksum, createdAt); err != nil {
+		return fmt.Errorf("import legacy session note %s: %w", sessionID, err)
+	}
+	return nil
+}
+
 func encodeSessionDump(content string) ([]byte, int64, string, error) {
 	plain := []byte(content)
 	checksum := sha256.Sum256(plain)

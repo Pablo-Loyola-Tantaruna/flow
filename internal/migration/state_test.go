@@ -8,6 +8,7 @@ import (
 
 	"github.com/jacazul-ai/flow/internal/migration"
 	"github.com/jacazul-ai/flow/internal/storage/sqlite"
+	"github.com/jacazul-ai/flow/internal/task"
 )
 
 func TestLegacyStateMapsFocusAndSessionNote(t *testing.T) {
@@ -73,8 +74,8 @@ func TestLegacyStateMapsFocusAndSessionNote(t *testing.T) {
 	if loaded.FocusedTaskID != firstUUID || len(loaded.PlansOfInterest) != 1 {
 		t.Fatalf("loaded focus = %#v, want task and interest", loaded)
 	}
-	note, found, err := store.GetSessionNote(context.Background(), "project-alpha", "global")
-	if err != nil || !found || note.AcknowledgedAt == "" {
-		t.Fatalf("loaded note = %#v, found=%t, err=%v; want acknowledged note", note, found, err)
+	dump, found, err := store.GetLatestSessionDump(context.Background(), "project-alpha", "global", task.ScopeGlobal)
+	if err != nil || !found || dump.Status != task.SessionDumpRead || dump.AcknowledgedAt == "" {
+		t.Fatalf("loaded dump = %#v, found=%t, err=%v; want the acknowledged legacy note as a read dump", dump, found, err)
 	}
 }

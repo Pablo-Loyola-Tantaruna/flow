@@ -190,8 +190,8 @@ func TestGooseAdoptsLegacyV1Schema(t *testing.T) {
 	).Scan(&version); err != nil {
 		t.Fatalf("read adopted Goose version: %v", err)
 	}
-	if version != 17 {
-		t.Fatalf("adopted Goose version = %d, want 17", version)
+	if version != 18 {
+		t.Fatalf("adopted Goose version = %d, want 18", version)
 	}
 	for _, column := range []string{"started_at", "completed_at", "disposition", "priority", "urgency", "wait_until", "position", "bucket"} {
 		var count int
@@ -243,8 +243,8 @@ func TestOpenAppliesAllGooseMigrations(t *testing.T) {
 	).Scan(&version); err != nil {
 		t.Fatalf("read goose version: %v", err)
 	}
-	if version != 17 {
-		t.Fatalf("goose version = %d, want 17", version)
+	if version != 18 {
+		t.Fatalf("goose version = %d, want 18", version)
 	}
 	var migrationIssues int
 	if err := db.QueryRow(

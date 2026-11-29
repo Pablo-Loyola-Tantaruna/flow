@@ -214,7 +214,15 @@ provider has eleven ordered migration steps:
 8. focus plan interests;
 9. workflow history;
 10. task order;
-11. initiative and task metadata.
+11. initiative and task metadata;
+12. task tags;
+13. task buckets;
+14. migration issues;
+15. session dump history;
+16. migration origins;
+17. session scope;
+18. session dump origin, which tells native dumps from legacy session notes
+    imported as a session's first dump.
 
 The provider uses its own version table and keeps the application silent by
 default.

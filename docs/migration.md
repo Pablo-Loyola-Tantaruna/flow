@@ -348,7 +348,7 @@ case: a legacy silo exists and the project has no flow database yet.
 - `MigrateOptions.LegacyDataDir` is the optional, read-only copy of the legacy
   state directory, exactly as `--legacy-data-dir`: its `focus.json`,
   `focus-<session>.json`, and session notes become native focus, sessions, and
-  handoff notes. Empty imports no focus or sessions. Session problems arrive in
+  each session's first dump. Empty imports no focus or sessions. Session problems arrive in
   `Issues` as `session <id>: …`.
 - A dry-run creates nothing. Apply builds the database at a staging path,
   writes the records and the `migration_origins` mark in one transaction, and
@@ -385,7 +385,7 @@ The importer must cover these source values without losing identity:
 | dates | normalized native dates, with warnings/errors for invalid values |
 | annotations | structured annotations with source timestamps |
 | stored tags | relational native tags; virtual tags are not persisted |
-| focus/session files | native focus, sessions, and session notes |
+| focus/session files | native focus and sessions; each legacy session note becomes the session's first dump |
 | caches | nothing; caches are derived and discarded |
 
 The source UUID map and numeric-ID map must be built before dependency edges are

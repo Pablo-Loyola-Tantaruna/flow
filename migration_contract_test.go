@@ -340,6 +340,59 @@ func TestMigrationTransfersFocusAndSessionNote(t *testing.T) {
 	}
 }
 
+func TestMigrationImportsLegacySessionNotesAsFirstDump(t *testing.T) {
+	harness := testharness.NewHarness(t, "project-alpha", "pending-session")
+	reader := *harness
+	reader.SessionID = "read-session"
+	beta := *harness
+	beta.ProjectID = "project-beta"
+	source := harness.WriteFile(t, "source.json", []byte(`[
+  {"uuid": "11111111-1111-4111-8111-111111111111", "project": "parity",
+   "description": "Imported focus task", "status": "pending"}
+]`))
+	legacyDir := filepath.Join(harness.Root, "legacy")
+	if err := os.MkdirAll(legacyDir, 0o700); err != nil {
+		t.Fatalf("create legacy state directory: %v", err)
+	}
+	files := map[string]string{
+		"focus-pending-session.json":      `{"focused_plan": "parity"}`,
+		"focus-read-session.json":         `{"focused_plan": "parity"}`,
+		"session-note-pending-session.md": "Pick up the imported task.\n",
+		"session-note-read-session.md":    "Already handled.\nacknowledged: 2026-10-01T10:00:00Z\n",
+	}
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(legacyDir, name), []byte(content), 0o600); err != nil {
+			t.Fatalf("write legacy %s: %v", name, err)
+		}
+	}
+	for range 2 {
+		if output, err := runFlow(t, harness, "migrate", "taskwarrior", "--source", source, "--legacy-data-dir", legacyDir, "--apply"); err != nil {
+			t.Fatalf("apply legacy session migration: %v\n%s", err, output)
+		}
+	}
+
+	output, err := runFlow(t, harness, "session", "dumps")
+	if err != nil || strings.Count(output, "\n") != 1 || !strings.Contains(output, " pending ") || !strings.Contains(output, "legacy session note") {
+		t.Fatalf("pending session dumps = %q, err %v; want one pending legacy dump", output, err)
+	}
+	output, err = runFlow(t, harness, "session", "resume")
+	if err != nil || !strings.Contains(output, "Pick up the imported task.") {
+		t.Fatalf("pending session resume = %q, err %v; want the legacy note", output, err)
+	}
+	output, err = runFlow(t, &reader, "session", "dumps")
+	if err != nil || strings.Count(output, "\n") != 1 || !strings.Contains(output, " acknowledged ") {
+		t.Fatalf("read session dumps = %q, err %v; want one acknowledged legacy dump", output, err)
+	}
+	output, err = runFlow(t, &reader, "session", "resume")
+	if err != nil || strings.Contains(output, "Already handled.") || !strings.Contains(output, "already acknowledged") {
+		t.Fatalf("read session resume = %q, err %v; want no replay", output, err)
+	}
+	output, err = runFlow(t, &beta, "session", "dumps", "--all")
+	if err != nil || !strings.Contains(output, "No session dumps found.") {
+		t.Fatalf("beta session dumps = %q, err %v; want no imported dump", output, err)
+	}
+}
+
 func TestMigrationMakesLegacySessionsVisibleInNativeList(t *testing.T) {
 	harness := testharness.NewHarness(t, "project-alpha", "pending-session")
 	source := harness.WriteFile(t, "source.json", []byte(`[

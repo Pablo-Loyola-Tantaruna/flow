@@ -244,20 +244,12 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 		if note.ProjectID != bundle.ProjectID || note.SessionID == "" {
 			return task.ImportResult{}, fmt.Errorf("session note %q crosses import project boundary", note.SessionID)
 		}
-		updatedAt := note.UpdatedAt
-		if updatedAt == "" {
-			updatedAt = timestamp()
+		createdAt := note.UpdatedAt
+		if createdAt == "" {
+			createdAt = timestamp()
 		}
-		if _, err := tx.ExecContext(ctx, `
-			INSERT INTO session_notes
-				(project_id, session_id, content, acknowledged_at, updated_at)
-			VALUES (?, ?, ?, ?, ?)
-			ON CONFLICT (project_id, session_id) DO UPDATE SET
-				content = excluded.content,
-				acknowledged_at = excluded.acknowledged_at,
-				updated_at = excluded.updated_at
-		`, note.ProjectID, note.SessionID, note.Content, note.AcknowledgedAt, updatedAt); err != nil {
-			return task.ImportResult{}, fmt.Errorf("import session note %s: %w", note.SessionID, err)
+		if err := insertLegacySessionDump(ctx, tx, note.ProjectID, note.SessionID, note.Content, note.AcknowledgedAt, createdAt); err != nil {
+			return task.ImportResult{}, err
 		}
 	}
 

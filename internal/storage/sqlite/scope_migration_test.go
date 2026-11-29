@@ -28,6 +28,8 @@ func TestSessionScopeMigrationBackfillsExistingRows(t *testing.T) {
 		t.Fatalf("open database: %v", err)
 	}
 	for _, statement := range []string{
+		"ALTER TABLE session_dumps DROP COLUMN origin",
+		"DELETE FROM goose_db_version WHERE version_id = 18",
 		"DROP INDEX session_dumps_lookup_idx",
 		"CREATE INDEX session_dumps_lookup_idx ON session_dumps (project_id, session_id, sequence)",
 		"ALTER TABLE session_dumps DROP COLUMN scope",
@@ -47,8 +49,8 @@ func TestSessionScopeMigrationBackfillsExistingRows(t *testing.T) {
 	db.Close()
 
 	openStore(t, path)
-	if version := currentSchemaVersion(t, path); version != 17 {
-		t.Fatalf("schema version = %d, want 17", version)
+	if version := currentSchemaVersion(t, path); version != 18 {
+		t.Fatalf("schema version = %d, want 18", version)
 	}
 	db, err = sql.Open("sqlite", path)
 	if err != nil {

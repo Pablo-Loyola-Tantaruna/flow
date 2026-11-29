@@ -221,10 +221,17 @@ func (s *Store) FocusScope(ctx context.Context, projectID string, sessionID stri
 	if state == "purged" {
 		return "", purgedSessionError(sessionID)
 	}
-	if scope == task.ScopeIndependent {
-		return sessionID, nil
+	return focusScopeFor(sessionID, scope), nil
+}
+
+// focusScopeFor applies the focus rule to a session and the scope stored on
+// its row, empty when it has none: the global session and every session
+// outside an independent focus write the global focus.
+func focusScopeFor(sessionID string, rowScope string) string {
+	if sessionID != "global" && rowScope == task.ScopeIndependent {
+		return sessionID
 	}
-	return "global", nil
+	return "global"
 }
 
 // TouchSession records that a session is active. A session without a row
