@@ -230,6 +230,19 @@ func TestFocusInterestAndCacheControlsAreAvailable(t *testing.T) {
 	}
 }
 
+func TestInvalidDueDateNamesEveryAcceptedForm(t *testing.T) {
+	harness := testharness.NewHarness(t, "project", "session")
+	code, _, stderr := run(t, context.Background(), flowEnv(harness), "plan", "bad-due", "EXECUTE|Task|tag|2026-13-45")
+	if code == 0 {
+		t.Fatal("plan with an invalid due date succeeded")
+	}
+	for _, want := range []string{"YYYY-MM-DD", "yesterday", "today", "tomorrow", "ACTION:"} {
+		if !strings.Contains(stderr, want) {
+			t.Fatalf("invalid due date stderr = %q, want %q", stderr, want)
+		}
+	}
+}
+
 func TestDependencyCommandsPreserveReadySelection(t *testing.T) {
 	harness := testharness.NewHarness(t, "project", "session")
 

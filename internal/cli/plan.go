@@ -144,7 +144,18 @@ func normalizeDueDate(value string) (string, error) {
 	}
 	parsed, err := time.Parse(dueDateLayout, value)
 	if err != nil {
-		return "", fmt.Errorf("invalid due date %q; use YYYY-MM-DD, today, or tomorrow", value)
+		forms := acceptedDueDateForms()
+		return "", fmt.Errorf("invalid due date %q; use %s\nACTION: Set the due field of the task spec to one of those forms or leave it empty.", value, forms)
 	}
 	return parsed.Format(dueDateLayout), nil
+}
+
+// acceptedDueDateForms lists the absolute layout and every keyword, read from
+// dueDateKeywords so the message never drifts from the parser.
+func acceptedDueDateForms() string {
+	forms := []string{"YYYY-MM-DD"}
+	for _, keyword := range dueDateKeywords {
+		forms = append(forms, keyword.name)
+	}
+	return strings.Join(forms[:len(forms)-1], ", ") + ", or " + forms[len(forms)-1]
 }
