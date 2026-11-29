@@ -197,6 +197,10 @@ func clearTaskCaches(store *sqlite.Store, opts *config.AppOptions, current task.
 		if err := clearStructuredCacheKey(ctx, store, opts, key); err != nil {
 			return err
 		}
+		// Tag-filtered variants extend the key with "|with=...|without=...".
+		if err := store.ClearCache(ctx, opts.ProjectID, opts.SessionID, key+"|"); err != nil {
+			return err
+		}
 	}
 	if err := store.ClearCache(ctx, opts.ProjectID, opts.SessionID, "ponder"); err != nil {
 		return err

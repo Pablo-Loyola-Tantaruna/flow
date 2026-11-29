@@ -496,6 +496,45 @@ func TestTaskWritePreservesOtherInitiativeStatusCache(t *testing.T) {
 	}
 }
 
+func TestTaskWriteInvalidatesTagFilteredStatusCache(t *testing.T) {
+	harness := testharness.NewHarness(t, "project", "session")
+	output, err := runFlow(t, harness, "plan", "cache-a", "Task A")
+	if err != nil {
+		t.Fatalf("create cache-a plan: %v\n%s", err, output)
+	}
+	match := regexp.MustCompile(`Created task ([0-9a-f]{8})`).FindStringSubmatch(output)
+	if len(match) != 2 {
+		t.Fatalf("cache-a output = %q, want task UUID", output)
+	}
+	taskID := match[1]
+	if output, err := runFlow(t, harness, "plan", "cache-b", "Task B"); err != nil {
+		t.Fatalf("create cache-b plan: %v\n%s", err, output)
+	}
+	if output, err := runFlow(t, harness, "amend", taskID, "+hot"); err != nil {
+		t.Fatalf("tag task A: %v\n%s", err, output)
+	}
+	for _, initiative := range []string{"cache-a", "cache-b"} {
+		if output, err := runFlow(t, harness, "status", initiative, "+hot"); err != nil {
+			t.Fatalf("prime filtered %s: %v\n%s", initiative, err, output)
+		}
+	}
+	if output, err := runFlow(t, harness, "amend", taskID, "-hot"); err != nil {
+		t.Fatalf("untag task A: %v\n%s", err, output)
+	}
+
+	output, err = runFlow(t, harness, "status", "cache-a", "+hot")
+	if err != nil {
+		t.Fatalf("filtered cache-a after write: %v\n%s", err, output)
+	}
+	if strings.Contains(output, "[cached]") || strings.Contains(output, "Task A") {
+		t.Fatalf("filtered cache-a after untagging = %q, want a fresh report without Task A", output)
+	}
+	output, err = runFlow(t, harness, "status", "cache-b", "+hot")
+	if err != nil || !strings.Contains(output, "[cached]") {
+		t.Fatalf("filtered cache-b after cache-a write = %q, err %v; want cached", output, err)
+	}
+}
+
 func TestRoadmapShipChangesPhase(t *testing.T) {
 	harness := testharness.NewHarness(t, "project", "session")
 	if output, err := runFlow(t, harness, "plan", "roadmap", "Task"); err != nil {

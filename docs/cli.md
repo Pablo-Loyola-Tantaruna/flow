@@ -328,6 +328,11 @@ adds a tag and `-tag` removes one. Multiple predicates combine with `AND`.
 The native store keeps tags in a relational `task_tags` table, so repeated
 imports and repeated additions do not create duplicates.
 
+Each tag filter caches its report under its own key. A write to a task
+invalidates the status report of its initiative under every filter, so
+`status <initiative> +tag` never answers `[cached]` after a change to that
+initiative; the cached status of other initiatives is kept.
+
 Taskwarrior virtual tags such as `BLOCKED`, `READY`, `ACTIVE`, and `TAGGED` are
 not stored tags and are never persisted as rows. When a virtual predicate has a
 native equivalent, flow evaluates it from workflow state instead. The legacy
