@@ -342,7 +342,9 @@ contract tests.
 
 The current phase is feature parity with `tw-flow`. Work is focused on:
 
-- porting the remaining reference behavior and its contract tests
+- keeping the audited reference behavior under contract tests; the
+  behaviors left out on purpose are listed under
+  [Deliberate incompatibilities](docs/feature-parity.md#deliberate-incompatibilities)
 - plugging `flow.Run` into `jacazul/launcher`
 - preparing the Taskwarrior cutover
 

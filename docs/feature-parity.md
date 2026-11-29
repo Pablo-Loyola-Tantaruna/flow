@@ -62,7 +62,7 @@ areas:
 | Dashboard | `flow_test.py`, `test_recently_closed.py` | Port status, ponder, plans, filters, history, and output contracts |
 | Backlog | `test_backlog.py` | Port hide/show/activate behavior and state markers |
 | Roadmap | `test_roadmap_init_guard.py` | Port duplicate-ledger protection for pending and completed phases plus roadmap phase shipping |
-| Safety | `security_test.py`, `flow_test.py` | Port workflow vaccination, outcome gates, and actionable errors |
+| Safety | `security_test.py`, `flow_test.py` | Port outcome gates and actionable errors; the Python quality-gate vaccination is a deliberate incompatibility |
 | Operational output | `AGENTS.md` Error as Prompt/Prompt as Ad rules | Keep healthy verification quiet, emit state changes, and provide `ACTION:` guidance on failures |
 | Ticket boundary | selected `flow_test.py` tests | Port metadata persistence and inherited ticket awareness; provider brokers remain external |
 
@@ -203,7 +203,7 @@ These reference tests must not be copied blindly:
 - `test_backlog.py` and `test_recently_closed.py` do not inject isolated
   `TASKDATA`/`JACAZUL_HOME`; rewrite them with temporary state before porting.
 - `flow_test.py::test_vaccinated_done_enforces_python_quality` writes and stages
-  a source file; replace it with a sandboxed fake quality-gate contract.
+  a source file. It is not ported: see the deliberate incompatibilities below.
 - `test_recently_closed_no_extra_requests` cannot prove internal request count
   from one subprocess invocation; replace it with an observable request seam.
 - Several tests ignore setup command exit codes and rely only on substring
@@ -216,6 +216,21 @@ fixtures, a meaningful oracle, and fails under a relevant mutation.
 
 Error and output contracts are part of parity: failures must guide the next
 valid action, while healthy verification must not become noisy protocol dump.
+
+## Deliberate Incompatibilities
+
+The final parity audit (#4) compared the reference suite with the native
+contracts. Every retained behavior has a contract through `flow.Run`; these
+reference behaviors are left out on purpose:
+
+| Reference behavior | Native decision | Why |
+|---|---|---|
+| `done` runs a Python quality gate (`py-check`) before closing a task (`test_vaccinated_done_enforces_python_quality`) | Not ported | A language quality gate belongs to the agent and its launcher, not to the workflow engine; `done` keeps only the `OUTCOME` gate |
+| `taskp` blocks raw `task done`, manual `+DISCARDED` and the raw binary (`security_test.py`) | Not ported | flow never runs Taskwarrior outside `migrate taskwarrior`, so there is no raw command to restrict |
+| Moving the store onto `sqlok` | Out of scope | The explicit SQL in `internal/storage/sqlite` is the SQL layer; see [ARCHITECTURE.md](ARCHITECTURE.md#sql-layer) |
+| Cache invalidation reaches only the writing session | Kept | The reference `bust()` is session-scoped too; a change to the global focus is the one native extension that clears every session reading it |
+
+These are not gaps: a change to any of them needs a new design decision.
 
 ## Legacy Backend Resolution
 
