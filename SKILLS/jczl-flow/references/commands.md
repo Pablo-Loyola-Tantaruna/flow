@@ -78,4 +78,5 @@ examples of any command.
 | `help` | Show the agent workflow briefing |
 | `skill` | Render the canonical flow-expert agent skill |
 | `info` | Show resolved runtime defaults |
+| `init` | Create or upgrade the project database |
 | `migrate` | Migrate legacy tw-flow workflow state |
