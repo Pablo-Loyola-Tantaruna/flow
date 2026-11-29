@@ -45,7 +45,7 @@ metadata ships and context/status render the contract.
   work to hide it.
 - `organize` reorders pending tasks inside one initiative.
 - `rename` changes an initiative's name and keeps its tasks, focus, and
-  tickets.
+  tickets; the plans of interest of every session follow the new name.
 - `roadmap` keeps the project roadmap ledger across initiatives.
 
 ```bash

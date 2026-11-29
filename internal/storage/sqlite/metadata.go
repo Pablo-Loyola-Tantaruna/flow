@@ -3,8 +3,10 @@ package sqlite
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/jacazul-ai/flow/internal/task"
@@ -143,13 +145,21 @@ func (s *Store) RenameInitiative(ctx context.Context, projectID string, oldName 
 		return fmt.Errorf("check initiative name: %w", err)
 	}
 
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin initiative rename: %w", err)
+	}
+	defer tx.Rollback()
 	now := timestamp()
-	if _, err := s.db.ExecContext(ctx, `
+	if _, err := tx.ExecContext(ctx, `
 		UPDATE initiatives SET name = ?, updated_at = ? WHERE id = ?
 	`, newName, now, initiative.ID); err != nil {
 		return fmt.Errorf("rename initiative: %w", err)
 	}
-	if err := s.AppendHistoryEvent(ctx, task.HistoryEvent{
+	if err := renamePlansOfInterest(ctx, tx, projectID, oldName, newName); err != nil {
+		return err
+	}
+	if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
 		InitiativeID: initiative.ID,
 		EventType:    "rename",
 		Property:     "name",
@@ -159,7 +169,76 @@ func (s *Store) RenameInitiative(ctx context.Context, projectID string, oldName 
 	}); err != nil {
 		return err
 	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit initiative rename: %w", err)
+	}
 	return nil
+}
+
+// renamePlansOfInterest rewrites a renamed initiative in the plans of interest
+// of every session of the project, the global focus included. Interests are
+// stored by name, so an untouched list would keep pointing at the old one.
+func renamePlansOfInterest(ctx context.Context, tx *sql.Tx, projectID string, oldName string, newName string) error {
+	rows, err := tx.QueryContext(ctx, `
+		SELECT session_id, plans_of_interest_json FROM sessions WHERE project_id = ?
+	`, projectID)
+	if err != nil {
+		return fmt.Errorf("read plans of interest: %w", err)
+	}
+	updates := make(map[string]string)
+	for rows.Next() {
+		var sessionID, encoded string
+		if err := rows.Scan(&sessionID, &encoded); err != nil {
+			rows.Close()
+			return fmt.Errorf("scan plans of interest: %w", err)
+		}
+		var interests []string
+		if err := json.Unmarshal([]byte(encoded), &interests); err != nil {
+			rows.Close()
+			return fmt.Errorf("decode plans of interest of session %s: %w", sessionID, err)
+		}
+		renamed, changed := renameInterest(interests, oldName, newName)
+		if !changed {
+			continue
+		}
+		data, err := json.Marshal(renamed)
+		if err != nil {
+			rows.Close()
+			return fmt.Errorf("encode plans of interest of session %s: %w", sessionID, err)
+		}
+		updates[sessionID] = string(data)
+	}
+	if err := rows.Close(); err != nil {
+		return fmt.Errorf("read plans of interest: %w", err)
+	}
+	for sessionID, encoded := range updates {
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE sessions SET plans_of_interest_json = ?
+			WHERE project_id = ? AND session_id = ?
+		`, encoded, projectID, sessionID); err != nil {
+			return fmt.Errorf("rename plans of interest of session %s: %w", sessionID, err)
+		}
+	}
+	return nil
+}
+
+// renameInterest replaces oldName with newName once, keeping the list order
+// and never listing newName twice.
+func renameInterest(interests []string, oldName string, newName string) ([]string, bool) {
+	if !slices.Contains(interests, oldName) {
+		return interests, false
+	}
+	renamed := make([]string, 0, len(interests))
+	for _, name := range interests {
+		if name == oldName {
+			name = newName
+		}
+		if slices.Contains(renamed, name) {
+			continue
+		}
+		renamed = append(renamed, name)
+	}
+	return renamed, true
 }
 
 // SetTaskPriority changes the supported manual priority input used by the

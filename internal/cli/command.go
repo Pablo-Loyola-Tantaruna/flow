@@ -733,7 +733,7 @@ var helpEntries = []helpEntry{
 		summary:   "Rename an initiative",
 		usage:     "jczl-flow rename <old-name> <new-name>",
 		role:      "Use this to rename an initiative while preserving its task identities.",
-		effects:   []string{"Updates the initiative name and keeps task, focus, and ticket relationships intact."},
+		effects:   []string{"Updates the initiative name and keeps task, focus, and ticket relationships intact.", "Rewrites the name in the plans of interest of every session of the project."},
 		examples:  []string{"jczl-flow rename old-plan new-plan"},
 		next:      "Run 'jczl-flow status <new-name>' to verify the rename.",
 	},

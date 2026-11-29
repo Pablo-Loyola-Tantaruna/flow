@@ -155,6 +155,43 @@ func TestAmendAndRenamePreserveInitiativeMetadata(t *testing.T) {
 	}
 }
 
+func TestRenameRewritesPlansOfInterest(t *testing.T) {
+	global := testharness.NewHarness(t, "project", "global-session")
+	independent := *global
+	independent.SessionID = "ind-session"
+	other := *global
+	other.ProjectID = "other-project"
+	for _, harness := range []*testharness.Harness{global, &other} {
+		if output, err := runFlow(t, harness, "plan", "old-plan", "Task"); err != nil {
+			t.Fatalf("create old-plan in %s: %v\n%s", harness.ProjectID, err, output)
+		}
+		if output, err := runFlow(t, harness, "focus", "interest", "add", "old-plan"); err != nil {
+			t.Fatalf("add interest in %s: %v\n%s", harness.ProjectID, err, output)
+		}
+	}
+	if output, err := runFlow(t, &independent, "focus", "ind", "plan", "old-plan"); err != nil {
+		t.Fatalf("independent focus: %v\n%s", err, output)
+	}
+	if output, err := runFlow(t, &independent, "focus", "interest", "add", "old-plan"); err != nil {
+		t.Fatalf("independent interest: %v\n%s", err, output)
+	}
+
+	if output, err := runFlow(t, global, "rename", "old-plan", "new-plan"); err != nil {
+		t.Fatalf("rename: %v\n%s", err, output)
+	}
+
+	for _, harness := range []*testharness.Harness{global, &independent} {
+		output, err := runFlow(t, harness, "focus", "interest", "list")
+		if err != nil || !strings.Contains(output, "new-plan") || strings.Contains(output, "old-plan") {
+			t.Fatalf("%s interests after rename = %q, err %v; want new-plan only", harness.SessionID, output, err)
+		}
+	}
+	output, err := runFlow(t, &other, "focus", "interest", "list")
+	if err != nil || !strings.Contains(output, "old-plan") || strings.Contains(output, "new-plan") {
+		t.Fatalf("other project interests = %q, err %v; want its own old-plan untouched", output, err)
+	}
+}
+
 func TestFocusInterestAndCacheControlsAreAvailable(t *testing.T) {
 	harness := testharness.NewHarness(t, "project", "session")
 

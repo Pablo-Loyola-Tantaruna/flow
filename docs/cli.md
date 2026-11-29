@@ -350,7 +350,8 @@ The root help exposes canonical commands once in this fixed order:
 - `plan`: create an initiative and chained tasks;
 - `organize`: reorder pending tasks within an initiative;
 - `roadmap`: manage strategic phases;
-- `rename`: rename an initiative;
+- `rename`: rename an initiative, including in every session's plans of
+  interest;
 - `backlog`: pause an initiative;
 - `activate`: restore a backlog initiative.
 
