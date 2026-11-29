@@ -59,7 +59,7 @@ in:
 | `store.go` `ListTasks` | `ORDER BY t.position, t.created_at, t.id` | Tie-break between tasks at the same position. |
 | `focus.go` | `ORDER BY updated_at DESC, session_id` | Session list order. |
 
-Comparisons outside SQL (focus cache expiry, session notes) parse the text
+Comparisons outside SQL (focus cache expiry, session dumps) parse the text
 with `time.RFC3339Nano` first and are not affected.
 
 ## Current: days and display

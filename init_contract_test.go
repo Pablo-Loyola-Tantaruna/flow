@@ -29,7 +29,7 @@ func TestInitCreatesMissingDatabaseAndReportsIt(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit = %d, stderr = %q", code, stderr)
 	}
-	want := "Created project database at " + env.DatabasePath + " (schema v18)\n"
+	want := "Created project database at " + env.DatabasePath + " (schema v19)\n"
 	if stdout != want {
 		t.Fatalf("stdout = %q, want %q", stdout, want)
 	}
@@ -56,7 +56,7 @@ func TestInitIsQuietWhenDatabaseIsCurrent(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("verbose init exit = %d, stderr = %q", code, stderr)
 	}
-	want := "Project database is current at " + env.DatabasePath + " (schema v18)\n"
+	want := "Project database is current at " + env.DatabasePath + " (schema v19)\n"
 	if stdout != want || stderr != "" {
 		t.Fatalf("verbose init stdout = %q, stderr = %q; want %q", stdout, stderr, want)
 	}
@@ -73,10 +73,10 @@ func TestInitUpgradesOlderSchemaAndReportsTransition(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit = %d, stderr = %q", code, stderr)
 	}
-	if !strings.Contains(stderr, "Schema upgrade required: v14 -> v18") {
+	if !strings.Contains(stderr, "Schema upgrade required: v14 -> v19") {
 		t.Fatalf("stderr = %q, want upgrade notice", stderr)
 	}
-	want := "Upgraded project database at " + env.DatabasePath + " (v14 -> v18)\n"
+	want := "Upgraded project database at " + env.DatabasePath + " (v14 -> v19)\n"
 	if stdout != want {
 		t.Fatalf("stdout = %q, want %q", stdout, want)
 	}
@@ -140,7 +140,7 @@ func TestInitTouchesNoSessionFocusOrCacheState(t *testing.T) {
 		t.Fatalf("open database: %v", err)
 	}
 	defer db.Close()
-	for _, table := range []string{"initiatives", "tasks", "sessions", "session_notes", "session_dumps", "cache_entries"} {
+	for _, table := range []string{"initiatives", "tasks", "sessions", "session_dumps", "cache_entries"} {
 		var count int
 		if err := db.QueryRow("SELECT COUNT(*) FROM " + table).Scan(&count); err != nil {
 			t.Fatalf("count %s: %v", table, err)
@@ -186,7 +186,7 @@ func TestInitHonorsDatabasePathFlag(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit = %d, stderr = %q", code, stderr)
 	}
-	if stdout != "Created project database at "+explicit+" (schema v18)\n" {
+	if stdout != "Created project database at "+explicit+" (schema v19)\n" {
 		t.Fatalf("stdout = %q, want explicit path created", stdout)
 	}
 	if _, err := os.Stat(env.DatabasePath); !os.IsNotExist(err) {

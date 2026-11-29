@@ -60,6 +60,25 @@ func TestOnboardPresentsHandoffBeforeFocusWithoutAcknowledgingIt(t *testing.T) {
 	}
 }
 
+func TestOnboardReportsWhetherTheLatestDumpWasRead(t *testing.T) {
+	harness := testharness.NewHarness(t, "project", "session")
+	if output, err := runFlow(t, harness, "onboard", "--format", "json"); err != nil || !strings.Contains(output, `"handoff_acknowledged":false`) {
+		t.Fatalf("onboard without dumps = %q, err %v; want nothing acknowledged", output, err)
+	}
+	createFinalizedSessionDump(t, harness)
+	output, err := runFlow(t, harness, "onboard", "--format", "json")
+	if err != nil || strings.Contains(output, `"handoff":""`) || !strings.Contains(output, `"handoff_acknowledged":false`) {
+		t.Fatalf("onboard with a pending dump = %q, err %v; want the handoff, not acknowledged", output, err)
+	}
+	if output, err := runFlow(t, harness, "session", "ack"); err != nil {
+		t.Fatalf("ack: %v\n%s", err, output)
+	}
+	output, err = runFlow(t, harness, "onboard", "--format", "json")
+	if err != nil || !strings.Contains(output, `"handoff":""`) || !strings.Contains(output, `"handoff_acknowledged":true`) {
+		t.Fatalf("onboard after ack = %q, err %v; want no handoff and the latest dump acknowledged", output, err)
+	}
+}
+
 func TestOnboardUsesPonderWhenFocusIsEmpty(t *testing.T) {
 	harness := testharness.NewHarness(t, "project", "session")
 

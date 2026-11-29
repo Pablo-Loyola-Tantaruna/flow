@@ -113,8 +113,9 @@ The finalized dump contains fixed `Focus`, `References`, `Actions`, and `Notes`
 sections. `Actions` is mandatory; the other agent-owned fields may use their
 explicit empty defaults. `session resume` and `onboard` deliver the latest
 pending dump and record delivery without acknowledging it. Use
-`jczl-flow session ack` to release the next dump. Legacy session notes retain
-their compatibility behavior. Onboard is observational: it does not execute or
+`jczl-flow session ack` to release the next dump. A legacy tw-flow session
+note arrives through `migrate taskwarrior` as the session's first dump, with
+its free text and no fixed sections, and follows the same lifecycle. Onboard is observational: it does not execute or
 start the focused task, and output failure leaves the native handoff pending for
 retry.
 

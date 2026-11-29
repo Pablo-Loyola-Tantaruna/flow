@@ -184,7 +184,10 @@ rather than a missing field.
 view does; `--pending` keeps only the open ones. `context` lists direct
 annotations first, then inherited ones with `inherited` set to `true`.
 `onboard` fills `tasks` with the focused initiative's status when there is a
-focus and `initiatives` with the ponder view when there is not.
+focus and `initiatives` with the ponder view when there is not. `handoff` is
+the pending dump it delivered, empty when none is pending, and
+`handoff_acknowledged` is `true` when the session's latest dump was already
+read, so there is nothing to replay.
 
 In `xml`, the root element is `<report>`, every field is a child element, a
 list of records repeats `<record>`, and a list of strings repeats `<item>`.

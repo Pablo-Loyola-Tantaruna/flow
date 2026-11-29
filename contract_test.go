@@ -705,7 +705,7 @@ func TestSchemaUpgradeAnnouncementCoversFreshOlderAndNewerDatabases(t *testing.T
 	if code := flow.Run(context.Background(), []string{"status"}, flowEnv(older), flow.Streams{Stdout: &olderStdout, Stderr: &olderStderr}); code != 0 {
 		t.Fatalf("older schema status = %d\nstdout=%s\nstderr=%s", code, olderStdout.String(), olderStderr.String())
 	}
-	if !strings.Contains(olderStderr.String(), "Schema upgrade required: v14 -> v18") {
+	if !strings.Contains(olderStderr.String(), "Schema upgrade required: v14 -> v19") {
 		t.Fatalf("older schema stderr = %q, want upgrade notice", olderStderr.String())
 	}
 
@@ -732,6 +732,15 @@ func downgradeSchemaForTest(t *testing.T, path string) {
 	}
 	defer db.Close()
 	for _, statement := range []string{
+		`CREATE TABLE session_notes (
+		    project_id TEXT NOT NULL,
+		    session_id TEXT NOT NULL,
+		    content TEXT NOT NULL,
+		    acknowledged_at TEXT NOT NULL DEFAULT '',
+		    updated_at TEXT NOT NULL,
+		    PRIMARY KEY (project_id, session_id)
+		)`,
+		"DELETE FROM goose_db_version WHERE version_id = 19",
 		"ALTER TABLE session_dumps DROP COLUMN origin",
 		"DELETE FROM goose_db_version WHERE version_id = 18",
 		"DROP INDEX session_dumps_lookup_idx",

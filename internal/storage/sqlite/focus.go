@@ -199,9 +199,7 @@ func (s *Store) listSessions(ctx context.Context, projectID string, includePurge
 		                 AND d.scope = s.scope
 		                 AND d.status = 'read'
 		           ) THEN 'acknowledged'
-		           WHEN n.session_id IS NULL THEN ''
-		           WHEN n.acknowledged_at = '' THEN 'pending'
-		           ELSE 'acknowledged'
+		           ELSE ''
 		       END
 		FROM sessions s
 		LEFT JOIN sessions g
@@ -211,9 +209,6 @@ func (s *Store) listSessions(ctx context.Context, projectID string, includePurge
 		       ON i.project_id = s.project_id
 		      AND i.id = CASE WHEN s.scope = 'ind' THEN s.focused_initiative_id
 		                      ELSE g.focused_initiative_id END
-		LEFT JOIN session_notes n
-		       ON n.project_id = s.project_id
-		      AND n.session_id = s.session_id
 		WHERE s.project_id = ?%s
 		ORDER BY s.updated_at DESC, s.session_id
 	`, purgedFilter), projectID)

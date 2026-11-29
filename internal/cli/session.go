@@ -141,7 +141,7 @@ func (cmd *SessionResumeCommand) SetAppOptions(opts *config.AppOptions) {
 	cmd.appOpts = opts
 }
 
-// Execute prints a pending note or reports that it was acknowledged.
+// Execute prints the pending dump or reports that it was acknowledged.
 func (cmd *SessionResumeCommand) Execute(args []string) error {
 	if len(args) != 0 {
 		return fmt.Errorf("session resume accepts no arguments")
@@ -175,19 +175,10 @@ func (cmd *SessionResumeCommand) Execute(args []string) error {
 	if found && latest.Status == task.SessionDumpDraft {
 		return fmt.Errorf("session dump %s is still a draft\nACTION: Finalize it with session finalize before resuming.", shortSessionDumpID(latest.ID))
 	}
-	note, found, err := store.GetSessionNote(cmd.appOpts.Context(), cmd.appOpts.ProjectID, cmd.appOpts.SessionID)
-	if err != nil || !found {
-		return err
-	}
-	if note.AcknowledgedAt != "" {
-		fmt.Fprintf(cmd.appOpts.Out(), "Session note already acknowledged: session %s. Context will not be replayed.\n", cmd.appOpts.SessionID)
-		return nil
-	}
-	fmt.Fprintf(cmd.appOpts.Out(), "📋 SESSION HANDOFF — session %s\n\n%s", cmd.appOpts.SessionID, note.Content)
 	return nil
 }
 
-// SessionAckCommand acknowledges a session handoff note.
+// SessionAckCommand acknowledges the latest pending session dump.
 type SessionAckCommand struct {
 	appOpts *config.AppOptions
 }
@@ -197,7 +188,7 @@ func (cmd *SessionAckCommand) SetAppOptions(opts *config.AppOptions) {
 	cmd.appOpts = opts
 }
 
-// Execute records an acknowledgement marker on the current session note.
+// Execute acknowledges the latest pending dump of the session.
 func (cmd *SessionAckCommand) Execute(args []string) error {
 	if len(args) != 0 {
 		return fmt.Errorf("session ack accepts no arguments")
@@ -225,22 +216,11 @@ func (cmd *SessionAckCommand) Execute(args []string) error {
 	if found && latest.Status == task.SessionDumpDraft {
 		return fmt.Errorf("session dump %s is still a draft\nACTION: Finalize it with session finalize before acknowledging.", shortSessionDumpID(latest.ID))
 	}
-	note, found, err := store.GetSessionNote(cmd.appOpts.Context(), cmd.appOpts.ProjectID, cmd.appOpts.SessionID)
-	if err != nil {
-		return err
-	}
-	if !found {
-		fmt.Fprintln(cmd.appOpts.Out(), "No session note found.")
+	if found {
+		fmt.Fprintln(cmd.appOpts.Out(), "Session dump already acknowledged.")
 		return nil
 	}
-	if note.AcknowledgedAt != "" {
-		fmt.Fprintln(cmd.appOpts.Out(), "Session note already acknowledged.")
-		return nil
-	}
-	if _, _, err := store.AcknowledgeSessionNote(cmd.appOpts.Context(), cmd.appOpts.ProjectID, cmd.appOpts.SessionID); err != nil {
-		return err
-	}
-	fmt.Fprintln(cmd.appOpts.Out(), "Session note acknowledged. Context loaded.")
+	fmt.Fprintln(cmd.appOpts.Out(), "No session dump found.")
 	return nil
 }
 

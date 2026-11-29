@@ -23,7 +23,7 @@ func countSessionRows(t *testing.T, path string, table string, sessionID string)
 	return count
 }
 
-func TestFocusBackKeepsSessionNotesAndDumps(t *testing.T) {
+func TestFocusBackKeepsSessionDumps(t *testing.T) {
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "focus-back", "First")
 	if err != nil {
@@ -47,25 +47,10 @@ func TestFocusBackKeepsSessionNotesAndDumps(t *testing.T) {
 	if output, err := runFlow(t, harness, "session", "finalize", dumpID[1], "--actions", "Resume the first task"); err != nil {
 		t.Fatalf("finalize dump: %v\n%s", err, output)
 	}
-	db, err := sql.Open("sqlite", harness.DatabasePath)
-	if err != nil {
-		t.Fatalf("open database: %v", err)
-	}
-	if _, err := db.Exec(`
-		INSERT INTO session_notes (project_id, session_id, content, acknowledged_at, updated_at)
-		VALUES ('project', 'session', 'Legacy handoff note', '', '2026-10-31T00:00:00Z')
-	`); err != nil {
-		t.Fatalf("seed legacy session note: %v", err)
-	}
-	db.Close()
-
 	if output, err := runFlow(t, harness, "focus", "back"); err != nil || !strings.Contains(output, "Switched back to global focus") {
 		t.Fatalf("focus back = %q, err %v; want global fallback", output, err)
 	}
 
-	if got := countSessionRows(t, harness.DatabasePath, "session_notes", "session"); got != 1 {
-		t.Fatalf("session notes after focus back = %d, want the note kept", got)
-	}
 	if got := countSessionRows(t, harness.DatabasePath, "session_dumps", "session"); got != 1 {
 		t.Fatalf("session dumps after focus back = %d, want the dump kept", got)
 	}

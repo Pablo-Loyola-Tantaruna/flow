@@ -17,8 +17,8 @@ never reads, acknowledges, or changes another session's handoff.
 
 Native dump delivery is recorded after the whole briefing renders, but the
 dump remains pending until `session ack`; a failed briefing leaves it for the
-next try. Legacy session notes retain their compatibility acknowledgement
-path. It never starts a task: present the summary and wait for the operator.
+next try. A migrated legacy session note is the session's first dump and
+follows the same lifecycle. It never starts a task: present the summary and wait for the operator.
 
 ## Handoffs
 

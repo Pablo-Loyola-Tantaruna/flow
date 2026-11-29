@@ -190,8 +190,8 @@ func TestGooseAdoptsLegacyV1Schema(t *testing.T) {
 	).Scan(&version); err != nil {
 		t.Fatalf("read adopted Goose version: %v", err)
 	}
-	if version != 18 {
-		t.Fatalf("adopted Goose version = %d, want 18", version)
+	if version != 19 {
+		t.Fatalf("adopted Goose version = %d, want 19", version)
 	}
 	for _, column := range []string{"started_at", "completed_at", "disposition", "priority", "urgency", "wait_until", "position", "bucket"} {
 		var count int
@@ -243,8 +243,8 @@ func TestOpenAppliesAllGooseMigrations(t *testing.T) {
 	).Scan(&version); err != nil {
 		t.Fatalf("read goose version: %v", err)
 	}
-	if version != 18 {
-		t.Fatalf("goose version = %d, want 18", version)
+	if version != 19 {
+		t.Fatalf("goose version = %d, want 19", version)
 	}
 	var migrationIssues int
 	if err := db.QueryRow(
@@ -261,8 +261,8 @@ func TestOpenAppliesAllGooseMigrations(t *testing.T) {
 	).Scan(&sessionNotes); err != nil {
 		t.Fatalf("check session notes table: %v", err)
 	}
-	if sessionNotes != 1 {
-		t.Fatal("session_notes table was not created")
+	if sessionNotes != 0 {
+		t.Fatal("session_notes table survived its v19 retirement")
 	}
 	var sessionDumps int
 	if err := db.QueryRow(

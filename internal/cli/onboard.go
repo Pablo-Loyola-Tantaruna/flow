@@ -47,62 +47,47 @@ func (cmd *OnboardCommand) Execute(args []string) error {
 	if err != nil {
 		return err
 	}
-	note, found, native, acknowledge, err := loadOnboardHandoff(ctx, store, cmd.appOpts, scope)
+	handoff, acknowledged, err := loadOnboardHandoff(ctx, store, cmd.appOpts, scope)
 	if err != nil {
 		return err
 	}
 
 	if format != formatText {
-		return cmd.report(store, format, focus, note, found, native, cmd.TagFilter())
+		return cmd.report(store, format, focus, handoff, acknowledged, cmd.TagFilter())
 	}
 
-	output, err := renderOnboard(ctx, store, cmd.appOpts, focus, note, found, native, cmd.TagFilter())
+	output, err := renderOnboard(ctx, store, cmd.appOpts, focus, handoff, cmd.TagFilter())
 	if err != nil {
 		return err
 	}
 	if _, err := fmt.Fprint(cmd.appOpts.Out(), output); err != nil {
 		return fmt.Errorf("write onboard briefing: %w", err)
 	}
-	if acknowledge {
-		if _, _, err := store.AcknowledgeSessionNote(ctx, cmd.appOpts.ProjectID, cmd.appOpts.SessionID); err != nil {
-			return fmt.Errorf("acknowledge onboard handoff: %w", err)
-		}
-		if _, err := fmt.Fprint(cmd.appOpts.Out(), "HANDOFF ACKNOWLEDGED\n"); err != nil {
-			return fmt.Errorf("write onboard acknowledgement: %w", err)
-		}
-	}
 	return nil
 }
 
-// loadOnboardHandoff reads the session's handoff of its active scope, falling
-// back to a legacy session note.
-func loadOnboardHandoff(ctx context.Context, store *sqlite.Store, opts *config.AppOptions, scope string) (task.SessionNote, bool, bool, bool, error) {
+// loadOnboardHandoff delivers the pending dump of the session's active scope
+// and returns its content, empty when nothing is pending. acknowledged reports
+// that the latest dump was already read, so there is nothing to replay.
+func loadOnboardHandoff(ctx context.Context, store *sqlite.Store, opts *config.AppOptions, scope string) (handoff string, acknowledged bool, err error) {
 	dump, found, err := store.DeliverLatestSessionDump(ctx, opts.ProjectID, opts.SessionID, scope)
 	if err != nil {
-		return task.SessionNote{}, false, false, false, err
+		return "", false, err
 	}
 	if found {
-		return task.SessionNote{
-			ProjectID: opts.ProjectID,
-			SessionID: opts.SessionID,
-			Content:   string(dump.Content),
-		}, true, true, false, nil
+		return string(dump.Content), false, nil
 	}
-	note, found, err := store.GetSessionNote(ctx, opts.ProjectID, opts.SessionID)
+	latest, found, err := store.GetLatestSessionDump(ctx, opts.ProjectID, opts.SessionID, scope)
 	if err != nil {
-		return task.SessionNote{}, false, false, false, err
+		return "", false, err
 	}
-	return note, found, false, found && note.AcknowledgedAt == "", nil
+	return "", found && latest.Status == task.SessionDumpRead, nil
 }
 
-// report renders the onboard briefing as one record. Native handoffs are
-// delivered without acknowledgement; legacy notes keep their compatibility path.
-func (cmd *OnboardCommand) report(store *sqlite.Store, format string, focus task.FocusState, note task.SessionNote, noteFound bool, native bool, tagFilter task.TagFilter) error {
+// report renders the onboard briefing as one record. The handoff is delivered
+// without acknowledgement, as in the text briefing.
+func (cmd *OnboardCommand) report(store *sqlite.Store, format string, focus task.FocusState, handoff string, acknowledged bool, tagFilter task.TagFilter) error {
 	ctx := cmd.appOpts.Context()
-	handoff := ""
-	if noteFound && (native || note.AcknowledgedAt == "") {
-		handoff = note.Content
-	}
 	focusedName, err := onboardFocusedInitiative(ctx, store, cmd.appOpts, focus)
 	if err != nil {
 		return err
@@ -117,7 +102,7 @@ func (cmd *OnboardCommand) report(store *sqlite.Store, format string, focus task
 	}
 	if err := writeReport(cmd.appOpts, format, report{command: "onboard", records: []record{{
 		{"handoff", handoff},
-		{"handoff_acknowledged", noteFound && !native && note.AcknowledgedAt != ""},
+		{"handoff_acknowledged", acknowledged},
 		{"focus_initiative", focusedName},
 		{"focus_task_id", focus.FocusedTaskID},
 		{"context", contextRecs},
@@ -125,11 +110,6 @@ func (cmd *OnboardCommand) report(store *sqlite.Store, format string, focus task
 		{"initiatives", initiatives},
 	}}}); err != nil {
 		return err
-	}
-	if noteFound && !native && note.AcknowledgedAt == "" {
-		if _, _, err := store.AcknowledgeSessionNote(ctx, cmd.appOpts.ProjectID, cmd.appOpts.SessionID); err != nil {
-			return fmt.Errorf("acknowledge onboard handoff: %w", err)
-		}
 	}
 	return nil
 }
@@ -177,18 +157,15 @@ func renderOnboard(
 	store *sqlite.Store,
 	opts *config.AppOptions,
 	focus task.FocusState,
-	note task.SessionNote,
-	noteFound bool,
-	native bool,
+	handoff string,
 	tagFilter task.TagFilter,
 ) (string, error) {
 	var output strings.Builder
 	output.WriteString("🚀 ONBOARD BRIEFING\n\n")
 
-	handoff := noteFound && (native || note.AcknowledgedAt == "")
-	if handoff {
+	if handoff != "" {
 		output.WriteString("📋 SESSION HANDOFF (READ FIRST)\n\n")
-		output.WriteString(strings.TrimRight(note.Content, "\n"))
+		output.WriteString(strings.TrimRight(handoff, "\n"))
 		output.WriteString("\n\n")
 	}
 

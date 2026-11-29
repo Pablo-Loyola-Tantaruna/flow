@@ -207,7 +207,7 @@ provider has eleven ordered migration steps:
 2. task lifecycle columns (a Go migration, so it can add missing columns to
    databases created by the earlier migration runner);
 3. roadmap ledger;
-4. native session notes;
+4. native session notes (retired by 19);
 5. task due dates;
 6. task mode catalog;
 7. task metadata;
@@ -222,7 +222,9 @@ provider has eleven ordered migration steps:
 16. migration origins;
 17. session scope;
 18. session dump origin, which tells native dumps from legacy session notes
-    imported as a session's first dump.
+    imported as a session's first dump;
+19. session notes into dumps (a Go migration: it compresses each remaining
+    `session_notes` row into a legacy dump, then drops the table).
 
 The provider uses its own version table and keeps the application silent by
 default.

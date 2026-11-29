@@ -51,7 +51,7 @@ The native store appends events for state-changing operations:
   associated with a task or initiative history boundary.
 
 Focus navigation, cache refreshes, and persona/bootstrap changes are not task
-history. Session handoff content remains in annotations and session notes; the
+history. Session handoff content remains in annotations and session dumps; the
 history event may record that a handoff transition occurred without copying
 private prompt data.
 

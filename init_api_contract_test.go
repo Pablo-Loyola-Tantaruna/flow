@@ -20,7 +20,7 @@ func TestInitAPICreatesMissingDatabase(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Init: %v", err)
 	}
-	want := flow.InitResult{Path: env.DatabasePath, Created: true, From: 0, To: 18}
+	want := flow.InitResult{Path: env.DatabasePath, Created: true, From: 0, To: 19}
 	if result != want {
 		t.Fatalf("result = %+v, want %+v", result, want)
 	}
@@ -39,7 +39,7 @@ func TestInitAPIReportsCurrentDatabase(t *testing.T) {
 	if err != nil {
 		t.Fatalf("second Init: %v", err)
 	}
-	want := flow.InitResult{Path: env.DatabasePath, From: 18, To: 18}
+	want := flow.InitResult{Path: env.DatabasePath, From: 19, To: 19}
 	if result != want {
 		t.Fatalf("result = %+v, want %+v", result, want)
 	}
@@ -56,7 +56,7 @@ func TestInitAPIUpgradesOlderSchema(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Init: %v", err)
 	}
-	want := flow.InitResult{Path: env.DatabasePath, Upgraded: true, From: 14, To: 18}
+	want := flow.InitResult{Path: env.DatabasePath, Upgraded: true, From: 14, To: 19}
 	if result != want {
 		t.Fatalf("result = %+v, want %+v", result, want)
 	}
@@ -76,7 +76,7 @@ func TestInitAPIReportsMoveWithLegacyPath(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Init: %v", err)
 	}
-	want := flow.InitResult{Path: current, LegacyPath: legacy, Moved: true, Upgraded: true, From: 14, To: 18}
+	want := flow.InitResult{Path: current, LegacyPath: legacy, Moved: true, Upgraded: true, From: 14, To: 19}
 	if result != want {
 		t.Fatalf("result = %+v, want %+v", result, want)
 	}
@@ -148,7 +148,7 @@ func TestInitAPIWritesNoWorkflowState(t *testing.T) {
 		t.Fatalf("open database: %v", err)
 	}
 	defer db.Close()
-	for _, table := range []string{"initiatives", "tasks", "sessions", "session_notes", "session_dumps", "cache_entries"} {
+	for _, table := range []string{"initiatives", "tasks", "sessions", "session_dumps", "cache_entries"} {
 		var count int
 		if err := db.QueryRow("SELECT COUNT(*) FROM " + table).Scan(&count); err != nil {
 			t.Fatalf("count %s: %v", table, err)

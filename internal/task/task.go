@@ -435,15 +435,6 @@ const (
 	ScopeIndependent = "ind"
 )
 
-// SessionNote stores a legacy-compatible resumable handoff note for one project session.
-type SessionNote struct {
-	ProjectID      string
-	SessionID      string
-	Content        string
-	AcknowledgedAt string
-	UpdatedAt      string
-}
-
 // SessionDumpStatus describes one native session dump lifecycle state.
 type SessionDumpStatus string
 
