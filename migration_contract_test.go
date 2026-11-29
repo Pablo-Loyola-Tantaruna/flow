@@ -443,14 +443,14 @@ func TestMigrationAppliesExplicitLegacyMap(t *testing.T) {
   {
     "uuid": "11111111-1111-4111-8111-111111111111",
     "project": "parity",
-    "description": "[PLAN] Mapped task",
+    "description": "[TRIAGE] Mapped task",
     "status": "pending",
     "annotations": [{"description": "DONE: finished"}]
   }
 ]`))
 	legacyMap := harness.WriteFile(t, "legacy-map.json", []byte(`{
   "annotations": {"done": "outcome"},
-  "modes": {"plan": "design"}
+  "modes": {"triage": "design"}
 }`))
 
 	output, err := runFlow(t, harness, "migrate", "taskwarrior", "--source", source, "--legacy-map", legacyMap, "--apply")
@@ -470,20 +470,73 @@ func TestMigrationAppliesExplicitLegacyMap(t *testing.T) {
 	}
 }
 
+func TestMigrationReadsTheLegacyPlanPrefixAsDesign(t *testing.T) {
+	harness := testharness.NewHarness(t, "project-alpha", "session")
+	source := harness.WriteFile(t, "source.json", []byte(`[
+  {
+    "uuid": "33333333-3333-4333-8333-333333333333",
+    "project": "parity",
+    "description": "[PLAN] Shape the cutover",
+    "status": "pending"
+  }
+]`))
+
+	output, err := runFlow(t, harness, "migrate", "taskwarrior", "--source", source, "--apply")
+	if err != nil || strings.Contains(output, "unknown mode prefix") {
+		t.Fatalf("plan migration = %q, err %v; want the prefix recognized", output, err)
+	}
+	status, err := runFlow(t, harness, "status", "parity", "--format", "json", "--force")
+	if err != nil {
+		t.Fatalf("plan status: %v\n%s", err, status)
+	}
+	if !strings.Contains(status, `"mode":"DESIGN"`) || !strings.Contains(status, `"description":"Shape the cutover"`) {
+		t.Fatalf("plan status = %q, want DESIGN with the prefix stripped", status)
+	}
+
+	other := testharness.NewHarness(t, "project-beta", "session")
+	legacyMap := other.WriteFile(t, "legacy-map.json", []byte(`{"modes": {"PLAN": "SPIKE"}}`))
+	otherSource := other.WriteFile(t, "source.json", []byte(`[
+  {
+    "uuid": "44444444-4444-4444-8444-444444444444",
+    "project": "parity",
+    "description": "[PLAN] Explicit override",
+    "status": "pending"
+  }
+]`))
+	if output, err := runFlow(t, other, "migrate", "taskwarrior", "--source", otherSource, "--legacy-map", legacyMap, "--apply"); err != nil {
+		t.Fatalf("override migration: %v\n%s", err, output)
+	}
+	status, err = runFlow(t, other, "status", "parity", "--format", "json", "--force")
+	if err != nil || !strings.Contains(status, `"mode":"SPIKE"`) {
+		t.Fatalf("override status = %q, err %v; want the explicit map to win", status, err)
+	}
+}
+
+func TestPlanSpecAcceptsPlanAsDesign(t *testing.T) {
+	harness := testharness.NewHarness(t, "project", "session")
+	output, err := runFlow(t, harness, "plan", "spec-alias", "PLAN|Shape the contract")
+	if err != nil {
+		t.Fatalf("plan with PLAN spec: %v\n%s", err, output)
+	}
+	if !strings.Contains(output, "[DESIGN] Shape the contract") {
+		t.Fatalf("plan output = %q, want the task created as DESIGN", output)
+	}
+}
+
 func TestMigrationNullLegacyMapKeepsFallback(t *testing.T) {
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
     "uuid": "22222222-2222-4222-8222-222222222222",
     "project": "parity",
-    "description": "[PLAN] Null mapping",
+    "description": "[TRIAGE] Null mapping",
     "status": "pending",
     "annotations": [{"description": "DONE: unchanged"}]
   }
 ]`))
 	legacyMap := harness.WriteFile(t, "legacy-map.json", []byte(`{
   "annotations": {"DONE": null},
-  "modes": {"PLAN": null}
+  "modes": {"TRIAGE": null}
 }`))
 
 	output, err := runFlow(t, harness, "migrate", "taskwarrior", "--source", source, "--legacy-map", legacyMap, "--apply")

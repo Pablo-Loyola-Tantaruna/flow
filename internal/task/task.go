@@ -45,6 +45,18 @@ var taskModeNames = map[TaskMode]string{
 	ModeReview:      "REVIEW",
 }
 
+// legacyModeAliases maps legacy tw-flow mode prefixes that have no catalog
+// entry onto the native mode they stand for.
+var legacyModeAliases = map[string]TaskMode{
+	"PLAN": ModeDesign,
+}
+
+// LegacyModeAlias returns the native mode a legacy mode prefix stands for.
+func LegacyModeAlias(value string) (TaskMode, bool) {
+	mode, ok := legacyModeAliases[strings.ToUpper(strings.TrimSpace(value))]
+	return mode, ok
+}
+
 // String returns the stable catalog name for a task mode.
 func (mode TaskMode) String() string {
 	if name, ok := taskModeNames[mode]; ok {

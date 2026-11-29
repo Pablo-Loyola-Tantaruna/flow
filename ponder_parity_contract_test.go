@@ -140,8 +140,8 @@ func TestPonderShowsTheLegacyModePrefix(t *testing.T) {
 	if len(readout) != 1 {
 		t.Fatalf("readout = %q, want the prefixed task only", readout)
 	}
-	if !strings.Contains(readout[0], "| PLAN | prefixed |") || strings.Contains(readout[0], "[PLAN]") || !strings.Contains(readout[0], "Map the cutover") {
-		t.Fatalf("readout = %q, want mode PLAN and the description without its prefix", readout[0])
+	if !strings.Contains(readout[0], "| DESIGN | prefixed |") || strings.Contains(readout[0], "[PLAN]") || !strings.Contains(readout[0], "Map the cutover") {
+		t.Fatalf("readout = %q, want the legacy PLAN prefix shown as DESIGN and the description without it", readout[0])
 	}
 }
 

@@ -220,7 +220,6 @@ changing the default fallback:
     "TODO": null
   },
   "modes": {
-    "PLAN": "DESIGN",
     "DOCS": "REFINE"
   }
 }
@@ -231,6 +230,10 @@ with `--legacy-map /path/to/legacy-map.json`. Missing entries and
 `null` values keep the current behavior; an invalid or missing explicit map is
 a fatal error before the target database is opened. Mapped annotation bodies
 retain their original legacy prefix.
+
+The legacy `[PLAN]` prefix needs no entry: the importer reads it as `DESIGN` by
+default. An explicit `PLAN` entry overrides that default, and a `null` entry
+keeps it.
 
 To verify archive pairs in an already captured offline snapshot before
 changing fixtures:

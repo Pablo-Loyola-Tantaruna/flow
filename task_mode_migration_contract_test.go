@@ -19,13 +19,13 @@ func TestMigratedTasksShowTheirModePrefixExactlyOnce(t *testing.T) {
   {"uuid": "30000000-0000-4000-8000-000000000001", "project": "migrated",
    "description": "[DESIGN] Define the schema", "status": "pending", "entry": "20261101T120000Z"},
   {"uuid": "30000000-0000-4000-8000-000000000002", "project": "migrated",
-   "description": "[PLAN] Map the cutover", "status": "pending", "entry": "20261101T120000Z",
+   "description": "[TRIAGE] Map the cutover", "status": "pending", "entry": "20261101T120000Z",
    "depends": ["30000000-0000-4000-8000-000000000001"]}
 ]`))
 	mustFlow(t, harness, "migrate", "taskwarrior", "--source", source, "--apply")
 	mustFlow(t, &foreign, "plan", "foreign-plan", "DESIGN|Foreign design")
 
-	design, plan := "[DESIGN] Define the schema", "[PLAN] Map the cutover"
+	design, plan := "[DESIGN] Define the schema", "[TRIAGE] Map the cutover"
 	checks := []struct {
 		name string
 		args []string
@@ -44,7 +44,7 @@ func TestMigratedTasksShowTheirModePrefixExactlyOnce(t *testing.T) {
 				t.Fatalf("%s = %q, want %q", check.name, output, want)
 			}
 		}
-		for _, doubled := range []string{"[DESIGN] [DESIGN]", "[PLAN] [PLAN]", "UNSPECIFIED", "Foreign design"} {
+		for _, doubled := range []string{"[DESIGN] [DESIGN]", "[TRIAGE] [TRIAGE]", "UNSPECIFIED", "Foreign design"} {
 			if strings.Contains(output, doubled) {
 				t.Fatalf("%s = %q, want no %q", check.name, output, doubled)
 			}

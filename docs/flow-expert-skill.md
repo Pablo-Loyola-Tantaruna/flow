@@ -164,7 +164,8 @@ boundary required by skill and hatch` task:
 | Legacy guidance | Native state | Direction |
 |---|---|---|
 | Plan spec tags such as `+research` | `parseTaskSpec` accepts the tag field and does not create stored task tags | The plan-spec tag field remains legacy-only; Taskwarrior stored tags are managed by migration and `amend +tag` |
-| Modes `[PLAN]` and `[PR-REVIEW]` | Not in the native mode catalog; an unknown prefix stays in the description | Compatibility decision required: map `PLAN` to `DESIGN`, and add or map `PR-REVIEW` |
+| Mode `[PLAN]` | Read as `DESIGN` by the importer, task specs and the ponder MODE column | Covered in [cli.md](cli.md) |
+| Mode `[PR-REVIEW]` | Not in the native mode catalog; the prefix stays in the description | Tracked as a new native mode with an awaiting-review state |
 | `_archive` sub-projects | Native `backlog` and `activate` | Covered in `initiatives.md` |
 | Priority H, M, L | `urgent` raises priority | Covered in `tasks.md` under the cool-down rule |
 | `PROJECT_ID`, `TASKDATA`, `JACAZUL_SESSION_ID` | `JACAZUL_PROJECT`, `JACAZUL_HOME`, `JACAZUL_SESSION` | Covered in `runtime.md` and [runtime-defaults.md](runtime-defaults.md) |
@@ -184,4 +185,4 @@ boundary required by skill and hatch` task:
   `--out` keeps them. Initial scenarios: closing without an outcome, a
   blocked next task after `done`, onboard then stop, `jacazul flow` instead
   of `jczl-flow`, and a plan spec with a tag.
-- The `PLAN` and `PR-REVIEW` mode decision.
+- The native `PR-REVIEW` mode and its awaiting-review state.

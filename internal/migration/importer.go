@@ -401,6 +401,9 @@ func migrateDescription(description string, legacyMap LegacyMap) (string, task.T
 			mode = mapped
 			cleaned = strings.TrimSpace(matches[2])
 			modeWarning = fmt.Sprintf("mapped legacy mode prefix [%s] to %s", prefix, mapped.String())
+		} else if alias, ok := task.LegacyModeAlias(prefix); ok {
+			mode = alias
+			cleaned = strings.TrimSpace(matches[2])
 		} else {
 			return cleaned, task.ModeUnspecified, fmt.Sprintf("unknown mode prefix [%s] retained in description", prefix), ""
 		}

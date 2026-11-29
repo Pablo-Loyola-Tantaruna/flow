@@ -248,6 +248,9 @@ func displayModeAndDescription(current task.Task) (string, string) {
 		return current.Mode.String(), description
 	}
 	if match := legacyModePattern.FindStringSubmatch(current.Description); match != nil {
+		if alias, ok := task.LegacyModeAlias(match[1]); ok {
+			return alias.String(), description
+		}
 		return match[1], description
 	}
 	return "--------", description

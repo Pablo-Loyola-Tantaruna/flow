@@ -545,7 +545,12 @@ Created task 580c3657: [DESIGN] Close the parity contract
 ```
 
 A task without a stored mode keeps its description as written, including a
-legacy prefix the importer did not recognize, such as `[PLAN]`. The ponder
+legacy prefix the importer did not recognize, such as `[TRIAGE]`. The ponder
 readout keeps the reference dashboard shape: a MODE column and the bare
-description. Structured formats keep `mode` and `description` as separate
+description.
+
+The legacy `[PLAN]` prefix is read as `DESIGN`. The importer stores the task
+with mode `DESIGN` and strips the prefix, a `PLAN|...` task spec creates a
+`DESIGN` task, and the ponder MODE column shows `DESIGN` for a description that
+still starts with `[PLAN]`. Structured formats keep `mode` and `description` as separate
 fields.

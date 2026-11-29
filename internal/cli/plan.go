@@ -83,12 +83,12 @@ func parseTaskSpec(raw string) (description string, mode task.TaskMode, dueAt st
 		return strings.TrimSpace(parts[0]), task.ModeUnspecified, "", nil
 	}
 
-	if isInteractionMode(parts[0]) {
+	if specMode, ok := interactionMode(parts[0]); ok {
 		if len(parts) < 2 || strings.TrimSpace(parts[1]) == "" {
 			return "", task.ModeUnspecified, "", fmt.Errorf("task description is required in %q", raw)
 		}
 		description = strings.TrimSpace(parts[1])
-		mode, err = task.ParseTaskMode(parts[0])
+		mode = specMode
 		if len(parts) >= 4 {
 			dueAt = parts[3]
 		}
@@ -108,9 +108,13 @@ func parseTaskSpec(raw string) (description string, mode task.TaskMode, dueAt st
 	return description, mode, dueAt, nil
 }
 
-func isInteractionMode(value string) bool {
-	mode, err := task.ParseTaskMode(value)
-	return err == nil && mode != task.ModeUnspecified
+// interactionMode reads the mode field of a task spec: a catalog mode or a
+// legacy alias such as PLAN.
+func interactionMode(value string) (task.TaskMode, bool) {
+	if mode, err := task.ParseTaskMode(value); err == nil && mode != task.ModeUnspecified {
+		return mode, true
+	}
+	return task.LegacyModeAlias(value)
 }
 
 // dueDateLayout is the absolute due date form accepted in task specs.

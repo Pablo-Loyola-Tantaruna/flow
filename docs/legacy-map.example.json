@@ -8,7 +8,6 @@
     "ISSUE": null
   },
   "modes": {
-    "PLAN": "DESIGN",
     "DOCS": "REFINE",
     "RESEARCH": "INVESTIGATE"
   }

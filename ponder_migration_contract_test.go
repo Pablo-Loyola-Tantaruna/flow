@@ -59,8 +59,8 @@ func TestPonderOverMigratedDataMatchesTheReferenceShape(t *testing.T) {
 	if len(readout) != 15 {
 		t.Fatalf("readout = %d lines, want 15", len(readout))
 	}
-	if !regexp.MustCompile(`\| PLAN \| prefixed \| \+next \| Map the cutover \|`).MatchString(readout[0]) {
-		t.Fatalf("readout first line = %q, want the +next [PLAN] task on top", readout[0])
+	if !regexp.MustCompile(`\| DESIGN \| prefixed \| \+next \| Map the cutover \|`).MatchString(readout[0]) {
+		t.Fatalf("readout first line = %q, want the +next [PLAN] task on top as DESIGN", readout[0])
 	}
 	if !regexp.MustCompile(`\| EXECUTE \| busy \| \+implementation \| Busy task \d\d \|`).MatchString(readout[1]) {
 		t.Fatalf("readout line = %q, want the legacy EXECUTE prefix as mode", readout[1])
