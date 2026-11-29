@@ -631,6 +631,32 @@ func TestActiveBlockedAndOverdueViews(t *testing.T) {
 	}
 }
 
+func TestDiscardOutcomeStatesWhatDiscardDoes(t *testing.T) {
+	harness := testharness.NewHarness(t, "project", "session")
+	output, err := runFlow(t, harness, "plan", "discard-text", "Drop me")
+	if err != nil {
+		t.Fatalf("create plan: %v\n%s", err, output)
+	}
+	match := regexp.MustCompile(`Created task ([0-9a-f]{8})`).FindStringSubmatch(output)
+	if len(match) != 2 {
+		t.Fatalf("plan output = %q, want task UUID", output)
+	}
+	if output, err := runFlow(t, harness, "discard", match[1]); err != nil {
+		t.Fatalf("discard: %v\n%s", err, output)
+	}
+
+	output, err = runFlow(t, harness, "notes", match[1])
+	if err != nil {
+		t.Fatalf("notes: %v\n%s", err, output)
+	}
+	if !strings.Contains(output, "OUTCOME: Task discarded: closed without completion.") {
+		t.Fatalf("discard audit = %q, want the closing text", output)
+	}
+	if strings.Contains(output, "archive") {
+		t.Fatalf("discard audit = %q, must not claim an archive move", output)
+	}
+}
+
 func TestHandoffExecutesAndAnnotates(t *testing.T) {
 	harness := testharness.NewHarness(t, "project", "session")
 

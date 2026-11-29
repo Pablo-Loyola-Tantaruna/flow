@@ -362,7 +362,7 @@ func (s *Store) DiscardTask(ctx context.Context, taskID string) error {
 		return completedTaskError(current.ID, "discard")
 	}
 
-	const audit = "Task discarded and moved to archive."
+	const audit = "Task discarded: closed without completion."
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin discard transaction: %w", err)

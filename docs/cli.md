@@ -374,7 +374,7 @@ The root help exposes canonical commands once in this fixed order:
 - `done`: complete a task after its outcome;
 - `handoff`: transfer execution context;
 - `reopen`: return completed work to pending;
-- `discard`: archive work with an audit outcome.
+- `discard`: close a task without completing it, with an audit outcome.
 
 ### Change and reprioritize work
 
