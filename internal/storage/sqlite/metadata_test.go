@@ -118,7 +118,7 @@ func TestTaskMetadataUpdateAndDependencyProjectBoundary(t *testing.T) {
 		t.Fatalf("create other project initiative: %v", err)
 	}
 	other := createTestTask(t, store, otherInitiative.ID, "Other project task")
-	if err := store.AddDependency(ctx, created.ID, other.ID); err == nil {
+	if _, err := store.AddDependency(ctx, created.ID, other.ID); err == nil {
 		t.Fatal("cross-project dependency succeeded")
 	} else if !strings.Contains(err.Error(), "different projects") {
 		t.Fatalf("cross-project dependency error = %q, want boundary guidance", err)

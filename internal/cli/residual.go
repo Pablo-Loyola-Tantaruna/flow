@@ -159,12 +159,17 @@ func (cmd *BlockCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	if err := store.AddDependency(cmd.appOpts.Context(), args[0], args[1]); err != nil {
+	added, err := store.AddDependency(cmd.appOpts.Context(), args[0], args[1])
+	if err != nil {
 		return err
 	}
 	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
 	if err != nil {
 		return err
+	}
+	if !added {
+		fmt.Fprintf(cmd.appOpts.Out(), "Task %s already depends on task %s\n", shortID(current.ID), shortID(args[1]))
+		return nil
 	}
 	if err := clearTaskCaches(store, cmd.appOpts, current); err != nil {
 		return err

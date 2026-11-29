@@ -299,28 +299,39 @@ func (s *Store) SetTaskWait(ctx context.Context, taskID string, waitUntil string
 	return nil
 }
 
-// AddDependency adds a dependency edge between tasks in the same project.
-func (s *Store) AddDependency(ctx context.Context, taskID string, dependencyID string) error {
+// AddDependency adds a dependency edge between tasks in the same project and
+// reports whether it was new. An edge that already exists is left as it is,
+// without a second history event.
+func (s *Store) AddDependency(ctx context.Context, taskID string, dependencyID string) (bool, error) {
 	current, dependency, err := s.dependencyTasks(ctx, taskID, dependencyID)
 	if err != nil {
-		return err
+		return false, err
 	}
 	if current.ID == dependency.ID {
-		return errors.New("a task cannot depend on itself")
+		return false, errors.New("a task cannot depend on itself")
 	}
 	if err := s.requireSameProject(ctx, current.ID, dependency.ID); err != nil {
-		return err
+		return false, err
 	}
-	if _, err := s.db.ExecContext(ctx, `
+	result, err := s.db.ExecContext(ctx, `
 		INSERT INTO task_dependencies (task_id, depends_on_id)
 		VALUES (?, ?)
-	`, current.ID, dependency.ID); err != nil {
-		return fmt.Errorf("add dependency: %w", err)
+		ON CONFLICT (task_id, depends_on_id) DO NOTHING
+	`, current.ID, dependency.ID)
+	if err != nil {
+		return false, fmt.Errorf("add dependency: %w", err)
+	}
+	added, err := result.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("add dependency: %w", err)
+	}
+	if added == 0 {
+		return false, nil
 	}
 	if err := s.RecordNativeHistory(ctx, current.ID, "block", "depends", "", dependency.ID, ""); err != nil {
-		return err
+		return false, err
 	}
-	return nil
+	return true, nil
 }
 
 // RemoveDependency removes one dependency edge between tasks.

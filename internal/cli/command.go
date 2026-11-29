@@ -757,7 +757,7 @@ var helpEntries = []helpEntry{
 		summary:   "Add a task dependency",
 		usage:     "jczl-flow block <task-uuid> <dependency-uuid>",
 		role:      "Use this to make one task wait for another task.",
-		effects:   []string{"Adds a dependency edge and removes the task from ready work until it is satisfied."},
+		effects:   []string{"Adds a dependency edge and removes the task from ready work until it is satisfied.", "Repeating an existing dependency changes nothing and reports that it already exists."},
 		examples:  []string{"jczl-flow block 57c3fc80 4f8a1d20"},
 		next:      "Complete the dependency before executing the blocked task.",
 	},

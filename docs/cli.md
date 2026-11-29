@@ -382,7 +382,8 @@ The root help exposes canonical commands once in this fixed order:
 
 - `amend`: update task description or ticket metadata;
 - `urgent`: raise priority; urgency is derived from task state;
-- `block`: add a dependency;
+- `block`: add a dependency; repeating an existing one changes nothing and
+  succeeds;
 - `unblock`: remove a dependency;
 - `wait`: postpone readiness until a date.
 

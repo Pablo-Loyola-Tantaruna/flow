@@ -230,6 +230,28 @@ func TestFocusInterestAndCacheControlsAreAvailable(t *testing.T) {
 	}
 }
 
+func TestRepeatedBlockIsAnIdempotentNoOp(t *testing.T) {
+	harness := testharness.NewHarness(t, "project", "session")
+	first := createdTaskIDs(mustFlow(t, harness, "plan", "block-twice", "First"))
+	second := createdTaskIDs(mustFlow(t, harness, "plan", "block-twice-other", "Second"))
+	if len(first) != 1 || len(second) != 1 {
+		t.Fatalf("plans = %v %v, want one task each", first, second)
+	}
+	mustFlow(t, harness, "block", second[0], first[0])
+
+	code, stdout, stderr := run(t, context.Background(), flowEnv(harness), "block", second[0], first[0])
+	if code != 0 || stderr != "" {
+		t.Fatalf("repeated block = code %d, stdout=%q, stderr=%q; want success", code, stdout, stderr)
+	}
+	if want := "Task " + second[0] + " already depends on task " + first[0] + "\n"; stdout != want {
+		t.Fatalf("repeated block = %q, want %q", stdout, want)
+	}
+	history := mustFlow(t, harness, "history", "task", second[0])
+	if got := strings.Count(history, "block"); got != 1 {
+		t.Fatalf("history after repeated block = %q, want one block event", history)
+	}
+}
+
 func TestInvalidDueDateNamesEveryAcceptedForm(t *testing.T) {
 	harness := testharness.NewHarness(t, "project", "session")
 	code, _, stderr := run(t, context.Background(), flowEnv(harness), "plan", "bad-due", "EXECUTE|Task|tag|2026-13-45")

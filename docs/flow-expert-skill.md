@@ -174,10 +174,9 @@ boundary required by skill and hatch` task:
 
 ### Engine findings from writing the scenarios
 
-- Adding a dependency that already exists (`block <uuid> <uuid>`) fails with
-  a raw SQLite `UNIQUE constraint failed` error and no `ACTION:`.
-- The invalid due date error lists `YYYY-MM-DD, today, or tomorrow` but
-  omits the accepted `yesterday`.
+The findings recorded here (a raw SQLite error on a repeated `block`, and an
+invalid due date error that omitted `yesterday`) are fixed: a repeated `block`
+is an idempotent no-op, and the due date error names every accepted form.
 
 ## Next steps
 
