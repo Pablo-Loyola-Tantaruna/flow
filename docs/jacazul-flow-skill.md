@@ -137,6 +137,10 @@ diff.
    teaches the rule and `sessions.md` its handoff and purge consequences; the
    skill contract test pins both.
 
+The runtime reference distinguishes automatic Goose upgrades from
+pre-Goose v2/v3 databases that need an intermediate release. The skill
+contract test pins that distinction.
+
 ## Known gaps
 
 ### Metadata is modeled but not agent-writable

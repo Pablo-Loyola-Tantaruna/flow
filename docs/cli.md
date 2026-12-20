@@ -185,6 +185,13 @@ stay silent. An existing older database reports the transition, for example
 automatically. A database newer than the binary is rejected with an `ACTION:`
 to upgrade the engine. There is no separate schema `migrate up` command.
 
+Migration 2 retains its Goose version: databases with version 2 already
+applied do not run it again. Pre-Goose v2/v3 databases that already have the
+lifecycle columns are not adopted automatically. Back up the database and
+use a release that still supports pre-Goose v2/v3 adoption before upgrading.
+The migration's `Down` leaves the lifecycle columns and their data in place;
+it does not restore the v1 schema.
+
 ### Session list report
 
 `jczl-flow session list` renders the current state of every session of the

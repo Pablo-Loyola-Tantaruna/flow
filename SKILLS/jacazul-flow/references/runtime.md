@@ -50,6 +50,10 @@ its version transition and applies pending migrations automatically. A database
 newer than the binary fails with an `ACTION:` to upgrade the engine. Schema
 upgrades do not require a separate `migrate up` command.
 
+Pre-Goose v2/v3 databases with task lifecycle columns are not adopted
+by the current binary. Back up the database and use a release that still
+supports pre-Goose v2/v3 adoption before upgrading.
+
 ## Commands
 
 | Command | Purpose |

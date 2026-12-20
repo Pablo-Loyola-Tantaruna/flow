@@ -183,6 +183,11 @@ can settle storage before any workflow command runs. That explicit SQL is the
 storage layer; moving it onto [`sqlok`](https://github.com/candango/sqlok) is
 out of scope, see [Architecture](docs/ARCHITECTURE.md#sql-layer).
 
+Pre-Goose v2/v3 databases with task lifecycle columns are not adopted
+automatically. Keep a backup and open the database with a release that still
+adopts those schemas before upgrading to this release. See
+[Schema upgrades](docs/cli.md#schema-upgrades).
+
 ## Runtime defaults
 
 The strong runtime defaults are implemented in the `flow-strong-defaults`

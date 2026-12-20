@@ -120,6 +120,7 @@ func TestSkillOutWritesLinkedTree(t *testing.T) {
 		"## Schema upgrades",
 		"embedded Goose schema",
 		"newer than the binary",
+		"Pre-Goose v2/v3 databases with task lifecycle columns are not adopted",
 		"jczl-flow init --verbose",
 		"never reads Taskwarrior data: a project with an unmigrated `tw-flow` silo must",
 		"| `init` | Create or upgrade the project database |",

@@ -150,6 +150,7 @@ var helpEntries = []helpEntry{
 		preconditions: []string{
 			"Runtime values resolve the project database path from flags, launcher environment, or safe defaults.",
 			"init does not read or migrate Taskwarrior data; migrate an existing tw-flow/Taskwarrior silo with 'jczl-flow migrate taskwarrior' before the first init, or the empty database blocks that migration.",
+			"For a pre-Goose v2/v3 database, back it up and use a release that still supports adopting those schemas before upgrading.",
 		},
 		effects: []string{
 			"Moves a database left at the previous release's path, creates a missing database, or applies pending schema migrations.",
