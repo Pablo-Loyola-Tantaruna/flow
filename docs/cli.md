@@ -301,10 +301,21 @@ jczl-flow goal parity "Ship deterministic workflow parity"
 ```
 
 `plans`, `ponder`, and structured reports render the goal and the persisted
-metadata collections. Native initiative and task titles are required and may
-contain at most 120 Unicode characters. Titles longer than 79 characters are
-accepted with a warning; titles over 120 characters fail with an `ACTION:`
-prompt telling the operator to move context into the open description.
+metadata collections.
+
+Native initiative names and task titles are required and limited in Unicode
+characters:
+
+| Length | Result |
+|---|---|
+| up to 79 | accepted quietly; a task title aims for 50 to 79, and a shorter clear one is fine |
+| 80 to 120 | allowed but avoid it: `plan`, `amend`, and `rename` print a `WARNING` with an `ACTION:` |
+| over 120 | rejected with an `ACTION:`; that title or name is not written |
+
+Remaining context belongs in an annotation (`note`) for a task and in `goal`
+for an initiative, whose name is a short kebab-case group. The limit applies
+when a title is written: an initiative that already has a longer name still
+accepts tasks and can be renamed to a valid one.
 
 Legacy migration extracts a leading `[MODE]` before validation. A migrated title
 longer than 120 characters keeps its complete cleaned source in metadata,
@@ -351,7 +362,7 @@ The root help exposes canonical commands once in this fixed order:
 - `organize`: reorder pending tasks within an initiative;
 - `roadmap`: manage strategic phases;
 - `rename`: rename an initiative, including in every session's plans of
-  interest;
+  interest; the new name follows the title limits;
 - `backlog`: pause an initiative;
 - `activate`: restore a backlog initiative.
 
@@ -380,7 +391,8 @@ The root help exposes canonical commands once in this fixed order:
 
 ### Change and reprioritize work
 
-- `amend`: update task description or ticket metadata;
+- `amend`: update task description or ticket metadata; a new description
+  follows the title limits;
 - `urgent`: raise priority; urgency is derived from task state;
 - `block`: add a dependency; repeating an existing one changes nothing and
   succeeds;

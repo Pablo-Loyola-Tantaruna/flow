@@ -170,26 +170,61 @@ func NormalizeAnnotationKind(kind string) (string, bool) {
 }
 
 const (
-	// TitleWarningLength is the persisted title length at which flow emits a warning.
+	// TitleTargetLength is the lower end of the recommended task title length.
+	// It is guidance, not a minimum: a shorter clear title is valid.
+	TitleTargetLength = 50
+	// TitleWarningLength is the longest title accepted without a warning.
 	TitleWarningLength = 79
 	// TitleMaxLength is the maximum persisted title length for native writes.
 	TitleMaxLength = 120
 )
 
-// ValidateTitle validates a required bounded initiative or task title.
-func ValidateTitle(title string) error {
+// ValidateTaskTitle validates a required bounded task title.
+func ValidateTaskTitle(title string) error {
 	if strings.TrimSpace(title) == "" {
-		return fmt.Errorf("title is required")
+		return fmt.Errorf("task title is required")
 	}
-	if utf8.RuneCountInString(title) > TitleMaxLength {
-		return fmt.Errorf("title exceeds %d characters\nACTION: Move additional context into description", TitleMaxLength)
+	length := utf8.RuneCountInString(title)
+	if length <= TitleMaxLength {
+		return nil
 	}
-	return nil
+	return fmt.Errorf("task title has %d characters; the maximum is %d\nACTION: Shorten it to %d to %d characters, run the command again, then record the rest with 'jczl-flow note <task-uuid> decision \"...\"'.",
+		length, TitleMaxLength, TitleTargetLength, TitleWarningLength)
 }
 
-// TitleNeedsWarning reports whether a title is valid but long enough to warn.
-func TitleNeedsWarning(title string) bool {
-	return utf8.RuneCountInString(title) > TitleWarningLength && utf8.RuneCountInString(title) <= TitleMaxLength
+// TaskTitleWarning returns guidance for a valid title that is longer than
+// recommended, or an empty string when the title needs none.
+func TaskTitleWarning(title string, shortID string) string {
+	length := utf8.RuneCountInString(title)
+	if length <= TitleWarningLength || length > TitleMaxLength {
+		return ""
+	}
+	return fmt.Sprintf("WARNING: task title has %d characters; allowed up to %d, but avoid going over %d\nACTION: Aim for %d to %d characters with 'jczl-flow amend %s description=\"...\"' and record the rest with 'jczl-flow note %s decision \"...\"'.",
+		length, TitleMaxLength, TitleWarningLength, TitleTargetLength, TitleWarningLength, shortID, shortID)
+}
+
+// ValidateInitiativeName validates a required bounded initiative name.
+func ValidateInitiativeName(name string) error {
+	if strings.TrimSpace(name) == "" {
+		return fmt.Errorf("initiative name is required")
+	}
+	length := utf8.RuneCountInString(name)
+	if length <= TitleMaxLength {
+		return nil
+	}
+	return fmt.Errorf("initiative name has %d characters; the maximum is %d\nACTION: Use a short kebab-case name and record the context with 'jczl-flow goal <initiative> \"...\"'.",
+		length, TitleMaxLength)
+}
+
+// InitiativeNameWarning returns guidance for a valid name that is longer than
+// recommended, or an empty string when the name needs none.
+func InitiativeNameWarning(name string) string {
+	length := utf8.RuneCountInString(name)
+	if length <= TitleWarningLength || length > TitleMaxLength {
+		return ""
+	}
+	return fmt.Sprintf("WARNING: initiative name has %d characters; allowed up to %d, but avoid going over %d\nACTION: Use a short kebab-case name with 'jczl-flow rename <old-name> <new-name>' and record the context with 'jczl-flow goal <initiative> \"...\"'.",
+		length, TitleMaxLength, TitleWarningLength)
 }
 
 // InitiativeStatus describes the lifecycle of an initiative.

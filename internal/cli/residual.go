@@ -71,6 +71,12 @@ func (cmd *AmendCommand) Execute(args []string) error {
 		return err
 	}
 	fmt.Fprintf(cmd.appOpts.Out(), "Amended task %s metadata\n", shortID(current.ID))
+	if update.Description == nil {
+		return nil
+	}
+	if warning := task.TaskTitleWarning(current.Description, shortID(current.ID)); warning != "" {
+		fmt.Fprintln(cmd.appOpts.Out(), warning)
+	}
 	return nil
 }
 
@@ -101,6 +107,9 @@ func (cmd *RenameCommand) Execute(args []string) error {
 		return err
 	}
 	fmt.Fprintf(cmd.appOpts.Out(), "Renamed initiative %s to %s\n", args[0], args[1])
+	if warning := task.InitiativeNameWarning(strings.TrimSpace(args[1])); warning != "" {
+		fmt.Fprintln(cmd.appOpts.Out(), warning)
+	}
 	return nil
 }
 

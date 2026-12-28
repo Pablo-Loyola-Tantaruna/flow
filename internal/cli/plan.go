@@ -31,9 +31,6 @@ func (cmd *PlanCommand) Execute(args []string) error {
 	}
 	defer store.Close()
 
-	if task.TitleNeedsWarning(args[0]) {
-		fmt.Fprintf(cmd.appOpts.Out(), "WARNING: initiative title exceeds %d characters\n", task.TitleWarningLength)
-	}
 	initiative, err := store.GetOrCreateInitiative(cmd.appOpts.Context(), task.CreateInitiativeInput{
 		ProjectID: cmd.appOpts.ProjectID,
 		Name:      args[0],
@@ -41,15 +38,15 @@ func (cmd *PlanCommand) Execute(args []string) error {
 	if err != nil {
 		return err
 	}
+	if warning := task.InitiativeNameWarning(initiative.Name); warning != "" {
+		fmt.Fprintln(cmd.appOpts.Out(), warning)
+	}
 
 	var previous string
 	for _, rawDescription := range args[1:] {
 		description, mode, dueAt, err := parseTaskSpec(rawDescription)
 		if err != nil {
 			return err
-		}
-		if task.TitleNeedsWarning(description) {
-			fmt.Fprintf(cmd.appOpts.Out(), "WARNING: task title exceeds %d characters\n", task.TitleWarningLength)
 		}
 		var dependencies []string
 		if previous != "" {
@@ -66,6 +63,9 @@ func (cmd *PlanCommand) Execute(args []string) error {
 			return err
 		}
 		fmt.Fprintf(cmd.appOpts.Out(), "Created task %s: %s\n", created.ID[:8], taskTitle(created))
+		if warning := task.TaskTitleWarning(created.Description, shortID(created.ID)); warning != "" {
+			fmt.Fprintln(cmd.appOpts.Out(), warning)
+		}
 		previous = created.ID
 	}
 	if err := clearTaskCaches(store, cmd.appOpts, task.Task{InitiativeName: initiative.Name}); err != nil {

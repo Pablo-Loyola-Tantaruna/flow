@@ -192,6 +192,7 @@ var helpEntries = []helpEntry{
 		effects: []string{
 			"Creates the initiative in the project's SQLite database when absent.",
 			"Creates one task per description; each task after the first depends on the previous task.",
+			"Warns when a task title or initiative name is over 79 characters; rejects a new one over 120.",
 			"Prints short UUIDs for the created tasks; full UUIDs remain the persisted identity.",
 		},
 		examples: []string{
@@ -721,7 +722,7 @@ var helpEntries = []helpEntry{
 		summary:   "Correct a task description or ticket",
 		usage:     "jczl-flow amend <task-uuid> [description=\"...\"] [ticket=\"...\"] [+tag] [-tag]",
 		role:      "Use this to correct a task's description, ticket, or stored tags without reopening completed work.",
-		effects:   []string{"Updates task description, external ticket metadata, and/or stored tags."},
+		effects:   []string{"Updates task description, external ticket metadata, and/or stored tags.", "Warns when the new description is over 79 characters; rejects it over 120. Record extra context with note."},
 		examples:  []string{"jczl-flow amend 57c3fc80 description=\"Updated contract\"", "jczl-flow amend 57c3fc80 +urgent -legacy"},
 		next:      "Run 'jczl-flow status <initiative>' to verify the metadata.",
 	},
@@ -733,7 +734,7 @@ var helpEntries = []helpEntry{
 		summary:   "Rename an initiative",
 		usage:     "jczl-flow rename <old-name> <new-name>",
 		role:      "Use this to rename an initiative while preserving its task identities.",
-		effects:   []string{"Updates the initiative name and keeps task, focus, and ticket relationships intact.", "Rewrites the name in the plans of interest of every session of the project."},
+		effects:   []string{"Updates the initiative name and keeps task, focus, and ticket relationships intact.", "Rewrites the name in the plans of interest of every session of the project.", "Warns when the new name is over 79 characters; rejects it over 120. Record extra context with goal."},
 		examples:  []string{"jczl-flow rename old-plan new-plan"},
 		next:      "Run 'jczl-flow status <new-name>' to verify the rename.",
 	},

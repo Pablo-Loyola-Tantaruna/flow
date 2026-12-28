@@ -229,6 +229,7 @@ reference behaviors are left out on purpose:
 | `taskp` blocks raw `task done`, manual `+DISCARDED` and the raw binary (`security_test.py`) | Not ported | flow never runs Taskwarrior outside `migrate taskwarrior`, so there is no raw command to restrict |
 | Moving the store onto `sqlok` | Out of scope | The explicit SQL in `internal/storage/sqlite` is the SQL layer; see [ARCHITECTURE.md](ARCHITECTURE.md#sql-layer) |
 | Cache invalidation reaches only the writing session | Kept | The reference `bust()` is session-scoped too; a change to the global focus is the one native extension that clears every session reading it |
+| `tw-flow` accepts task titles and plan names of any length | Warn above 79 characters, reject over 120 | A title is scanned in reports; remaining context belongs in annotations or the initiative goal (#24, #39) |
 
 These are not gaps: a change to any of them needs a new design decision.
 

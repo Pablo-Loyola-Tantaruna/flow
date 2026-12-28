@@ -23,8 +23,8 @@ func (s *Store) UpdateTaskMetadata(ctx context.Context, taskID string, update ta
 	args := make([]any, 0, 5)
 	if update.Description != nil {
 		description := strings.TrimSpace(*update.Description)
-		if err := task.ValidateTitle(description); err != nil {
-			return task.Task{}, fmt.Errorf("task description: %w", err)
+		if err := task.ValidateTaskTitle(description); err != nil {
+			return task.Task{}, err
 		}
 		current.Metadata.Description = ""
 		current.Metadata.Fixmes = nil
@@ -132,6 +132,9 @@ func (s *Store) RenameInitiative(ctx context.Context, projectID string, oldName 
 	}
 	if oldName == newName {
 		return nil
+	}
+	if err := task.ValidateInitiativeName(newName); err != nil {
+		return err
 	}
 
 	var existingID string

@@ -99,8 +99,8 @@ func (s *Store) Close() error {
 
 // GetOrCreateInitiative returns an initiative by project and name.
 func (s *Store) GetOrCreateInitiative(ctx context.Context, input task.CreateInitiativeInput) (task.Initiative, error) {
-	if err := validateInitiative(input); err != nil {
-		return task.Initiative{}, err
+	if input.ProjectID == "" {
+		return task.Initiative{}, errors.New("project ID is required")
 	}
 
 	initiative, err := s.findInitiative(ctx, input.ProjectID, input.Name)
@@ -109,6 +109,11 @@ func (s *Store) GetOrCreateInitiative(ctx context.Context, input task.CreateInit
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
 		return task.Initiative{}, fmt.Errorf("find initiative: %w", err)
+	}
+	// Only a new name is validated: an existing over-limit initiative must
+	// still accept tasks.
+	if err := task.ValidateInitiativeName(input.Name); err != nil {
+		return task.Initiative{}, err
 	}
 
 	created := task.Initiative{
@@ -535,24 +540,11 @@ func (s *Store) dependencies(ctx context.Context, taskID string) ([]string, erro
 	return dependencies, nil
 }
 
-func validateInitiative(input task.CreateInitiativeInput) error {
-	if input.ProjectID == "" {
-		return errors.New("project ID is required")
-	}
-	if err := task.ValidateTitle(input.Name); err != nil {
-		return fmt.Errorf("initiative %q: %w", input.Name, err)
-	}
-	return nil
-}
-
 func validateTask(input task.CreateTaskInput) error {
 	if input.InitiativeID == "" {
 		return errors.New("initiative ID is required")
 	}
-	if err := task.ValidateTitle(input.Description); err != nil {
-		return fmt.Errorf("task: %w", err)
-	}
-	return nil
+	return task.ValidateTaskTitle(input.Description)
 }
 
 func legacyModeName(mode task.TaskMode) string {
