@@ -265,6 +265,30 @@ Adopt the following composition style for `flow`:
   an observable command rule. A passing code build without synchronized docs,
   skill source, and coverage is not feature completion.
 
+### Skill Precedence
+
+This repository develops the `flow-expert` skill while agents working here
+also load the harness skill `taskwarrior-expert` and use the workflow engine
+installed in production. When they disagree:
+
+- The version developed in this checkout wins: the `flow-expert` source under
+  `internal/cli/templates/flow-expert/`, the command registry, and the engine
+  code. Do not change them to match `taskwarrior-expert` or the installed
+  engine just because those differ.
+- Precedence decides how `flow` is designed, documented, and reviewed. To
+  operate the live project workflow, use the commands the installed engine
+  really has; a command that exists only in this checkout is not available
+  there.
+- **Exception, bug verification:** while verifying or fixing a bug, above all
+  in an I&D, no side has precedence. Compare the skill in development, the
+  harness skill, and the production engine, reproduce the behavior, and let the
+  evidence say which one is wrong. The skill developed here can be the defect.
+- `I&D` is a harness term, not defined here. If your harness does not define
+  it, ignore the term and use this section only as context: do not guess its
+  meaning or start a procedure because of it.
+- If the skill developed here disagrees with the engine code in this checkout,
+  that is a bug, not a precedence question: diagnose it under the exception.
+
 ## Error as Prompt and Prompt as Ad
 
 Import the workflow contract from `jacazul-ai-cli`:
