@@ -19,10 +19,10 @@ code or the task title already says. A recorded `OUTCOME` is trusted: do not
 reinvestigate resolved work.
 
 ```bash
-jacazul flow plan parity 'Define schema'
-jacazul flow note <first-uuid> decision 'Use the native store'
-jacazul flow note <first-uuid> ac 'Every command keeps project isolation'
-jacazul flow notes <first-uuid>
+jczl-flow plan parity 'Define schema'
+jczl-flow note <first-uuid> decision 'Use the native store'
+jczl-flow note <first-uuid> ac 'Every command keeps project isolation'
+jczl-flow notes <first-uuid>
 ```
 
 ## Inherited context
@@ -31,9 +31,9 @@ jacazul flow notes <first-uuid>
 its dependencies, in dependency order. Read it before executing a task.
 
 ```bash
-jacazul flow plan parity 'Define schema' 'Implement store'
-jacazul flow note <first-uuid> decision 'Fields use snake_case'
-jacazul flow context <second-uuid>
+jczl-flow plan parity 'Define schema' 'Implement store'
+jczl-flow note <first-uuid> decision 'Fields use snake_case'
+jczl-flow context <second-uuid>
 ```
 
 ## Tickets
@@ -47,4 +47,4 @@ precedence over one inherited through dependencies.
 |---|---|
 {% for command in topics.context.Commands %}| `{{ command.Name|safe }}` | {{ command.Summary|safe }}{% if command.Aliases %} (alias: {{ command.Aliases|join:", "|safe }}){% endif %} |
 {% endfor %}
-Run `jacazul flow help <command>` for the syntax of each one.
+Run `jczl-flow help <command>` for the syntax of each one.

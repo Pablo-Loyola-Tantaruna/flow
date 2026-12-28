@@ -47,11 +47,11 @@ Write a handoff for a cold-start reader: what was done, what is next, and
 what was decided but is not obvious from the code.
 
 ```bash
-jacazul flow plan parity 'Define schema' 'Implement store'
-jacazul flow handoff <first-uuid> 'Schema draft is in docs; validate field names next'
-jacazul flow session dump
-jacazul flow session dumps
-jacazul flow session list
+jczl-flow plan parity 'Define schema' 'Implement store'
+jczl-flow handoff <first-uuid> 'Schema draft is in docs; validate field names next'
+jczl-flow session dump
+jczl-flow session dumps
+jczl-flow session list
 ```
 
 ## Commands
@@ -62,4 +62,4 @@ jacazul flow session list
 | `handoff` | Start a task with handoff context |
 | `session` | Manage native project sessions |
 
-Run `jacazul flow help <command>` for the syntax of each one.
+Run `jczl-flow help <command>` for the syntax of each one.

@@ -250,7 +250,7 @@ func skillTopics(commands []CommandSpec, templates map[string][]byte) (map[strin
 		topic.Name = command.Topic
 		topic.Commands = append(topic.Commands, skillCommand{
 			Name:    command.Name,
-			Summary: embeddedText(command.Summary),
+			Summary: command.Summary,
 			Aliases: command.Aliases,
 		})
 		topics[command.Topic] = topic
@@ -334,8 +334,4 @@ func removeStaleReferences(dir string, tree map[string]string) error {
 		}
 	}
 	return nil
-}
-
-func embeddedText(value string) string {
-	return strings.ReplaceAll(value, "jczl-flow", "jacazul flow")
 }

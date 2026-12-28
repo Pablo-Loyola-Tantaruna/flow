@@ -38,11 +38,11 @@ func TestSkillPrintsHubToStdout(t *testing.T) {
 		t.Fatalf("hub must start with frontmatter naming flow-expert:\n%s", output)
 	}
 	for _, expected := range []string{
-		"jacazul flow onboard",
-		"jacazul flow focus",
-		"jacazul flow status",
-		"jacazul flow ponder",
-		"jacazul flow help <command>",
+		"jczl-flow onboard",
+		"jczl-flow focus",
+		"jczl-flow status",
+		"jczl-flow ponder",
+		"jczl-flow help <command>",
 		"(references/initiatives.md)",
 	} {
 		if !strings.Contains(output, expected) {
@@ -119,7 +119,7 @@ func TestSkillOutWritesLinkedTree(t *testing.T) {
 		"## Schema upgrades",
 		"embedded Goose schema",
 		"newer than the binary",
-		"jacazul flow init --verbose",
+		"jczl-flow init --verbose",
 		"never reads Taskwarrior data: a project with an unmigrated `tw-flow` silo must",
 		"| `init` | Create or upgrade the project database |",
 	} {
@@ -221,9 +221,9 @@ func runSkillScenario(t *testing.T, block string) {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		command, ok := strings.CutPrefix(line, "jacazul flow ")
+		command, ok := strings.CutPrefix(line, "jczl-flow ")
 		if !ok {
-			t.Fatalf("scenario line is not a jacazul flow command: %q", line)
+			t.Fatalf("scenario line is not a jczl-flow command: %q", line)
 		}
 		for placeholder, value := range bindings {
 			command = strings.ReplaceAll(command, placeholder, value)
@@ -337,7 +337,7 @@ func sortedSkillFiles(tree map[string]string) []string {
 
 func assertSkillTextIsClean(t *testing.T, name string, content string) {
 	t.Helper()
-	for _, forbidden := range []string{"jczl-flow", "TODO", "{#", "{%", "{{"} {
+	for _, forbidden := range []string{"jacazul flow", "TODO", "{#", "{%", "{{"} {
 		if strings.Contains(content, forbidden) {
 			t.Errorf("%s exposes %q", name, forbidden)
 		}

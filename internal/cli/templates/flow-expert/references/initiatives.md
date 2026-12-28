@@ -13,9 +13,9 @@ spec. Each task after the first depends on the previous one, so the chain
 runs in order. Task specs are explained in [tasks](tasks.md).
 
 ```bash
-jacazul flow plan parity 'DESIGN|Define schema' 'EXECUTE|Implement store'
-jacazul flow goal parity 'Persist workflow state natively'
-jacazul flow plans
+jczl-flow plan parity 'DESIGN|Define schema' 'EXECUTE|Implement store'
+jczl-flow goal parity 'Persist workflow state natively'
+jczl-flow plans
 ```
 
 Name an initiative after its outcome, in a short kebab-case word group. `plan`
@@ -52,10 +52,10 @@ metadata ships and context/status render the contract.
 - `roadmap` keeps the project roadmap ledger across initiatives.
 
 ```bash
-jacazul flow plan parity 'Define schema'
-jacazul flow backlog parity
-jacazul flow plans --with-backlog
-jacazul flow activate parity
+jczl-flow plan parity 'Define schema'
+jczl-flow backlog parity
+jczl-flow plans --with-backlog
+jczl-flow activate parity
 ```
 
 ## Commands
@@ -64,4 +64,4 @@ jacazul flow activate parity
 |---|---|
 {% for command in topics.initiatives.Commands %}| `{{ command.Name|safe }}` | {{ command.Summary|safe }}{% if command.Aliases %} (alias: {{ command.Aliases|join:", "|safe }}){% endif %} |
 {% endfor %}
-Run `jacazul flow help <command>` for the syntax of each one.
+Run `jczl-flow help <command>` for the syntax of each one.

@@ -29,7 +29,7 @@ invoke Taskwarrior.
 opening storage.
 
 ```bash
-jacazul flow info
+jczl-flow info
 ```
 
 `init` creates or upgrades the project database on demand and writes no
@@ -39,7 +39,7 @@ never reads Taskwarrior data: a project with an unmigrated `tw-flow` silo must
 migrate it first, because an empty database blocks that migration.
 
 ```bash
-jacazul flow init --verbose
+jczl-flow init --verbose
 ```
 
 ## Schema upgrades
@@ -60,4 +60,4 @@ upgrades do not require a separate `migrate up` command.
 | `init` | Create or upgrade the project database |
 | `migrate` | Migrate legacy tw-flow workflow state |
 
-Run `jacazul flow help <command>` for the syntax of each one.
+Run `jczl-flow help <command>` for the syntax of each one.

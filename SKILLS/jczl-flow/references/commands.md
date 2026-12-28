@@ -2,7 +2,7 @@
 
 Owner of: the index of every command, by topic.
 
-Run `jacazul flow help <command>` for the syntax, prerequisites, effects, and
+Run `jczl-flow help <command>` for the syntax, prerequisites, effects, and
 examples of any command.
 
 ## [Initiatives](initiatives.md)

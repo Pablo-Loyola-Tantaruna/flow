@@ -1,6 +1,6 @@
 ---
 name: flow-expert
-description: Native Jacazul workflow engine for initiatives, tasks, focus, sessions, structured context, handoffs, and outcomes through jacazul flow. Use this when orienting a session, planning work, executing or closing tasks, recording decisions, or handing work to another session.
+description: Native Jacazul workflow engine for initiatives, tasks, focus, sessions, structured context, handoffs, and outcomes through jczl-flow. Use this when orienting a session, planning work, executing or closing tasks, recording decisions, or handing work to another session.
 ---
 
 # flow-expert
@@ -9,20 +9,20 @@ description: Native Jacazul workflow engine for initiatives, tasks, focus, sessi
 annotations, handoffs, and outcomes for one project. Always call it as:
 
 ```text
-jacazul flow <command>
+jczl-flow <command>
 ```
 
 When in doubt, ask the engine instead of guessing:
-`jacazul flow help` lists every command and `jacazul flow help <command>`
+`jczl-flow help` lists every command and `jczl-flow help <command>`
 gives its syntax, prerequisites, effects, examples, and next action.
 
 ## Onboard
 
 At bootstrap, and whenever the operator asks for onboarding, run exactly
-`jacazul flow onboard`. It is deterministic and observational: it shows the
+`jczl-flow onboard`. It is deterministic and observational: it shows the
 pending session handoff, the focus and its context, then the focused status
 or the project ponder view. Native dump delivery is recorded separately from
-acknowledgement; run `jacazul flow session ack` explicitly before creating the
+acknowledgement; run `jczl-flow session ack` explicitly before creating the
 next dump. It never starts a task. Present a short summary and wait for the
 operator's direction.
 
@@ -30,9 +30,9 @@ operator's direction.
 
 | Command | Answers |
 |---|---|
-| `jacazul flow focus` | Where am I anchored? The focus is the session's single mission state. |
-| `jacazul flow status` | What is pending in the focused initiative? |
-| `jacazul flow ponder` | What does the whole project look like? |
+| `jczl-flow focus` | Where am I anchored? The focus is the session's single mission state. |
+| `jczl-flow status` | What is pending in the focused initiative? |
+| `jczl-flow ponder` | What does the whole project look like? |
 
 Use `status` while working and `ponder` for the project landscape. A
 `[cached]` signal means nothing changed: reason from the last full report.
