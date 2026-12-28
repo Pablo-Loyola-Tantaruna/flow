@@ -14,14 +14,13 @@ The engine answers to four names, one per layer:
 |---|---|
 | `github.com/jacazul-ai/flow` | Go module |
 | `flow` | public Go package: `flow.Run` runs commands; `flow.Init` and `flow.MigrateTaskwarrior` settle storage |
-| `jczl-flow` | standalone binary, built from `cmd/jczl-flow` |
-| `jacazul flow` | what an operator types |
+| `jczl-flow` | binary built from `cmd/jczl-flow`, and the command agents run |
+| `jacazul flow` | the same engine embedded in the Go `jacazul` launcher |
 
-`jacazul flow` is the user-facing form. The engine is imported into
-`jacazul/launcher` as a Go library and compiled into the single `jacazul` binary,
-so engine updates ship with `jacazul` itself rather than as a separate
-component. `jczl-flow` builds the same engine as its own executable for tests,
-development, and anyone who wants the engine without the rest of Jacazul.
+`jczl-flow` is the command form that the generated agent skill, the help, and
+this documentation teach. The script-based launcher is to use that binary as
+its workflow engine. The Go `jacazul` launcher imports the same engine as a
+library and exposes it as `jacazul flow`.
 
 ### Naming history
 
@@ -158,8 +157,8 @@ jczl-flow help plan
 Help explains the workflow role, prerequisites, dependency effects, state
 transitions, output, actionable errors, examples, and the next valid command.
 `jczl-flow skill` renders the canonical `flow-expert` agent skill from the same
-command metadata and workflow catalogs, with the `jacazul flow` invocation form
-used by launcher consumers; `--out <dir>` writes its full reference tree.
+command metadata and workflow catalogs, always with the `jczl-flow` command
+form; `--out <dir>` writes its full reference tree.
 Errors follow the `Error as Prompt` contract and include an `ACTION:` whenever
 the agent needs to recover.
 

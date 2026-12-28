@@ -50,9 +50,8 @@ deferred to [flow-config-layer / GitHub #18](https://github.com/jacazul-ai/flow/
 agent skill; `jczl-flow skill --out <dir>` writes the hub and its references
 below `<dir>`. The skill is generated from the command registry, the task and
 annotation catalogs, and the runtime names, and every example it contains is
-executed by the test suite. Rendered text uses `jacazul flow ...` for launcher
-consumers, while `jczl-flow ...` remains the standalone form. The command
-never opens workflow storage. Layout, sources, guarantees, and known gaps are
+executed by the test suite. Rendered text always uses `jczl-flow ...`, the
+same form as the help. The command never opens workflow storage. Layout, sources, guarantees, and known gaps are
 recorded in [flow-expert-skill.md](flow-expert-skill.md).
 
 ## Deterministic agent onboarding

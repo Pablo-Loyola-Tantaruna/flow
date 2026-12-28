@@ -16,8 +16,8 @@ that is not implemented yet is marked as such where it appears.
 
 ## Distribution Model
 
-`flow` is a Go library with thin executables on top. It is not a separately
-installed component that another program discovers at runtime.
+`flow` is a Go library with thin executables on top. A launcher reaches it
+either by running `jczl-flow` or by importing the library.
 
 ```text
 github.com/jacazul-ai/flow          (this repository)
@@ -30,11 +30,12 @@ github.com/jacazul-ai/launcher
 └── jacazul flow ...                imports package flow and calls flow.Run
 ```
 
-- **`jacazul flow`** is the user-facing entry point. The jacazul CLI compiles
-  the engine in, so one jacazul release carries one engine version and updates
-  need no component manager, version handshake, or `PATH` lookup.
-- **`jczl-flow`** is built from this repository for tests and independent
-  distribution. It runs exactly the same code path as `jacazul flow`.
+- **`jczl-flow`** is the command agents run and the only form the generated
+  `flow-expert` skill teaches. The script-based launcher is to use it as its
+  workflow engine.
+- **`jacazul flow`** is the embedded form in the Go `jacazul` CLI, which
+  compiles the engine in and runs exactly the same code path. One jacazul
+  release carries one engine version, with no `PATH` lookup.
 - The engine version consumed by jacazul is pinned by jacazul's `go.mod`.
 
 The standalone executable installs with:

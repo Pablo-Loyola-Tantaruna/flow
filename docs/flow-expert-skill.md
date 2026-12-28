@@ -38,7 +38,7 @@ references/
 
 The hub stays short: it is what every session needs. Each reference starts
 with an `Owner of:` line and ends with its commands table and a pointer to
-`jacazul flow help <command>`, which remains the live authority for syntax.
+`jczl-flow help <command>`, which remains the live authority for syntax.
 
 ## Usage
 
@@ -49,8 +49,8 @@ jczl-flow skill --out <dir>      # write the whole tree below <dir>
 
 `--out` replaces the generated files, removes reference files the skill no
 longer produces, and leaves every other file alone, such as hand-written
-evals. The command never opens workflow storage. Rendered text uses the
-`jacazul flow` invocation; `jczl-flow` appears only in standalone use.
+evals. The command never opens workflow storage. Rendered text uses only the
+`jczl-flow` command form, as the registry and the help do.
 
 ## Sources
 
@@ -85,7 +85,8 @@ The tests verify that:
 - every visible command appears in its topic's reference and in the index;
 - every mode, annotation kind and alias, title limit, due form, and runtime
   name appears in the reference that owns it;
-- no file exposes `jczl-flow`, `TODO`, or template syntax;
+- every command uses `jczl-flow`, and no file exposes `jacazul flow`, `TODO`,
+  or template syntax;
 - schema upgrades are silent when unnecessary, announced before automatic
   application when pending, and rejected when the database is newer;
 - `--out` writes a deterministic tree, drops stale references, and keeps
@@ -109,7 +110,7 @@ diff.
 1. The skill is a complete operating contract with a lean hub. Syntax is
    delegated to `help`; the skill never duplicates the registry's
    prerequisites, effects, and examples.
-2. Onboarding is deterministic: `jacazul flow onboard` renders the pending
+2. Onboarding is deterministic: `jczl-flow onboard` renders the pending
    session handoff, focus, context, and status or ponder, records native dump
    delivery without acknowledging it, and never starts work. Native dumps use
    fixed Focus, References, Actions, and Notes sections; explicit `session ack`
@@ -182,6 +183,6 @@ is an idempotent no-op, and the due date error names every accepted form.
 
 - Skill behavior evals beside the tree, outside the generated paths, so
   `--out` keeps them. Initial scenarios: closing without an outcome, a
-  blocked next task after `done`, onboard then stop, `jacazul flow` instead
-  of `jczl-flow`, and a plan spec with a tag.
+  blocked next task after `done`, onboard then stop, `jczl-flow` instead
+  of `jacazul flow`, and a plan spec with a tag.
 - The native `PR-REVIEW` mode and its awaiting-review state.
