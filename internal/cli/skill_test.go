@@ -38,9 +38,18 @@ func TestSkillTreeRendersCatalogFactsFromCode(t *testing.T) {
 			t.Errorf("tasks reference misses mode %s", mode)
 		}
 	}
-	for _, limit := range []int{task.TitleWarningLength, task.TitleMaxLength} {
+	for _, limit := range []int{task.TitleTargetLength, task.TitleWarningLength, task.TitleMaxLength} {
 		if !strings.Contains(tasks, strconv.Itoa(limit)) {
 			t.Errorf("tasks reference misses title limit %d", limit)
+		}
+	}
+	if !strings.Contains(tasks, "context with `note`") {
+		t.Error("tasks reference misses where the remaining title context goes")
+	}
+	initiatives := tree[skillReferencePath(topicInitiatives)]
+	for _, limit := range []int{task.TitleWarningLength, task.TitleMaxLength} {
+		if !strings.Contains(initiatives, strconv.Itoa(limit)) {
+			t.Errorf("initiatives reference misses name limit %d", limit)
 		}
 	}
 	for _, keyword := range dueDateKeywords {

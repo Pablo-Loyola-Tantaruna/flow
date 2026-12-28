@@ -18,10 +18,13 @@ jacazul flow goal parity 'Persist workflow state natively'
 jacazul flow plans
 ```
 
-Name an initiative after its outcome, in a short kebab-case word group. Before
-creating it, extract from the conversation what a cold-start agent needs:
-the goal, the first tasks, and every agreed but ambiguous point, recorded as a
-`DECISION` right after creation.
+Name an initiative after its outcome, in a short kebab-case word group. `plan`
+and `rename` warn above {{ title_ideal }} characters and reject a new name
+over {{ title_max }}: put the context in `goal`, not in the name.
+
+Before creating it, extract from the conversation what a cold-start agent
+needs: the goal, the first tasks, and every agreed but ambiguous point,
+recorded as a `DECISION` right after creation.
 
 ## Contract
 

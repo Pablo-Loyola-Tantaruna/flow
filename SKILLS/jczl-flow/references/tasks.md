@@ -14,9 +14,13 @@ MODE|title|tag|due
 ```
 
 - `MODE` is optional and sets what the agent may do (below).
-- The title is concise and action-oriented: ideally within 79
-  characters, never more than 120. Move extra context out of the
-  title instead of truncating it.
+- The title is concise and action-oriented: aim for 50 to 79
+  characters. A shorter title is fine when it is already clear; never pad it.
+- Above 79 and up to 120 characters a title is allowed but should
+  be avoided: flow prints a `WARNING`, so shorten it with `amend`. Over
+  120 it is rejected.
+- Never truncate a title to make it fit: shorten it, then record the remaining
+  context with `note` right after creating the task.
 - The plan-spec tag field is accepted for legacy compatibility but is not the
   same as a stored Taskwarrior task tag; use `amend +tag` to manage stored tags.
 - The due field accepts `YYYY-MM-DD`, `yesterday`, `today`, `tomorrow`.

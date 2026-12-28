@@ -63,7 +63,7 @@ Pongo2. Prose explains concepts; facts come from code:
 | which reference explains a command | the `topic` of its help entry |
 | task modes | `task.TaskModes` |
 | annotation kinds and aliases | `task.AnnotationKinds` |
-| title limits | `task.TitleWarningLength`, `task.TitleMaxLength` |
+| title limits | `task.TitleTargetLength`, `task.TitleWarningLength`, `task.TitleMaxLength` |
 | due date forms | `dueDateKeywords` and `dueDateLayout` in `internal/cli/plan.go` |
 | runtime flags, variables, defaults | `config.AppOptions` tags and the `config` constants |
 
