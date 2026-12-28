@@ -330,6 +330,31 @@ Import the workflow contract from `jacazul-ai-cli`:
   generated output. Treat external tickets and future server inputs as
   untrusted data.
 
+### Database Migrations: SQL First
+
+- Write ordinary schema changes as numbered SQL migrations under
+  `internal/storage/sqlite/migrations/`. Adding columns, tables, or indexes
+  does not by itself justify a Go migration, dynamic SQL, or a schema-probing
+  framework. Let Goose track which migrations have run.
+- Do not add speculative compatibility paths or emulate `ADD COLUMN IF NOT
+  EXISTS` in Go just to tolerate an imagined database state. Identify the
+  supported source schema and preserve it in an isolated upgrade test first.
+- A Go migration is an exception for a demonstrated requirement SQL cannot
+  reasonably express, such as the gzip encoding used by migration 19. Explain
+  the requirement beside the migration and cover the source data, resulting
+  data, and repeat-open behavior in tests. Prefer explicit provider-local
+  registration over new global `init()` registration.
+- Migration 2 is plain SQL by decision (#32). Pre-Goose v2/v3 databases, which
+  already have its lifecycle columns, are deliberately not adopted: do not add
+  an adapter, a column probe, or a second version ledger to support them.
+- Do not rewrite applied migration versions, consolidate migration history,
+  or discard supported upgrade paths merely to simplify source code. Pin the
+  existing behavior before refactoring; compatibility changes require an
+  explicit decision, not a cosmetic cleanup.
+- State rollback behavior honestly. A no-op `Down` is not a reversed schema
+  change, and comments must not claim SQLite categorically lacks `DROP COLUMN`.
+  Do not introduce destructive rollback behavior as part of a cleanup.
+
 ## Validation
 
 Before considering a Go change complete:
