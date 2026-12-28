@@ -215,6 +215,10 @@ jczl-flow outcome <first-uuid> "Schema defined"
 jczl-flow done <first-uuid>
 ```
 
+Keep task titles and initiative names short: long ones are warned about, then
+rejected. [docs/cli.md](docs/cli.md) has the limits and where the remaining
+context goes.
+
 `done` requires an `OUTCOME` and reports the next task released by the chain.
 Use `jczl-flow help <command>` for prerequisites, side effects, recovery actions,
 and the next valid command.
