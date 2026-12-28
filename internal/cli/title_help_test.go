@@ -1,0 +1,34 @@
+package cli
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/jacazul-ai/flow/internal/task"
+)
+
+func TestTitleHelpStatesTheEnforcedLimits(t *testing.T) {
+	want := []string{
+		fmt.Sprintf("over %d characters", task.TitleWarningLength),
+		fmt.Sprintf("over %d.", task.TitleMaxLength),
+	}
+	checked := 0
+	for _, entry := range helpEntries {
+		switch entry.name {
+		case "plan", "amend", "rename":
+		default:
+			continue
+		}
+		checked++
+		effects := strings.Join(entry.effects, "\n")
+		for _, limit := range want {
+			if !strings.Contains(effects, limit) {
+				t.Errorf("%s help = %q, want %q", entry.name, effects, limit)
+			}
+		}
+	}
+	if checked != 3 {
+		t.Fatalf("checked %d help entries, want plan, amend and rename", checked)
+	}
+}

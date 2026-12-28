@@ -148,6 +148,11 @@ func TestInitiativeNameLimitsGuideTheNextStep(t *testing.T) {
 				if kept := strings.Contains(plans, "old-name"); kept != keepsOld {
 					t.Fatalf("old name kept = %t, want %t\n%s", kept, keepsOld, plans)
 				}
+				if tc.rejects {
+					if output, err := runFlow(t, harness, "plan", "old-name", "More work"); err != nil {
+						t.Fatalf("plan after a rejected name: %v\n%s", err, output)
+					}
+				}
 				plans, err = runFlow(t, &other, "plans", "--force")
 				if err != nil || !strings.Contains(plans, "old-name") || strings.Contains(plans, newName) {
 					t.Fatalf("other project plans = %q, err %v; want them untouched", plans, err)
