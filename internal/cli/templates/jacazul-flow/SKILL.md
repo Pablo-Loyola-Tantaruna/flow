@@ -1,9 +1,9 @@
 ---
-name: flow-expert
+name: jacazul-flow
 description: Native Jacazul workflow engine for initiatives, tasks, focus, sessions, structured context, handoffs, and outcomes through jczl-flow. Use this when orienting a session, planning work, executing or closing tasks, recording decisions, or handing work to another session.
 ---
 
-# flow-expert
+# jacazul-flow
 
 `flow` is the workflow engine. It keeps initiatives, tasks, focus, sessions,
 annotations, handoffs, and outcomes for one project. Always call it as:
@@ -11,6 +11,8 @@ annotations, handoffs, and outcomes for one project. Always call it as:
 ```text
 jczl-flow <command>
 ```
+
+`jacazul-flow` is the name of this skill, not a command.
 
 When in doubt, ask the engine instead of guessing:
 `jczl-flow help` lists every command and `jczl-flow help <command>`

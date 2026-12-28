@@ -76,7 +76,7 @@ examples of any command.
 | Command | Purpose |
 |---|---|
 | `help` | Show the agent workflow briefing |
-| `skill` | Render the canonical flow-expert agent skill |
+| `skill` | Render the canonical jacazul-flow agent skill |
 | `info` | Show resolved runtime defaults |
 | `init` | Create or upgrade the project database |
 | `migrate` | Migrate legacy tw-flow workflow state |

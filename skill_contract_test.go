@@ -34,8 +34,8 @@ func TestSkillPrintsHubToStdout(t *testing.T) {
 	if err != nil {
 		t.Fatalf("render skill: %v\n%s", err, output)
 	}
-	if !strings.HasPrefix(output, "---\nname: flow-expert\ndescription: ") {
-		t.Fatalf("hub must start with frontmatter naming flow-expert:\n%s", output)
+	if !strings.HasPrefix(output, "---\nname: jacazul-flow\ndescription: ") {
+		t.Fatalf("hub must start with frontmatter naming jacazul-flow:\n%s", output)
 	}
 	for _, expected := range []string{
 		"jczl-flow onboard",
@@ -43,6 +43,7 @@ func TestSkillPrintsHubToStdout(t *testing.T) {
 		"jczl-flow status",
 		"jczl-flow ponder",
 		"jczl-flow help <command>",
+		"`jacazul-flow` is the name of this skill, not a command",
 		"(references/initiatives.md)",
 	} {
 		if !strings.Contains(output, expected) {
@@ -63,13 +64,13 @@ func TestSkillPrintsHubToStdout(t *testing.T) {
 
 func TestSkillOutWritesLinkedTree(t *testing.T) {
 	harness := testharness.NewHarness(t, "skill-project", "skill-session")
-	dir := filepath.Join(t.TempDir(), "flow-expert")
+	dir := filepath.Join(t.TempDir(), "jacazul-flow")
 
 	output, err := runFlow(t, harness, "skill", "--out", dir)
 	if err != nil {
 		t.Fatalf("write skill tree: %v\n%s", err, output)
 	}
-	if output != "Wrote flow-expert skill to "+dir+"\n" {
+	if output != "Wrote jacazul-flow skill to "+dir+"\n" {
 		t.Fatalf("unexpected skill --out report: %q", output)
 	}
 
@@ -146,7 +147,7 @@ func TestSkillOutWritesLinkedTree(t *testing.T) {
 
 func TestSkillOutRewritesTreeAndDropsStaleReferences(t *testing.T) {
 	harness := testharness.NewHarness(t, "skill-project", "skill-session")
-	dir := filepath.Join(t.TempDir(), "flow-expert")
+	dir := filepath.Join(t.TempDir(), "jacazul-flow")
 
 	if output, err := runFlow(t, harness, "skill", "--out", dir); err != nil {
 		t.Fatalf("write skill tree: %v\n%s", err, output)
@@ -191,7 +192,7 @@ func TestSkillOutRewritesTreeAndDropsStaleReferences(t *testing.T) {
 // argument the engine rejects.
 func TestSkillScenariosRun(t *testing.T) {
 	harness := testharness.NewHarness(t, "skill-project", "skill-session")
-	dir := filepath.Join(t.TempDir(), "flow-expert")
+	dir := filepath.Join(t.TempDir(), "jacazul-flow")
 	if output, err := runFlow(t, harness, "skill", "--out", dir); err != nil {
 		t.Fatalf("write skill tree: %v\n%s", err, output)
 	}

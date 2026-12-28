@@ -253,12 +253,12 @@ Adopt the following composition style for `flow`:
   change MUST update the relevant `README.md` and `docs/` documentation before
   the change is considered complete. `docs/cli.md` is the detailed CLI source
   of truth when the command surface is affected.
-- The `flow-expert` skill is a user-facing contract, not a generated afterthought.
-  Update its source templates under `internal/cli/templates/flow-expert/` and
+- The `jacazul-flow` skill is a user-facing contract, not a generated afterthought.
+  Update its source templates under `internal/cli/templates/jacazul-flow/` and
   the command registry metadata in `internal/cli/command.go` when behavior or
   help changes; never fix only a rendered artifact.
 - Run the skill contract tests and verify `jczl-flow skill` renders the updated
-  hub and references. Keep `docs/flow-expert-skill.md` synchronized with
+  hub and references. Keep `docs/jacazul-flow-skill.md` synchronized with
   generator guarantees and decisions; generated skill output must not teach a
   lifecycle different from the implementation.
 - Add or update a contract test when the documentation or skill must preserve
@@ -267,12 +267,12 @@ Adopt the following composition style for `flow`:
 
 ### Skill Precedence
 
-This repository develops the `flow-expert` skill while agents working here
+This repository develops the `jacazul-flow` skill while agents working here
 also load the harness skill `taskwarrior-expert` and use the workflow engine
 installed in production. When they disagree:
 
-- The version developed in this checkout wins: the `flow-expert` source under
-  `internal/cli/templates/flow-expert/`, the command registry, and the engine
+- The version developed in this checkout wins: the `jacazul-flow` source under
+  `internal/cli/templates/jacazul-flow/`, the command registry, and the engine
   code. Do not change them to match `taskwarrior-expert` or the installed
   engine just because those differ.
 - Precedence decides how `flow` is designed, documented, and reviewed. To

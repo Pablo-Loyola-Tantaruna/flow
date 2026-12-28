@@ -156,7 +156,7 @@ jczl-flow help plan
 
 Help explains the workflow role, prerequisites, dependency effects, state
 transitions, output, actionable errors, examples, and the next valid command.
-`jczl-flow skill` renders the canonical `flow-expert` agent skill from the same
+`jczl-flow skill` renders the canonical `jacazul-flow` agent skill from the same
 command metadata and workflow catalogs, always with the `jczl-flow` command
 form; `--out <dir>` writes its full reference tree.
 Errors follow the `Error as Prompt` contract and include an `ACTION:` whenever

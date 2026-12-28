@@ -75,7 +75,7 @@ const (
 	groupMigrateLegacy      = "migrate legacy state"
 )
 
-// Skill topics name the flow-expert reference that explains a command.
+// Skill topics name the jacazul-flow reference that explains a command.
 const (
 	topicInitiatives = "initiatives"
 	topicTasks       = "tasks"
@@ -106,7 +106,7 @@ var helpEntries = []helpEntry{
 		group:     groupExamineState,
 		topic:     topicRuntime,
 		canonical: "skill",
-		summary:   "Render the canonical flow-expert agent skill",
+		summary:   "Render the canonical jacazul-flow agent skill",
 		usage:     "jczl-flow skill [--out <dir>]",
 		role:      "Use this to generate the native workflow skill a launcher installs for its agents.",
 		effects: []string{
@@ -115,8 +115,8 @@ var helpEntries = []helpEntry{
 			"--out replaces generated files, removes reference files the skill no longer produces, and leaves other files alone.",
 			"Does not open workflow storage or change project, task, focus, session, or cache state.",
 		},
-		examples: []string{"jczl-flow skill", "jczl-flow skill --out ./skills/flow-expert"},
-		next:     "Install the written directory as the flow-expert skill; agents use 'jczl-flow help <command>' for live syntax.",
+		examples: []string{"jczl-flow skill", "jczl-flow skill --out ./skills/jacazul-flow"},
+		next:     "Install the written directory as the jacazul-flow skill; agents use 'jczl-flow help <command>' for live syntax.",
 	},
 	{
 		name:      "info",

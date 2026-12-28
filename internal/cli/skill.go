@@ -17,11 +17,11 @@ import (
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
-//go:embed all:templates/flow-expert
+//go:embed all:templates/jacazul-flow
 var skillTemplates embed.FS
 
 const (
-	skillTemplateRoot  = "templates/flow-expert"
+	skillTemplateRoot  = "templates/jacazul-flow"
 	skillHub           = "SKILL.md"
 	skillReferencesDir = "references"
 	skillCommandIndex  = "references/commands.md"
@@ -69,7 +69,7 @@ var kindGuidance = map[string]string{
 	"RESEARCH":   "a finding opens or closes an option",
 }
 
-// SkillCommand renders the canonical flow-expert agent skill.
+// SkillCommand renders the canonical jacazul-flow agent skill.
 type SkillCommand struct {
 	Out     string `long:"out" value-name:"DIR" description:"Write the complete skill tree to DIR"`
 	appOpts *config.AppOptions
@@ -89,7 +89,7 @@ func (cmd *SkillCommand) Execute(args []string) error {
 
 	tree, err := renderSkillTree(defaultSkillSource())
 	if err != nil {
-		return fmt.Errorf("render flow-expert skill: %w", err)
+		return fmt.Errorf("render jacazul-flow skill: %w", err)
 	}
 	if cmd.Out == "" {
 		_, err = fmt.Fprint(cmd.appOpts.Out(), tree[skillHub])
@@ -98,7 +98,7 @@ func (cmd *SkillCommand) Execute(args []string) error {
 	if err := writeSkillTree(cmd.Out, tree); err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(cmd.appOpts.Out(), "Wrote flow-expert skill to %s\n", cmd.Out)
+	_, err = fmt.Fprintf(cmd.appOpts.Out(), "Wrote jacazul-flow skill to %s\n", cmd.Out)
 	return err
 }
 

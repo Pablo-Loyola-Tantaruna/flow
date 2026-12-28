@@ -31,7 +31,7 @@ github.com/jacazul-ai/launcher
 ```
 
 - **`jczl-flow`** is the command agents run and the only form the generated
-  `flow-expert` skill teaches. The script-based launcher is to use it as its
+  `jacazul-flow` skill teaches. The script-based launcher is to use it as its
   workflow engine.
 - **`jacazul flow`** is the embedded form in the Go `jacazul` CLI, which
   compiles the engine in and runs exactly the same code path. One jacazul

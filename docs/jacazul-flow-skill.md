@@ -1,8 +1,8 @@
-# flow-expert Skill
+# jacazul-flow Skill
 
 ## Purpose
 
-`flow-expert` is the canonical agent skill for the native workflow engine. It
+`jacazul-flow` is the canonical agent skill for the native workflow engine. It
 replaces the legacy `taskwarrior-expert` skill from `jacazul/launcher`, which
 remains behavioral reference material only. This document records how the
 skill is generated, the guarantees its tests provide, the decisions behind
@@ -11,7 +11,7 @@ it, and the known gaps. It is tracked by
 
 ## Ownership
 
-`jczl-flow skill` is flow's own hatch: it forges the `flow-expert` tree from
+`jczl-flow skill` is flow's own hatch: it forges the `jacazul-flow` tree from
 the engine's code. The tree is the same for every client.
 
 - `flow` owns the skill content: workflow-domain agent rules such as
@@ -54,7 +54,7 @@ evals. The command never opens workflow storage. Rendered text uses only the
 
 ## Sources
 
-Templates live in `internal/cli/templates/flow-expert/` and render through
+Templates live in `internal/cli/templates/jacazul-flow/` and render through
 Pongo2. Prose explains concepts; facts come from code:
 
 | Fact | Source |
