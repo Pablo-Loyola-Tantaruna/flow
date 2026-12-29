@@ -3,7 +3,7 @@
 Owner of: task specs, modes, readiness, and the task lifecycle.
 
 A task belongs to one initiative and keeps a full UUID as its identity. Short
-UUIDs are presentation references and must be unambiguous.
+UUIDs are literal prefix references and must be unambiguous within the selected project, even when projects share a database.
 
 ## Spec
 

@@ -54,7 +54,7 @@ focus → execute → note → outcome → done → re-anchor
 ## Rules
 
 - Never call raw `task` or `taskp` from the agent; flow is the only workflow interface. The migration command may invoke `task` internally through its controlled subprocess boundary.
-- Use short UUIDs to refer to tasks, never positions.
+- Use full UUIDs or unambiguous literal UUID prefixes in the selected project to refer to tasks, never positions or wildcard patterns.
 - Treat an `ACTION:` line in an error as the next valid move.
 - Project and session are isolation boundaries; never cross them.
 - Store task data in English.

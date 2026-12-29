@@ -82,13 +82,18 @@ func (s *Store) GetTask(ctx context.Context, taskID string) (task.Task, error) {
 }
 
 func (s *Store) resolveTaskID(ctx context.Context, input string) (string, error) {
+	// Task IDs are UUIDs. Matching a literal prefix preserves existing
+	// case-insensitive UUID input without interpreting % or _ as wildcards.
+	// Unscoped stores are used only by the migration and storage layers.
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT id
-		FROM tasks
-		WHERE id = ? OR id LIKE ?
-		ORDER BY id
+		SELECT t.id
+		FROM tasks t
+		JOIN initiatives i ON i.id = t.initiative_id
+		WHERE (? = '' OR i.project_id = ?)
+		  AND substr(t.id, 1, length(?)) = ? COLLATE NOCASE
+		ORDER BY t.id
 		LIMIT 2
-	`, input, input+"%")
+	`, s.projectID, s.projectID, input, input)
 	if err != nil {
 		return "", fmt.Errorf("resolve task ID: %w", err)
 	}

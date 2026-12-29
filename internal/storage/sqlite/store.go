@@ -18,10 +18,11 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-// Store persists one project's workflow state in SQLite.
+// Store persists workflow state in SQLite. Project stores scope task references.
 type Store struct {
 	db            *sql.DB
 	migrationInfo MigrationInfo
+	projectID     string
 }
 
 // MigrationInfo describes the schema transition performed while opening a database.
@@ -41,9 +42,19 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	return open(ctx, path, nil)
 }
 
-// OpenWithMigrationNotice opens a database and reports required upgrades before applying them.
-func OpenWithMigrationNotice(ctx context.Context, path string, notice MigrationNotice) (*Store, error) {
-	return open(ctx, path, notice)
+// OpenProjectWithMigrationNotice opens a database for a single project's task
+// references and reports required upgrades before applying them. This scope
+// remains fixed for the lifetime of the store, even when the path is shared.
+func OpenProjectWithMigrationNotice(ctx context.Context, path string, projectID string, notice MigrationNotice) (*Store, error) {
+	if projectID == "" {
+		return nil, errors.New("project ID is required")
+	}
+	store, err := open(ctx, path, notice)
+	if err != nil {
+		return nil, err
+	}
+	store.projectID = projectID
+	return store, nil
 }
 
 func open(ctx context.Context, path string, notice MigrationNotice) (*Store, error) {
