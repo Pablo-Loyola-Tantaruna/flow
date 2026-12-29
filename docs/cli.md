@@ -19,6 +19,7 @@ primary help presentation. Root help includes these global options:
 - `-V`, `--version`: show the version;
 - `--project`: select the project identity;
 - `--taskdata`: select the legacy Taskwarrior data directory;
+- `--task-binary`: select the Taskwarrior executable for migrations;
 - `--database-path`: select the project SQLite database;
 - `--session`: select the workflow session identity;
 - `--home`: select the runtime home directory;

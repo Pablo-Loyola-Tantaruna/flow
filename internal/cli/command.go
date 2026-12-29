@@ -938,6 +938,7 @@ func writeGlobalOptions(writer io.Writer) {
 	fmt.Fprintln(writer, "  -V, --version        Show version")
 	fmt.Fprintln(writer, "      --project=       Project identity [$JACAZUL_PROJECT]")
 	fmt.Fprintln(writer, "      --taskdata=      Legacy Taskwarrior data directory")
+	fmt.Fprintln(writer, "      --task-binary=   Explicit Taskwarrior executable for migrations")
 	fmt.Fprintln(writer, "      --database-path= Project SQLite database path [$JACAZUL_FLOW_DATABASE_PATH]")
 	fmt.Fprintln(writer, "      --session=       Workflow session identity [$JACAZUL_SESSION]")
 	fmt.Fprintln(writer, "      --home=          Runtime home directory [$JACAZUL_HOME]")

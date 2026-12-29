@@ -108,8 +108,8 @@ func isTaskTagPredicate(value string) (string, bool, bool) {
 // It rewrites them into command-local long options before the root parser sees
 // a leading minus as an option.
 func NormalizeTagPredicates(args []string) []string {
-	command := firstCommand(args)
-	if !supportsTagPredicates(command) {
+	index := commandIndex(args)
+	if index == len(args) || !supportsTagPredicates(args[index]) {
 		return args
 	}
 	result := make([]string, 0, len(args))
@@ -126,23 +126,6 @@ func NormalizeTagPredicates(args []string) []string {
 		}
 	}
 	return result
-}
-
-func firstCommand(args []string) string {
-	for index := 0; index < len(args); index++ {
-		value := args[index]
-		if strings.HasPrefix(value, "--") {
-			if !strings.Contains(value, "=") {
-				index++
-			}
-			continue
-		}
-		if strings.HasPrefix(value, "-") {
-			continue
-		}
-		return value
-	}
-	return ""
 }
 
 func supportsTagPredicates(command string) bool {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"path/filepath"
+	"reflect"
 
 	"github.com/jessevdk/go-flags"
 )
@@ -59,6 +60,20 @@ type AppOptions struct {
 	// Stdout and Stderr receive command output.
 	Stdout io.Writer `no-flag:"true"`
 	Stderr io.Writer `no-flag:"true"`
+}
+
+// ValueOptions returns the long names of the global options that take a value.
+// They are read from AppOptions, so a new option cannot be missed.
+func ValueOptions() []string {
+	var names []string
+	options := reflect.TypeFor[AppOptions]()
+	for index := range options.NumField() {
+		field := options.Field(index)
+		if name := field.Tag.Get("long"); name != "" && field.Type.Kind() != reflect.Bool {
+			names = append(names, name)
+		}
+	}
+	return names
 }
 
 // Runtime is the invocation context resolved by the caller, never read from
