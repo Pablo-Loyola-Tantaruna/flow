@@ -63,7 +63,9 @@ func open(ctx context.Context, path string, notice MigrationNotice) (*Store, err
 		return nil, fmt.Errorf("create database directory: %w", err)
 	}
 
-	db, err := sql.Open("sqlite", path)
+	// A transaction takes the write lock when it begins. A deferred one reads
+	// first and fails, without waiting, when another process wrote meanwhile.
+	db, err := sql.Open("sqlite", path+"?_txlock=immediate")
 	if err != nil {
 		return nil, fmt.Errorf("open SQLite database: %w", err)
 	}

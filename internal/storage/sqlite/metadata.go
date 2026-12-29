@@ -14,7 +14,12 @@ import (
 
 // UpdateTaskMetadata amends the supplied non-nil task metadata fields.
 func (s *Store) UpdateTaskMetadata(ctx context.Context, taskID string, update task.TaskMetadataUpdate) (task.Task, error) {
-	current, err := s.GetTask(ctx, taskID)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return task.Task{}, fmt.Errorf("begin amend task metadata: %w", err)
+	}
+	defer tx.Rollback()
+	current, err := getTask(ctx, tx, taskID)
 	if err != nil {
 		return task.Task{}, err
 	}
@@ -47,11 +52,6 @@ func (s *Store) UpdateTaskMetadata(ctx context.Context, taskID string, update ta
 	now := timestamp()
 	args = append(args, now, current.ID)
 	query := fmt.Sprintf("UPDATE tasks SET %s WHERE id = ?", strings.Join(sets, ", "))
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return task.Task{}, fmt.Errorf("begin amend task metadata: %w", err)
-	}
-	defer tx.Rollback()
 	if _, err := tx.ExecContext(ctx, query, args...); err != nil {
 		return task.Task{}, fmt.Errorf("amend task metadata: %w", err)
 	}
@@ -251,24 +251,25 @@ func (s *Store) SetTaskPriority(ctx context.Context, taskID string, priority str
 	if priority != "L" && priority != "M" && priority != "H" {
 		return fmt.Errorf("invalid task priority %q", priority)
 	}
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	now := timestamp()
-	if _, err := s.db.ExecContext(ctx, `
-		UPDATE tasks SET priority = ?, updated_at = ? WHERE id = ?
-	`, priority, now, current.ID); err != nil {
-		return fmt.Errorf("set task priority: %w", err)
-	}
-	return s.AppendHistoryEvent(ctx, task.HistoryEvent{
-		TaskID:       current.ID,
-		InitiativeID: current.InitiativeID,
-		EventType:    "priority",
-		Property:     "priority",
-		OldValue:     current.Priority,
-		NewValue:     priority,
-		OccurredAt:   now,
+	return s.changeTask(ctx, taskID, "set task priority", func(tx *sql.Tx, current task.Task) error {
+		now := timestamp()
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE tasks SET priority = ?, updated_at = ? WHERE id = ?
+		`, priority, now, current.ID); err != nil {
+			return fmt.Errorf("set task priority: %w", err)
+		}
+		if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
+			TaskID:       current.ID,
+			InitiativeID: current.InitiativeID,
+			EventType:    "priority",
+			Property:     "priority",
+			OldValue:     current.Priority,
+			NewValue:     priority,
+			OccurredAt:   now,
+		}); err != nil {
+			return err
+		}
+		return nil
 	})
 }
 
@@ -278,126 +279,97 @@ func (s *Store) SetTaskWait(ctx context.Context, taskID string, waitUntil string
 	if waitUntil == "" {
 		return errors.New("wait date is required")
 	}
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	now := timestamp()
-	if _, err := s.db.ExecContext(ctx, `
-		UPDATE tasks SET wait_until = ?, updated_at = ? WHERE id = ?
-	`, waitUntil, now, current.ID); err != nil {
-		return fmt.Errorf("set task wait: %w", err)
-	}
-	if err := s.AppendHistoryEvent(ctx, task.HistoryEvent{
-		TaskID:       current.ID,
-		InitiativeID: current.InitiativeID,
-		EventType:    "wait",
-		Property:     "wait_until",
-		OldValue:     current.WaitUntil,
-		NewValue:     waitUntil,
-		OccurredAt:   now,
-	}); err != nil {
-		return err
-	}
-	return nil
+	return s.changeTask(ctx, taskID, "set task wait", func(tx *sql.Tx, current task.Task) error {
+		now := timestamp()
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE tasks SET wait_until = ?, updated_at = ? WHERE id = ?
+		`, waitUntil, now, current.ID); err != nil {
+			return fmt.Errorf("set task wait: %w", err)
+		}
+		if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
+			TaskID:       current.ID,
+			InitiativeID: current.InitiativeID,
+			EventType:    "wait",
+			Property:     "wait_until",
+			OldValue:     current.WaitUntil,
+			NewValue:     waitUntil,
+			OccurredAt:   now,
+		}); err != nil {
+			return err
+		}
+		return nil
+	})
 }
 
 // AddDependency adds a dependency edge between tasks in the same project and
 // reports whether it was new. An edge that already exists is left as it is,
 // without a second history event.
 func (s *Store) AddDependency(ctx context.Context, taskID string, dependencyID string) (bool, error) {
-	current, dependency, err := s.dependencyTasks(ctx, taskID, dependencyID)
+	added := false
+	err := s.changeDependency(ctx, taskID, dependencyID, func(tx *sql.Tx, current task.Task, dependency task.Task) error {
+		if current.ID == dependency.ID {
+			return errors.New("a task cannot depend on itself")
+		}
+		result, err := tx.ExecContext(ctx, `
+			INSERT INTO task_dependencies (task_id, depends_on_id)
+			VALUES (?, ?)
+			ON CONFLICT (task_id, depends_on_id) DO NOTHING
+		`, current.ID, dependency.ID)
+		if err != nil {
+			return fmt.Errorf("add dependency: %w", err)
+		}
+		inserted, err := result.RowsAffected()
+		if err != nil {
+			return fmt.Errorf("add dependency: %w", err)
+		}
+		if inserted == 0 {
+			return nil
+		}
+		added = true
+		return appendHistoryEvent(ctx, tx, task.HistoryEvent{
+			TaskID:       current.ID,
+			InitiativeID: current.InitiativeID,
+			EventType:    "block",
+			Property:     "depends",
+			NewValue:     dependency.ID,
+			OccurredAt:   timestamp(),
+		})
+	})
 	if err != nil {
 		return false, err
 	}
-	if current.ID == dependency.ID {
-		return false, errors.New("a task cannot depend on itself")
-	}
-	if err := s.requireSameProject(ctx, current.ID, dependency.ID); err != nil {
-		return false, err
-	}
-	result, err := s.db.ExecContext(ctx, `
-		INSERT INTO task_dependencies (task_id, depends_on_id)
-		VALUES (?, ?)
-		ON CONFLICT (task_id, depends_on_id) DO NOTHING
-	`, current.ID, dependency.ID)
-	if err != nil {
-		return false, fmt.Errorf("add dependency: %w", err)
-	}
-	added, err := result.RowsAffected()
-	if err != nil {
-		return false, fmt.Errorf("add dependency: %w", err)
-	}
-	if added == 0 {
-		return false, nil
-	}
-	if err := s.RecordNativeHistory(ctx, current.ID, "block", "depends", "", dependency.ID, ""); err != nil {
-		return false, err
-	}
-	return true, nil
+	return added, nil
 }
 
 // RemoveDependency removes one dependency edge between tasks.
 func (s *Store) RemoveDependency(ctx context.Context, taskID string, dependencyID string) error {
-	current, dependency, err := s.dependencyTasks(ctx, taskID, dependencyID)
-	if err != nil {
-		return err
-	}
-	if err := s.requireSameProject(ctx, current.ID, dependency.ID); err != nil {
-		return err
-	}
-	if _, err := s.db.ExecContext(ctx, `
-		DELETE FROM task_dependencies
-		WHERE task_id = ? AND depends_on_id = ?
-	`, current.ID, dependency.ID); err != nil {
-		return fmt.Errorf("remove dependency: %w", err)
-	}
-	if err := s.RecordNativeHistory(ctx, current.ID, "unblock", "depends", dependency.ID, "", ""); err != nil {
-		return err
-	}
-	return nil
+	return s.changeDependency(ctx, taskID, dependencyID, func(tx *sql.Tx, current task.Task, dependency task.Task) error {
+		if _, err := tx.ExecContext(ctx, `
+			DELETE FROM task_dependencies
+			WHERE task_id = ? AND depends_on_id = ?
+		`, current.ID, dependency.ID); err != nil {
+			return fmt.Errorf("remove dependency: %w", err)
+		}
+		return appendHistoryEvent(ctx, tx, task.HistoryEvent{
+			TaskID:       current.ID,
+			InitiativeID: current.InitiativeID,
+			EventType:    "unblock",
+			Property:     "depends",
+			OldValue:     dependency.ID,
+			OccurredAt:   timestamp(),
+		})
+	})
 }
 
-func (s *Store) dependencyTasks(ctx context.Context, taskID string, dependencyID string) (task.Task, task.Task, error) {
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return task.Task{}, task.Task{}, err
-	}
-	dependency, err := s.GetTask(ctx, dependencyID)
-	if err != nil {
-		return task.Task{}, task.Task{}, err
-	}
-	return current, dependency, nil
-}
-
-func (s *Store) requireSameProject(ctx context.Context, firstID string, secondID string) error {
-	firstProject, err := s.taskProjectID(ctx, firstID)
-	if err != nil {
-		return err
-	}
-	secondProject, err := s.taskProjectID(ctx, secondID)
-	if err != nil {
-		return err
-	}
-	if firstProject != secondProject {
-		return fmt.Errorf("tasks %s and %s belong to different projects", firstID[:8], secondID[:8])
-	}
-	return nil
-}
-
-func (s *Store) taskProjectID(ctx context.Context, taskID string) (string, error) {
-	var projectID string
-	err := s.db.QueryRowContext(ctx, `
-		SELECT i.project_id
-		FROM tasks t
-		JOIN initiatives i ON i.id = t.initiative_id
-		WHERE t.id = ?
-	`, taskID).Scan(&projectID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", fmt.Errorf("task %q not found", taskID)
-	}
-	if err != nil {
-		return "", fmt.Errorf("read task project: %w", err)
-	}
-	return projectID, nil
+func (s *Store) changeDependency(ctx context.Context, taskID string, dependencyID string, change func(tx *sql.Tx, current task.Task, dependency task.Task) error) error {
+	return s.changeTask(ctx, taskID, "change dependency", func(tx *sql.Tx, current task.Task) error {
+		dependency, err := getTask(ctx, tx, dependencyID)
+		if err != nil {
+			return err
+		}
+		if current.ProjectID != dependency.ProjectID {
+			return fmt.Errorf("tasks %s and %s belong to different projects", shortTaskID(current.ID), shortTaskID(dependency.ID))
+		}
+		return change(tx, current, dependency)
+	})
 }

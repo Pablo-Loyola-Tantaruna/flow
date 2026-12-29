@@ -2,6 +2,7 @@ package sqlite
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
@@ -92,33 +93,31 @@ func (s *Store) ListAnnotationsForTasks(ctx context.Context, taskIDs []string) (
 
 // DeleteAnnotation removes one annotation identified by its creation timestamp.
 func (s *Store) DeleteAnnotation(ctx context.Context, taskID string, createdAt string) error {
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	createdAt = strings.TrimSpace(createdAt)
-	if createdAt == "" {
-		return errors.New("annotation timestamp is required")
-	}
+	return s.changeTask(ctx, taskID, "delete annotation", func(tx *sql.Tx, current task.Task) error {
+		createdAt = strings.TrimSpace(createdAt)
+		if createdAt == "" {
+			return errors.New("annotation timestamp is required")
+		}
 
-	result, err := s.db.ExecContext(ctx, `
-		DELETE FROM annotations
-		WHERE task_id = ? AND created_at = ?
-	`, current.ID, createdAt)
-	if err != nil {
-		return fmt.Errorf("delete annotation: %w", err)
-	}
-	removed, err := result.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("inspect deleted annotation: %w", err)
-	}
-	if removed == 0 {
-		return fmt.Errorf(
-			"no annotation found with timestamp [%s] on task %s\nACTION: Run 'jczl-flow notes %s' to list valid timestamps.",
-			createdAt, shortTaskID(current.ID), shortTaskID(current.ID),
-		)
-	}
-	return nil
+		result, err := tx.ExecContext(ctx, `
+			DELETE FROM annotations
+			WHERE task_id = ? AND created_at = ?
+		`, current.ID, createdAt)
+		if err != nil {
+			return fmt.Errorf("delete annotation: %w", err)
+		}
+		removed, err := result.RowsAffected()
+		if err != nil {
+			return fmt.Errorf("inspect deleted annotation: %w", err)
+		}
+		if removed == 0 {
+			return fmt.Errorf(
+				"no annotation found with timestamp [%s] on task %s\nACTION: Run 'jczl-flow notes %s' to list valid timestamps.",
+				createdAt, shortTaskID(current.ID), shortTaskID(current.ID),
+			)
+		}
+		return nil
+	})
 }
 
 // InheritedAnnotations returns relevant annotations from dependency ancestors.

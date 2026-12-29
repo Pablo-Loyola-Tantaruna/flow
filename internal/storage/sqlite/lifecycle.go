@@ -173,62 +173,52 @@ func readyTasks(tasks []task.Task) []task.Task {
 
 // StartTask marks a ready task active.
 func (s *Store) StartTask(ctx context.Context, taskID string) error {
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	if current.Bucket != task.BucketActive {
-		return fmt.Errorf("task %s is in %s bucket and cannot start", current.ID[:8], current.Bucket)
-	}
-	if current.Status == task.Completed {
-		return completedTaskError(current.ID, "start")
-	}
-	if current.Status == task.Active {
-		return nil
-	}
-	if current.Status != task.Pending {
-		return fmt.Errorf("task %s cannot start from status %q", current.ID[:8], current.Status)
-	}
-	for _, dependencyID := range current.Dependencies {
-		dependency, err := s.GetTask(ctx, dependencyID)
-		if err != nil {
+	return s.changeTask(ctx, taskID, "start task", func(tx *sql.Tx, current task.Task) error {
+		if current.Bucket != task.BucketActive {
+			return fmt.Errorf("task %s is in %s bucket and cannot start", current.ID[:8], current.Bucket)
+		}
+		if current.Status == task.Completed {
+			return completedTaskError(current.ID, "start")
+		}
+		if current.Status == task.Active {
+			return nil
+		}
+		if current.Status != task.Pending {
+			return fmt.Errorf("task %s cannot start from status %q", current.ID[:8], current.Status)
+		}
+		for _, dependencyID := range current.Dependencies {
+			dependency, err := getTask(ctx, tx, dependencyID)
+			if err != nil {
+				return err
+			}
+			if !dependency.ReleasesDependents() {
+				return fmt.Errorf(
+					"task %s is blocked by %s\nACTION: Complete dependency %s first.",
+					current.ID[:8], dependency.ID[:8], dependency.ID[:8],
+				)
+			}
+		}
+		now := timestamp()
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE tasks
+			SET status = ?, started_at = ?, updated_at = ?
+			WHERE id = ?
+		`, task.Active, now, now, current.ID); err != nil {
+			return fmt.Errorf("start task: %w", err)
+		}
+		if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
+			TaskID:       current.ID,
+			InitiativeID: current.InitiativeID,
+			EventType:    "start",
+			Property:     "status",
+			OldValue:     string(task.Pending),
+			NewValue:     string(task.Active),
+			OccurredAt:   now,
+		}); err != nil {
 			return err
 		}
-		if !dependency.ReleasesDependents() {
-			return fmt.Errorf(
-				"task %s is blocked by %s\nACTION: Complete dependency %s first.",
-				current.ID[:8], dependency.ID[:8], dependency.ID[:8],
-			)
-		}
-	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin start task: %w", err)
-	}
-	defer tx.Rollback()
-	now := timestamp()
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE tasks
-		SET status = ?, started_at = ?, updated_at = ?
-		WHERE id = ?
-	`, task.Active, now, now, current.ID); err != nil {
-		return fmt.Errorf("start task: %w", err)
-	}
-	if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
-		TaskID:       current.ID,
-		InitiativeID: current.InitiativeID,
-		EventType:    "start",
-		Property:     "status",
-		OldValue:     string(task.Pending),
-		NewValue:     string(task.Active),
-		OccurredAt:   now,
-	}); err != nil {
-		return err
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit start task: %w", err)
-	}
-	return nil
+		return nil
+	})
 }
 
 // RecordOutcome stores the required outcome annotation for a task.
@@ -237,187 +227,147 @@ func (s *Store) RecordOutcome(ctx context.Context, taskID string, outcome string
 	if outcome == "" {
 		return errors.New("OUTCOME cannot be empty")
 	}
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	if current.Status == task.Completed {
-		return completedTaskError(current.ID, "record an outcome")
-	}
+	return s.changeTask(ctx, taskID, "record outcome", func(tx *sql.Tx, current task.Task) error {
+		if current.Status == task.Completed {
+			return completedTaskError(current.ID, "record an outcome")
+		}
 
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin outcome transaction: %w", err)
-	}
-	defer tx.Rollback()
-	now := timestamp()
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE tasks SET outcome = ?, updated_at = ? WHERE id = ?
-	`, outcome, now, current.ID); err != nil {
-		return fmt.Errorf("record task outcome: %w", err)
-	}
-	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO annotations (task_id, kind, body, created_at)
-		VALUES (?, 'OUTCOME', ?, ?)
-	`, current.ID, outcome, now); err != nil {
-		return fmt.Errorf("record outcome annotation: %w", err)
-	}
-	if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
-		TaskID:       current.ID,
-		InitiativeID: current.InitiativeID,
-		EventType:    "outcome",
-		Property:     "outcome",
-		OldValue:     current.Outcome,
-		NewValue:     outcome,
-		OccurredAt:   now,
-	}); err != nil {
-		return err
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit outcome: %w", err)
-	}
-	return nil
+		now := timestamp()
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE tasks SET outcome = ?, updated_at = ? WHERE id = ?
+		`, outcome, now, current.ID); err != nil {
+			return fmt.Errorf("record task outcome: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO annotations (task_id, kind, body, created_at)
+			VALUES (?, 'OUTCOME', ?, ?)
+		`, current.ID, outcome, now); err != nil {
+			return fmt.Errorf("record outcome annotation: %w", err)
+		}
+		if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
+			TaskID:       current.ID,
+			InitiativeID: current.InitiativeID,
+			EventType:    "outcome",
+			Property:     "outcome",
+			OldValue:     current.Outcome,
+			NewValue:     outcome,
+			OccurredAt:   now,
+		}); err != nil {
+			return err
+		}
+		return nil
+	})
 }
 
 // CompleteTask completes a task after an outcome has been recorded.
 func (s *Store) CompleteTask(ctx context.Context, taskID string) error {
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	if current.Status == task.Completed {
-		return completedTaskError(current.ID, "complete")
-	}
-	if strings.TrimSpace(current.Outcome) == "" {
-		return fmt.Errorf(
-			"task %s cannot be completed without an OUTCOME record\nACTION: Run 'jczl-flow outcome %s <message>' first.",
-			current.ID[:8], current.ID[:8],
-		)
-	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin complete task: %w", err)
-	}
-	defer tx.Rollback()
-	now := timestamp()
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE tasks
-		SET status = ?, completed_at = ?, updated_at = ?
-		WHERE id = ?
-	`, task.Completed, now, now, current.ID); err != nil {
-		return fmt.Errorf("complete task: %w", err)
-	}
-	if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
-		TaskID:       current.ID,
-		InitiativeID: current.InitiativeID,
-		EventType:    "complete",
-		Property:     "status",
-		OldValue:     string(current.Status),
-		NewValue:     string(task.Completed),
-		OccurredAt:   now,
-	}); err != nil {
-		return err
-	}
-	if err := refreshInitiativeStatus(ctx, tx, current.InitiativeID); err != nil {
-		return err
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit complete task: %w", err)
-	}
-	return nil
+	return s.changeTask(ctx, taskID, "complete task", func(tx *sql.Tx, current task.Task) error {
+		if current.Status == task.Completed {
+			return completedTaskError(current.ID, "complete")
+		}
+		if strings.TrimSpace(current.Outcome) == "" {
+			return fmt.Errorf(
+				"task %s cannot be completed without an OUTCOME record\nACTION: Run 'jczl-flow outcome %s <message>' first.",
+				current.ID[:8], current.ID[:8],
+			)
+		}
+		now := timestamp()
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE tasks
+			SET status = ?, completed_at = ?, updated_at = ?
+			WHERE id = ?
+		`, task.Completed, now, now, current.ID); err != nil {
+			return fmt.Errorf("complete task: %w", err)
+		}
+		if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
+			TaskID:       current.ID,
+			InitiativeID: current.InitiativeID,
+			EventType:    "complete",
+			Property:     "status",
+			OldValue:     string(current.Status),
+			NewValue:     string(task.Completed),
+			OccurredAt:   now,
+		}); err != nil {
+			return err
+		}
+		if err := refreshInitiativeStatus(ctx, tx, current.InitiativeID); err != nil {
+			return err
+		}
+		return nil
+	})
 }
 
 // ReopenTask moves a completed task back to pending.
 func (s *Store) ReopenTask(ctx context.Context, taskID string) error {
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	if current.Status != task.Completed {
-		return fmt.Errorf("task %s is not completed", current.ID[:8])
-	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin reopen task: %w", err)
-	}
-	defer tx.Rollback()
-	now := timestamp()
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE tasks
-		SET status = ?, completed_at = '', disposition = '', updated_at = ?
-		WHERE id = ?
-	`, task.Pending, now, current.ID); err != nil {
-		return fmt.Errorf("reopen task: %w", err)
-	}
-	if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
-		TaskID:       current.ID,
-		InitiativeID: current.InitiativeID,
-		EventType:    "reopen",
-		Property:     "status",
-		OldValue:     string(task.Completed),
-		NewValue:     string(task.Pending),
-		OccurredAt:   now,
-	}); err != nil {
-		return err
-	}
-	if err := refreshInitiativeStatus(ctx, tx, current.InitiativeID); err != nil {
-		return err
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit reopen task: %w", err)
-	}
-	return nil
+	return s.changeTask(ctx, taskID, "reopen task", func(tx *sql.Tx, current task.Task) error {
+		if current.Status != task.Completed {
+			return fmt.Errorf("task %s is not completed", current.ID[:8])
+		}
+		now := timestamp()
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE tasks
+			SET status = ?, completed_at = '', disposition = '', updated_at = ?
+			WHERE id = ?
+		`, task.Pending, now, current.ID); err != nil {
+			return fmt.Errorf("reopen task: %w", err)
+		}
+		if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
+			TaskID:       current.ID,
+			InitiativeID: current.InitiativeID,
+			EventType:    "reopen",
+			Property:     "status",
+			OldValue:     string(task.Completed),
+			NewValue:     string(task.Pending),
+			OccurredAt:   now,
+		}); err != nil {
+			return err
+		}
+		if err := refreshInitiativeStatus(ctx, tx, current.InitiativeID); err != nil {
+			return err
+		}
+		return nil
+	})
 }
 
 // DiscardTask completes a task with an auditable discard disposition.
 func (s *Store) DiscardTask(ctx context.Context, taskID string) error {
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	if current.Status == task.Completed {
-		return completedTaskError(current.ID, "discard")
-	}
+	return s.changeTask(ctx, taskID, "discard task", func(tx *sql.Tx, current task.Task) error {
+		if current.Status == task.Completed {
+			return completedTaskError(current.ID, "discard")
+		}
 
-	const audit = "Task discarded: closed without completion."
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("begin discard transaction: %w", err)
-	}
-	defer tx.Rollback()
-	now := timestamp()
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE tasks
-		SET status = ?, disposition = 'discarded', outcome = ?,
-		    completed_at = ?, updated_at = ?
-		WHERE id = ?
-	`, task.Completed, audit, now, now, current.ID); err != nil {
-		return fmt.Errorf("discard task: %w", err)
-	}
-	if _, err := tx.ExecContext(ctx, `
-		INSERT INTO annotations (task_id, kind, body, created_at)
-		VALUES (?, 'OUTCOME', ?, ?)
-	`, current.ID, audit, now); err != nil {
-		return fmt.Errorf("record discard audit: %w", err)
-	}
-	if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
-		TaskID:       current.ID,
-		InitiativeID: current.InitiativeID,
-		EventType:    "discard",
-		Property:     "disposition",
-		OldValue:     current.Disposition,
-		NewValue:     "discarded",
-		OccurredAt:   now,
-	}); err != nil {
-		return err
-	}
-	if err := refreshInitiativeStatus(ctx, tx, current.InitiativeID); err != nil {
-		return err
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit discard: %w", err)
-	}
-	return nil
+		const audit = "Task discarded: closed without completion."
+		now := timestamp()
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE tasks
+			SET status = ?, disposition = 'discarded', outcome = ?,
+			    completed_at = ?, updated_at = ?
+			WHERE id = ?
+		`, task.Completed, audit, now, now, current.ID); err != nil {
+			return fmt.Errorf("discard task: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx, `
+			INSERT INTO annotations (task_id, kind, body, created_at)
+			VALUES (?, 'OUTCOME', ?, ?)
+		`, current.ID, audit, now); err != nil {
+			return fmt.Errorf("record discard audit: %w", err)
+		}
+		if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
+			TaskID:       current.ID,
+			InitiativeID: current.InitiativeID,
+			EventType:    "discard",
+			Property:     "disposition",
+			OldValue:     current.Disposition,
+			NewValue:     "discarded",
+			OccurredAt:   now,
+		}); err != nil {
+			return err
+		}
+		if err := refreshInitiativeStatus(ctx, tx, current.InitiativeID); err != nil {
+			return err
+		}
+		return nil
+	})
 }
 
 func completedTaskError(taskID string, operation string) error {

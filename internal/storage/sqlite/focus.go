@@ -244,26 +244,24 @@ func (s *Store) listSessions(ctx context.Context, projectID string, includePurge
 
 // AddAnnotation appends a canonical structured note to a task.
 func (s *Store) AddAnnotation(ctx context.Context, taskID string, kind string, body string) error {
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	canonicalKind, ok := task.NormalizeAnnotationKind(kind)
-	if !ok {
-		return fmt.Errorf("invalid annotation kind %q", strings.TrimSpace(kind))
-	}
-	body = strings.TrimSpace(body)
-	if body == "" {
-		return errors.New("annotation body is required")
-	}
-	_, err = s.db.ExecContext(ctx, `
-		INSERT INTO annotations (task_id, kind, body, created_at)
-		VALUES (?, ?, ?, ?)
-	`, current.ID, canonicalKind, body, timestamp())
-	if err != nil {
-		return fmt.Errorf("add annotation: %w", err)
-	}
-	return nil
+	return s.changeTask(ctx, taskID, "add annotation", func(tx *sql.Tx, current task.Task) error {
+		canonicalKind, ok := task.NormalizeAnnotationKind(kind)
+		if !ok {
+			return fmt.Errorf("invalid annotation kind %q", strings.TrimSpace(kind))
+		}
+		body = strings.TrimSpace(body)
+		if body == "" {
+			return errors.New("annotation body is required")
+		}
+		_, err := tx.ExecContext(ctx, `
+			INSERT INTO annotations (task_id, kind, body, created_at)
+			VALUES (?, ?, ?, ?)
+		`, current.ID, canonicalKind, body, timestamp())
+		if err != nil {
+			return fmt.Errorf("add annotation: %w", err)
+		}
+		return nil
+	})
 }
 
 // SetCache stores a session-scoped derived output until expiresAt.

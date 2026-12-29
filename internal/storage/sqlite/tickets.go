@@ -2,6 +2,7 @@ package sqlite
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
@@ -63,18 +64,16 @@ func (s *Store) SetTaskTicket(ctx context.Context, taskID string, ticket string)
 	if ticket == "" {
 		return errors.New("ticket is required")
 	}
-	current, err := s.GetTask(ctx, taskID)
-	if err != nil {
-		return err
-	}
-	if current.Status == task.Completed {
-		return completedTaskError(current.ID, "set a ticket")
-	}
-	_, err = s.db.ExecContext(ctx, `
-		UPDATE tasks SET external_ticket = ?, updated_at = ? WHERE id = ?
-	`, ticket, timestamp(), current.ID)
-	if err != nil {
-		return fmt.Errorf("set task ticket: %w", err)
-	}
-	return nil
+	return s.changeTask(ctx, taskID, "set task ticket", func(tx *sql.Tx, current task.Task) error {
+		if current.Status == task.Completed {
+			return completedTaskError(current.ID, "set a ticket")
+		}
+		_, err := tx.ExecContext(ctx, `
+			UPDATE tasks SET external_ticket = ?, updated_at = ? WHERE id = ?
+		`, ticket, timestamp(), current.ID)
+		if err != nil {
+			return fmt.Errorf("set task ticket: %w", err)
+		}
+		return nil
+	})
 }

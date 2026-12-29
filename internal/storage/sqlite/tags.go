@@ -67,9 +67,6 @@ func replaceTaskTags(ctx context.Context, tx *sql.Tx, taskID string, tags []stri
 
 // UpdateTaskTags adds and removes stored tags on one task.
 func (s *Store) UpdateTaskTags(ctx context.Context, taskID string, add []string, remove []string) (task.Task, error) {
-	if _, err := s.GetTask(ctx, taskID); err != nil {
-		return task.Task{}, err
-	}
 	add = task.NormalizeTags(add)
 	remove = task.NormalizeTags(remove)
 	removed := make(map[string]struct{}, len(remove))
@@ -87,6 +84,9 @@ func (s *Store) UpdateTaskTags(ctx context.Context, taskID string, add []string,
 		return task.Task{}, fmt.Errorf("begin tag update: %w", err)
 	}
 	defer tx.Rollback()
+	if _, err := getTask(ctx, tx, taskID); err != nil {
+		return task.Task{}, err
+	}
 	if _, err := tx.ExecContext(ctx, `UPDATE tasks SET updated_at = ? WHERE id = ?`, time.Now().UTC().Format(time.RFC3339), taskID); err != nil {
 		return task.Task{}, fmt.Errorf("touch task tags: %w", err)
 	}
