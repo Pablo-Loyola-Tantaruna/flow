@@ -101,11 +101,49 @@ func (s *Store) Close() error {
 
 // GetOrCreateInitiative returns an initiative by project and name.
 func (s *Store) GetOrCreateInitiative(ctx context.Context, input task.CreateInitiativeInput) (task.Initiative, error) {
+	var initiative task.Initiative
+	err := s.change(ctx, "create initiative", func(tx *sql.Tx) (err error) {
+		initiative, err = getOrCreateInitiative(ctx, tx, input)
+		return err
+	})
+	return initiative, err
+}
+
+// CreatePlan creates tasks chained in order, and their initiative when it is
+// new. It creates all of them or nothing.
+func (s *Store) CreatePlan(ctx context.Context, input task.CreateInitiativeInput, specs []task.CreateTaskInput) (task.Initiative, []task.Task, error) {
+	var initiative task.Initiative
+	created := make([]task.Task, 0, len(specs))
+	err := s.change(ctx, "create plan", func(tx *sql.Tx) (err error) {
+		initiative, err = getOrCreateInitiative(ctx, tx, input)
+		if err != nil {
+			return err
+		}
+		for index, spec := range specs {
+			spec.InitiativeID = initiative.ID
+			if index > 0 {
+				spec.Dependencies = []string{created[index-1].ID}
+			}
+			current, err := createTask(ctx, tx, spec)
+			if err != nil {
+				return err
+			}
+			created = append(created, current)
+		}
+		return nil
+	})
+	if err != nil {
+		return task.Initiative{}, nil, err
+	}
+	return initiative, created, nil
+}
+
+func getOrCreateInitiative(ctx context.Context, tx *sql.Tx, input task.CreateInitiativeInput) (task.Initiative, error) {
 	if input.ProjectID == "" {
 		return task.Initiative{}, errors.New("project ID is required")
 	}
 
-	initiative, err := s.findInitiative(ctx, input.ProjectID, input.Name)
+	initiative, err := findInitiative(ctx, tx, input.ProjectID, input.Name)
 	if err == nil {
 		return initiative, nil
 	}
@@ -131,7 +169,7 @@ func (s *Store) GetOrCreateInitiative(ctx context.Context, input task.CreateInit
 		return task.Initiative{}, fmt.Errorf("encode initiative metadata: %w", err)
 	}
 	now := timestamp()
-	_, err = s.db.ExecContext(ctx, `
+	_, err = tx.ExecContext(ctx, `
 		INSERT INTO initiatives
 			(id, project_id, name, status, external_ticket, metadata_json, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -140,7 +178,7 @@ func (s *Store) GetOrCreateInitiative(ctx context.Context, input task.CreateInit
 	if err != nil {
 		return task.Initiative{}, fmt.Errorf("create initiative: %w", err)
 	}
-	if err := s.AppendHistoryEvent(ctx, task.HistoryEvent{
+	if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
 		InitiativeID: created.ID,
 		EventType:    "create",
 		Property:     "name",
@@ -154,6 +192,15 @@ func (s *Store) GetOrCreateInitiative(ctx context.Context, input task.CreateInit
 
 // CreateTask persists a pending task and its dependency edges.
 func (s *Store) CreateTask(ctx context.Context, input task.CreateTaskInput) (task.Task, error) {
+	var created task.Task
+	err := s.change(ctx, "create task", func(tx *sql.Tx) (err error) {
+		created, err = createTask(ctx, tx, input)
+		return err
+	})
+	return created, err
+}
+
+func createTask(ctx context.Context, tx *sql.Tx, input task.CreateTaskInput) (task.Task, error) {
 	if err := validateTask(input); err != nil {
 		return task.Task{}, err
 	}
@@ -161,10 +208,10 @@ func (s *Store) CreateTask(ctx context.Context, input task.CreateTaskInput) (tas
 	if err != nil {
 		return task.Task{}, err
 	}
-	if err := s.requireInitiative(ctx, input.InitiativeID); err != nil {
+	if err := requireInitiative(ctx, tx, input.InitiativeID); err != nil {
 		return task.Task{}, err
 	}
-	if err := s.requireDependencies(ctx, input.Dependencies); err != nil {
+	if err := requireDependencies(ctx, tx, input.Dependencies); err != nil {
 		return task.Task{}, err
 	}
 	if !input.Mode.Valid() {
@@ -201,12 +248,6 @@ func (s *Store) CreateTask(ctx context.Context, input task.CreateTaskInput) (tas
 	if err != nil {
 		return task.Task{}, fmt.Errorf("encode task metadata: %w", err)
 	}
-
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return task.Task{}, fmt.Errorf("begin task transaction: %w", err)
-	}
-	defer tx.Rollback()
 
 	if err := tx.QueryRowContext(ctx, `
 		SELECT COALESCE(MAX(position), 0) + 1
@@ -253,9 +294,6 @@ func (s *Store) CreateTask(ctx context.Context, input task.CreateTaskInput) (tas
 	}
 	if err := refreshInitiativeStatus(ctx, tx, created.InitiativeID); err != nil {
 		return task.Task{}, err
-	}
-	if err := tx.Commit(); err != nil {
-		return task.Task{}, fmt.Errorf("commit task: %w", err)
 	}
 	return created, nil
 }
@@ -468,11 +506,11 @@ func findInitiativeQuery() string {
 	`
 }
 
-func (s *Store) findInitiative(ctx context.Context, projectID string, name string) (task.Initiative, error) {
+func findInitiative(ctx context.Context, db querier, projectID string, name string) (task.Initiative, error) {
 	var initiative task.Initiative
 	var status string
 	var metadataJSON string
-	err := s.db.QueryRowContext(ctx, findInitiativeQuery(), projectID, name).Scan(
+	err := db.QueryRowContext(ctx, findInitiativeQuery(), projectID, name).Scan(
 		&initiative.ID,
 		&initiative.ProjectID,
 		&initiative.Name,
@@ -488,9 +526,9 @@ func (s *Store) findInitiative(ctx context.Context, projectID string, name strin
 	return initiative, err
 }
 
-func (s *Store) requireInitiative(ctx context.Context, initiativeID string) error {
+func requireInitiative(ctx context.Context, db querier, initiativeID string) error {
 	var exists int
-	err := s.db.QueryRowContext(ctx,
+	err := db.QueryRowContext(ctx,
 		"SELECT 1 FROM initiatives WHERE id = ?", initiativeID).Scan(&exists)
 	if errors.Is(err, sql.ErrNoRows) {
 		return fmt.Errorf("initiative %q not found", initiativeID)
@@ -501,13 +539,13 @@ func (s *Store) requireInitiative(ctx context.Context, initiativeID string) erro
 	return nil
 }
 
-func (s *Store) requireDependencies(ctx context.Context, dependencies []string) error {
+func requireDependencies(ctx context.Context, db querier, dependencies []string) error {
 	for _, dependencyID := range dependencies {
 		if dependencyID == "" {
 			return errors.New("dependency ID cannot be empty")
 		}
 		var exists int
-		err := s.db.QueryRowContext(ctx,
+		err := db.QueryRowContext(ctx,
 			"SELECT 1 FROM tasks WHERE id = ?", dependencyID).Scan(&exists)
 		if errors.Is(err, sql.ErrNoRows) {
 			return fmt.Errorf("dependency %q not found", dependencyID)

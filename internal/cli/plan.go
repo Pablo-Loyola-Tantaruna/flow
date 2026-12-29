@@ -20,9 +20,18 @@ func (cmd *PlanCommand) SetAppOptions(opts *config.AppOptions) {
 }
 
 // Execute creates one pending task for each description after the plan name.
+// Every spec is read before anything is stored, and the plan is stored whole.
 func (cmd *PlanCommand) Execute(args []string) error {
 	if len(args) < 2 {
 		return fmt.Errorf("plan requires a name and at least one task")
+	}
+	specs := make([]task.CreateTaskInput, 0, len(args)-1)
+	for _, raw := range args[1:] {
+		description, mode, dueAt, err := parseTaskSpec(raw)
+		if err != nil {
+			return err
+		}
+		specs = append(specs, task.CreateTaskInput{Description: description, Mode: mode, DueAt: dueAt})
 	}
 
 	store, err := openStore(cmd.appOpts)
@@ -31,61 +40,40 @@ func (cmd *PlanCommand) Execute(args []string) error {
 	}
 	defer store.Close()
 
-	initiative, err := store.GetOrCreateInitiative(cmd.appOpts.Context(), task.CreateInitiativeInput{
+	initiative, created, err := store.CreatePlan(cmd.appOpts.Context(), task.CreateInitiativeInput{
 		ProjectID: cmd.appOpts.ProjectID,
 		Name:      args[0],
-	})
+	}, specs)
 	if err != nil {
 		return err
 	}
 	if warning := task.InitiativeNameWarning(initiative.Name); warning != "" {
 		fmt.Fprintln(cmd.appOpts.Out(), warning)
 	}
-
-	var previous string
-	for _, rawDescription := range args[1:] {
-		description, mode, dueAt, err := parseTaskSpec(rawDescription)
-		if err != nil {
-			return err
-		}
-		var dependencies []string
-		if previous != "" {
-			dependencies = []string{previous}
-		}
-		created, err := store.CreateTask(cmd.appOpts.Context(), task.CreateTaskInput{
-			InitiativeID: initiative.ID,
-			Description:  description,
-			Mode:         mode,
-			DueAt:        dueAt,
-			Dependencies: dependencies,
-		})
-		if err != nil {
-			return err
-		}
-		fmt.Fprintf(cmd.appOpts.Out(), "Created task %s: %s\n", created.ID[:8], taskTitle(created))
-		if warning := task.TaskTitleWarning(created.Description, shortID(created.ID)); warning != "" {
+	for _, current := range created {
+		fmt.Fprintf(cmd.appOpts.Out(), "Created task %s: %s\n", shortID(current.ID), taskTitle(current))
+		if warning := task.TaskTitleWarning(current.Description, shortID(current.ID)); warning != "" {
 			fmt.Fprintln(cmd.appOpts.Out(), warning)
 		}
-		previous = created.ID
 	}
-	if err := clearTaskCaches(store, cmd.appOpts, task.Task{InitiativeName: initiative.Name}); err != nil {
-		return err
-	}
-	return nil
+	return clearTaskCaches(store, cmd.appOpts, task.Task{InitiativeName: initiative.Name})
 }
+
+// taskSpecAction guides the correction of a task spec without a title.
+const taskSpecAction = "ACTION: Write each task as 'title' or 'MODE|title|tag|due'."
 
 func parseTaskSpec(raw string) (description string, mode task.TaskMode, dueAt string, err error) {
 	parts := strings.Split(raw, "|")
 	if len(parts) == 1 {
 		if strings.TrimSpace(parts[0]) == "" {
-			return "", task.ModeUnspecified, "", fmt.Errorf("task description cannot be empty")
+			return "", task.ModeUnspecified, "", fmt.Errorf("task description cannot be empty\n%s", taskSpecAction)
 		}
 		return strings.TrimSpace(parts[0]), task.ModeUnspecified, "", nil
 	}
 
 	if specMode, ok := interactionMode(parts[0]); ok {
 		if len(parts) < 2 || strings.TrimSpace(parts[1]) == "" {
-			return "", task.ModeUnspecified, "", fmt.Errorf("task description is required in %q", raw)
+			return "", task.ModeUnspecified, "", fmt.Errorf("task description is required in %q\n%s", raw, taskSpecAction)
 		}
 		description = strings.TrimSpace(parts[1])
 		mode = specMode
@@ -99,7 +87,7 @@ func parseTaskSpec(raw string) (description string, mode task.TaskMode, dueAt st
 		}
 	}
 	if description == "" {
-		return "", task.ModeUnspecified, "", fmt.Errorf("task description cannot be empty")
+		return "", task.ModeUnspecified, "", fmt.Errorf("task description cannot be empty\n%s", taskSpecAction)
 	}
 	dueAt, err = normalizeDueDate(dueAt)
 	if err != nil {

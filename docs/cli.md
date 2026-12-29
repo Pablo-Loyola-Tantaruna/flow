@@ -365,7 +365,8 @@ The root help exposes canonical commands once in this fixed order:
 ### Start and organize work
 
 - `init`: create or upgrade the project database;
-- `plan`: create an initiative and chained tasks;
+- `plan`: create an initiative and chained tasks, all of them or nothing when
+  one is invalid;
 - `organize`: reorder pending tasks within an initiative;
 - `roadmap`: manage strategic phases;
 - `rename`: rename an initiative, including in every session's plans of

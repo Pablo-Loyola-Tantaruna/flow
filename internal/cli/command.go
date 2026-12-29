@@ -194,6 +194,7 @@ var helpEntries = []helpEntry{
 		effects: []string{
 			"Creates the initiative in the project's SQLite database when absent.",
 			"Creates one task per description; each task after the first depends on the previous task.",
+			"Creates the whole plan or nothing: one invalid task leaves no initiative or task behind.",
 			fmt.Sprintf("Warns when a task title or initiative name is over %d characters; rejects a new one over %d.", task.TitleWarningLength, task.TitleMaxLength),
 			"Prints short UUIDs for the created tasks; full UUIDs remain the persisted identity.",
 		},

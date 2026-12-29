@@ -19,7 +19,7 @@ func (s *Store) FindInitiative(ctx context.Context, projectID string, name strin
 	if projectID == "" || name == "" {
 		return task.Initiative{}, errors.New("project ID and initiative name are required")
 	}
-	initiative, err := s.findInitiative(ctx, projectID, name)
+	initiative, err := findInitiative(ctx, s.db, projectID, name)
 	if errors.Is(err, sql.ErrNoRows) {
 		return task.Initiative{}, fmt.Errorf("initiative %q not found", name)
 	}

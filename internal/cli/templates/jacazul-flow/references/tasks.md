@@ -26,6 +26,9 @@ MODE|title|tag|due
   same as a stored Taskwarrior task tag; use `amend +tag` to manage stored tags.
 - The due field accepts `{{ due_layout }}`{% for keyword in due_keywords %}, `{{ keyword|safe }}`{% endfor %}.
 
+`plan` creates every task or none: when one spec is invalid, correct it and run
+the same command again.
+
 Keep urgency cool: no due date unless the operator asks or it is logically
 mandatory, default priority, and raise priority with `urgent` only for the
 immediate focus or a blocker, never while planning.
