@@ -176,9 +176,9 @@ func resolvePendingOrganizationTasks(ctx context.Context, store *sqlite.Store, i
 	selected := make([]string, 0, len(refs))
 	seen := make(map[string]bool, len(refs))
 	for _, reference := range refs {
-		current, err := store.GetTask(ctx, reference)
+		current, err := store.FindTask(ctx, initiative.ProjectID, reference)
 		if err != nil {
-			return nil, fmt.Errorf("resolve organization task %q: %w\nACTION: Use a full or unambiguous task UUID in the selected initiative.", reference, err)
+			return nil, fmt.Errorf("resolve organization task %q: %w", reference, err)
 		}
 		if current.InitiativeID != initiative.ID {
 			return nil, fmt.Errorf("task %s does not belong to initiative %q\nACTION: Organize tasks only within one initiative.", shortID(current.ID), initiative.Name)

@@ -81,7 +81,7 @@ func (cmd *StatusCommand) Execute(args []string) error {
 		return err
 	}
 	output, err := renderStatus(
-		cmd.appOpts.Context(), store, tasks, allTasks, initiativeName, focus.FocusedTaskID, cmd.PendingOnly,
+		cmd.appOpts.Context(), store, cmd.appOpts.ProjectID, tasks, allTasks, initiativeName, focus.FocusedTaskID, cmd.PendingOnly,
 	)
 	if err != nil {
 		return err
@@ -160,6 +160,7 @@ func statusTasks(tasks []task.Task, pendingOnly bool) []task.Task {
 func renderStatus(
 	ctx context.Context,
 	store *sqlite.Store,
+	projectID string,
 	tasks []task.Task,
 	allTasks []task.Task,
 	initiativeName string,
@@ -178,7 +179,7 @@ func renderStatus(
 	}
 
 	if focusedTaskID != "" {
-		if err := appendFocusedContext(ctx, store, tasks, focusedTaskID, resolver, &output); err != nil {
+		if err := appendFocusedContext(ctx, store, projectID, tasks, focusedTaskID, resolver, &output); err != nil {
 			return "", err
 		}
 	}
@@ -243,12 +244,13 @@ func formatStatusTask(resolver *ticketResolver, current task.Task) (string, erro
 func appendFocusedContext(
 	ctx context.Context,
 	store *sqlite.Store,
+	projectID string,
 	tasks []task.Task,
 	focusedTaskID string,
 	resolver *ticketResolver,
 	output *strings.Builder,
 ) error {
-	focused, err := store.GetTask(ctx, focusedTaskID)
+	focused, err := store.FindTask(ctx, projectID, focusedTaskID)
 	if err != nil {
 		return err
 	}

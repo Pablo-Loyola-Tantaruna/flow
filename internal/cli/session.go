@@ -529,7 +529,7 @@ func formatAge(seconds float64) string {
 
 func sessionFocusSummary(ctx context.Context, store *sqlite.Store, projectID string, focus task.FocusState) (string, error) {
 	if focus.FocusedTaskID != "" {
-		current, err := store.GetTask(ctx, focus.FocusedTaskID)
+		current, err := store.FindTask(ctx, focus.ProjectID, focus.FocusedTaskID)
 		if err != nil {
 			return "", err
 		}
@@ -595,7 +595,7 @@ func renderSessionDump(ctx context.Context, store *sqlite.Store, opts *config.Ap
 
 	var focusedTask task.Task
 	if focus.FocusedTaskID != "" {
-		current, err := store.GetTask(ctx, focus.FocusedTaskID)
+		current, err := store.FindTask(ctx, focus.ProjectID, focus.FocusedTaskID)
 		if err != nil {
 			return "", err
 		}

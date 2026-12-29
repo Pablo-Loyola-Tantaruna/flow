@@ -517,8 +517,8 @@ func (s *Store) requireDependencies(ctx context.Context, dependencies []string) 
 	return nil
 }
 
-func (s *Store) dependencies(ctx context.Context, taskID string) ([]string, error) {
-	rows, err := s.db.QueryContext(ctx, `
+func taskDependencies(ctx context.Context, db querier, taskID string) ([]string, error) {
+	rows, err := db.QueryContext(ctx, `
 		SELECT depends_on_id
 		FROM task_dependencies
 		WHERE task_id = ?

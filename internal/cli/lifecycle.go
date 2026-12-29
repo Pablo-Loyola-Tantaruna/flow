@@ -29,7 +29,7 @@ func (cmd *ExecuteCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	current, err := store.GetTask(cmd.appOpts.Context(), taskID)
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, taskID)
 	if err != nil {
 		return err
 	}
@@ -63,7 +63,7 @@ func (cmd *OutcomeCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
 	if err != nil {
 		return err
 	}
@@ -98,7 +98,7 @@ func (cmd *DoneCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	current, err := store.GetTask(cmd.appOpts.Context(), taskID)
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, taskID)
 	if err != nil {
 		return err
 	}
@@ -141,7 +141,7 @@ func (cmd *ReopenCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	current, err := store.GetTask(cmd.appOpts.Context(), taskID)
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, taskID)
 	if err != nil {
 		return err
 	}
@@ -176,7 +176,7 @@ func (cmd *DiscardCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	current, err := store.GetTask(cmd.appOpts.Context(), taskID)
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, taskID)
 	if err != nil {
 		return err
 	}

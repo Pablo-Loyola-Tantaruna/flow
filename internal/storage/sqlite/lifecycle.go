@@ -11,22 +11,76 @@ import (
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
-// GetTask returns one task by UUID.
+// GetTask returns one task by its full ID. References written by a user go
+// through FindTask, which keeps them inside their project.
 func (s *Store) GetTask(ctx context.Context, taskID string) (task.Task, error) {
-	if taskID == "" {
-		return task.Task{}, errors.New("task ID is required")
+	return getTask(ctx, s.db, taskID)
+}
+
+// FindTask resolves a task reference inside one project: the full ID or an
+// unambiguous prefix of it, in any case and without wildcards.
+func (s *Store) FindTask(ctx context.Context, projectID string, reference string) (task.Task, error) {
+	reference = strings.TrimSpace(reference)
+	if projectID == "" || reference == "" {
+		return task.Task{}, errors.New("project ID and task reference are required\nACTION: Pass a task UUID from 'jczl-flow status'.")
 	}
-	resolvedID, err := s.resolveTaskID(ctx, taskID)
+	matches, err := s.matchTaskIDs(ctx, projectID, reference)
 	if err != nil {
 		return task.Task{}, err
 	}
+	switch len(matches) {
+	case 0:
+		return task.Task{}, taskNotFoundError(reference)
+	case 1:
+		return s.GetTask(ctx, matches[0])
+	}
+	return task.Task{}, fmt.Errorf("task ID %q is ambiguous\nACTION: Use more characters of the UUID.", reference)
+}
 
+// matchTaskIDs returns at most two task IDs that start with the reference.
+func (s *Store) matchTaskIDs(ctx context.Context, projectID string, reference string) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT t.id
+		FROM tasks t
+		JOIN initiatives i ON i.id = t.initiative_id
+		WHERE i.project_id = ?
+		  AND lower(substr(t.id, 1, length(?))) = lower(?)
+		ORDER BY t.id
+		LIMIT 2
+	`, projectID, reference, reference)
+	if err != nil {
+		return nil, fmt.Errorf("resolve task ID: %w", err)
+	}
+	defer rows.Close()
+
+	var matches []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("scan task ID: %w", err)
+		}
+		matches = append(matches, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate task IDs: %w", err)
+	}
+	return matches, nil
+}
+
+func taskNotFoundError(reference string) error {
+	return fmt.Errorf("task %q not found\nACTION: Run 'jczl-flow status' to list the tasks of this project.", reference)
+}
+
+func getTask(ctx context.Context, db querier, taskID string) (task.Task, error) {
+	if taskID == "" {
+		return task.Task{}, errors.New("task ID is required")
+	}
 	var current task.Task
 	var status string
 	var modeCode int64
 	var metadataJSON string
-	err = s.db.QueryRowContext(ctx, `
-		SELECT t.id, t.initiative_id, i.name, t.bucket, t.description,
+	err := db.QueryRowContext(ctx, `
+		SELECT t.id, i.project_id, t.initiative_id, i.name, t.bucket, t.description,
 		       t.task_mode_code, t.status, t.outcome, t.external_ticket,
 		       t.created_at, t.started_at, t.completed_at, t.disposition, t.due_at,
 		       t.priority, t.urgency, t.wait_until, t.position,
@@ -35,8 +89,9 @@ func (s *Store) GetTask(ctx context.Context, taskID string) (task.Task, error) {
 		FROM tasks t
 		JOIN initiatives i ON i.id = t.initiative_id
 		WHERE t.id = ?
-	`, resolvedID).Scan(
+	`, taskID).Scan(
 		&current.ID,
+		&current.ProjectID,
 		&current.InitiativeID,
 		&current.InitiativeName,
 		&current.Bucket,
@@ -58,7 +113,7 @@ func (s *Store) GetTask(ctx context.Context, taskID string) (task.Task, error) {
 		&current.AnnotationCount,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
-		return task.Task{}, fmt.Errorf("task %q not found", taskID)
+		return task.Task{}, taskNotFoundError(taskID)
 	}
 	if err != nil {
 		return task.Task{}, fmt.Errorf("read task: %w", err)
@@ -69,49 +124,16 @@ func (s *Store) GetTask(ctx context.Context, taskID string) (task.Task, error) {
 	if err != nil {
 		return task.Task{}, fmt.Errorf("decode task metadata: %w", err)
 	}
-	current.Dependencies, err = s.dependencies(ctx, current.ID)
+	current.Dependencies, err = taskDependencies(ctx, db, current.ID)
 	if err != nil {
 		return task.Task{}, err
 	}
-	tags, err := listTaskTags(ctx, s.db, []string{current.ID})
+	tags, err := listTaskTags(ctx, db, []string{current.ID})
 	if err != nil {
 		return task.Task{}, err
 	}
 	current.Tags = tags[current.ID]
 	return current, nil
-}
-
-func (s *Store) resolveTaskID(ctx context.Context, input string) (string, error) {
-	rows, err := s.db.QueryContext(ctx, `
-		SELECT id
-		FROM tasks
-		WHERE id = ? OR id LIKE ?
-		ORDER BY id
-		LIMIT 2
-	`, input, input+"%")
-	if err != nil {
-		return "", fmt.Errorf("resolve task ID: %w", err)
-	}
-	defer rows.Close()
-
-	var matches []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			return "", fmt.Errorf("scan task ID: %w", err)
-		}
-		matches = append(matches, id)
-	}
-	if err := rows.Err(); err != nil {
-		return "", fmt.Errorf("iterate task IDs: %w", err)
-	}
-	if len(matches) == 0 {
-		return "", fmt.Errorf("task %q not found", input)
-	}
-	if len(matches) > 1 {
-		return "", fmt.Errorf("task ID %q is ambiguous", input)
-	}
-	return matches[0], nil
 }
 
 // ReadyTasks returns pending tasks that no dependency or wait date holds back.

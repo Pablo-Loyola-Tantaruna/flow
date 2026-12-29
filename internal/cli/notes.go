@@ -32,7 +32,7 @@ func (cmd *NoteCommand) Execute(args []string) error {
 	}
 	defer store.Close()
 
-	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
 	if err != nil {
 		return err
 	}
@@ -98,7 +98,7 @@ func (cmd *NotesCommand) Execute(args []string) error {
 	}
 	defer store.Close()
 
-	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
 	if err != nil {
 		return err
 	}
@@ -146,7 +146,7 @@ func (cmd *ContextCommand) Execute(args []string) error {
 	}
 	defer store.Close()
 
-	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
 	if err != nil {
 		return err
 	}

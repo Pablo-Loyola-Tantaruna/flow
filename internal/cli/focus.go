@@ -336,7 +336,7 @@ func (cmd *FocusTaskCommand) execute(args []string, independent bool) error {
 		return err
 	}
 	defer store.Close()
-	current, err := store.GetTask(cmd.appOpts.Context(), taskID)
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, taskID)
 	if err != nil {
 		return err
 	}
@@ -409,7 +409,7 @@ func (cmd *FocusPopCommand) Execute(args []string) error {
 			return err
 		}
 	} else {
-		current, err := store.GetTask(cmd.appOpts.Context(), state.FocusedTaskID)
+		current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, state.FocusedTaskID)
 		if err != nil {
 			return err
 		}

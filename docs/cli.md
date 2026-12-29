@@ -471,10 +471,14 @@ jczl-flow history ini <initiative-reference>
 jczl-flow history plan <initiative-reference>
 ```
 
-Task references accept a full or unambiguous short UUID. Initiative references
-accept an exact name, a full ID, or an unambiguous ID prefix of at least eight
-characters. The `initiative`, `ini`, and `plan` forms are equivalent. Initiative
-listings expose the short reference for follow-up commands:
+Task references accept a full or unambiguous short UUID. They are read as a
+literal prefix, without wildcards, and only match tasks of the selected
+project, even when several projects share one `--database-path`.
+
+Initiative references accept an exact name, a full ID, or an unambiguous ID
+prefix of at least eight characters. The `initiative`, `ini`, and `plan` forms
+are equivalent. Initiative listings expose the short reference for follow-up
+commands:
 
 ```text
 PROJECT: example

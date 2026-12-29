@@ -49,14 +49,12 @@ func (cmd *AmendCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	var current task.Task
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
+	if err != nil {
+		return err
+	}
 	if update.Description != nil || update.ExternalTicket != nil {
-		current, err = store.UpdateTaskMetadata(cmd.appOpts.Context(), args[0], update)
-		if err != nil {
-			return err
-		}
-	} else {
-		current, err = store.GetTask(cmd.appOpts.Context(), args[0])
+		current, err = store.UpdateTaskMetadata(cmd.appOpts.Context(), current.ID, update)
 		if err != nil {
 			return err
 		}
@@ -134,11 +132,11 @@ func (cmd *UrgentCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	if err := store.SetTaskPriority(cmd.appOpts.Context(), args[0], "H"); err != nil {
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
+	if err != nil {
 		return err
 	}
-	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
-	if err != nil {
+	if err := store.SetTaskPriority(cmd.appOpts.Context(), current.ID, "H"); err != nil {
 		return err
 	}
 	if err := clearTaskCaches(store, cmd.appOpts, current); err != nil {
@@ -168,22 +166,26 @@ func (cmd *BlockCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	added, err := store.AddDependency(cmd.appOpts.Context(), args[0], args[1])
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
 	if err != nil {
 		return err
 	}
-	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
+	dependency, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[1])
+	if err != nil {
+		return err
+	}
+	added, err := store.AddDependency(cmd.appOpts.Context(), current.ID, dependency.ID)
 	if err != nil {
 		return err
 	}
 	if !added {
-		fmt.Fprintf(cmd.appOpts.Out(), "Task %s already depends on task %s\n", shortID(current.ID), shortID(args[1]))
+		fmt.Fprintf(cmd.appOpts.Out(), "Task %s already depends on task %s\n", shortID(current.ID), shortID(dependency.ID))
 		return nil
 	}
 	if err := clearTaskCaches(store, cmd.appOpts, current); err != nil {
 		return err
 	}
-	fmt.Fprintf(cmd.appOpts.Out(), "Task %s now depends on task %s\n", shortID(current.ID), shortID(args[1]))
+	fmt.Fprintf(cmd.appOpts.Out(), "Task %s now depends on task %s\n", shortID(current.ID), shortID(dependency.ID))
 	return nil
 }
 
@@ -207,11 +209,15 @@ func (cmd *UnblockCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	if err := store.RemoveDependency(cmd.appOpts.Context(), args[0], args[1]); err != nil {
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
+	if err != nil {
 		return err
 	}
-	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
+	dependency, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[1])
 	if err != nil {
+		return err
+	}
+	if err := store.RemoveDependency(cmd.appOpts.Context(), current.ID, dependency.ID); err != nil {
 		return err
 	}
 	if err := clearTaskCaches(store, cmd.appOpts, current); err != nil {
@@ -248,11 +254,11 @@ func (cmd *WaitCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	if err := store.SetTaskWait(cmd.appOpts.Context(), args[0], waitUntil); err != nil {
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
+	if err != nil {
 		return err
 	}
-	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
-	if err != nil {
+	if err := store.SetTaskWait(cmd.appOpts.Context(), current.ID, waitUntil); err != nil {
 		return err
 	}
 	if err := clearTaskCaches(store, cmd.appOpts, current); err != nil {

@@ -28,11 +28,11 @@ func (cmd *TicketCommand) Execute(args []string) error {
 	}
 	defer store.Close()
 
-	if err := store.SetTaskTicket(cmd.appOpts.Context(), args[0], args[1]); err != nil {
+	current, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, args[0])
+	if err != nil {
 		return err
 	}
-	current, err := store.GetTask(cmd.appOpts.Context(), args[0])
-	if err != nil {
+	if err := store.SetTaskTicket(cmd.appOpts.Context(), current.ID, args[1]); err != nil {
 		return err
 	}
 	if err := clearTaskCaches(store, cmd.appOpts, current); err != nil {

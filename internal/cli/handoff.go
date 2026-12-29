@@ -30,7 +30,7 @@ func (cmd *HandoffCommand) Execute(args []string) error {
 	defer store.Close()
 
 	ctx := cmd.appOpts.Context()
-	current, err := store.GetTask(ctx, args[0])
+	current, err := store.FindTask(ctx, cmd.appOpts.ProjectID, args[0])
 	if err != nil {
 		return err
 	}

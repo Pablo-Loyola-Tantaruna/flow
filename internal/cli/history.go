@@ -38,7 +38,7 @@ func (cmd *HistoryCommand) Execute(args []string) error {
 	ctx := cmd.appOpts.Context()
 	switch args[0] {
 	case "task":
-		current, err := store.GetTask(ctx, args[1])
+		current, err := store.FindTask(ctx, cmd.appOpts.ProjectID, args[1])
 		if err != nil {
 			return err
 		}

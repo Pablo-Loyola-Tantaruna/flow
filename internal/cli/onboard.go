@@ -118,7 +118,7 @@ func onboardContextRecords(ctx context.Context, store *sqlite.Store, focus task.
 	if focus.FocusedTaskID == "" {
 		return []record{}, nil
 	}
-	current, err := store.GetTask(ctx, focus.FocusedTaskID)
+	current, err := store.FindTask(ctx, focus.ProjectID, focus.FocusedTaskID)
 	if err != nil {
 		return nil, err
 	}
@@ -185,7 +185,7 @@ func renderOnboard(
 			return "", err
 		}
 		tasks := filterTasksByTags(tasksForInitiative(allTasks, focusedName), tagFilter)
-		status, err := renderStatus(ctx, store, tasks, allTasks, focusedName, focus.FocusedTaskID, false)
+		status, err := renderStatus(ctx, store, opts.ProjectID, tasks, allTasks, focusedName, focus.FocusedTaskID, false)
 		if err != nil {
 			return "", err
 		}
@@ -223,7 +223,7 @@ func onboardFocusedInitiative(
 	if focus.FocusedTaskID == "" {
 		return "", nil
 	}
-	current, err := store.GetTask(ctx, focus.FocusedTaskID)
+	current, err := store.FindTask(ctx, focus.ProjectID, focus.FocusedTaskID)
 	if err != nil {
 		return "", err
 	}
@@ -242,7 +242,7 @@ func appendOnboardFocusContext(
 		return nil
 	}
 
-	current, err := store.GetTask(ctx, focus.FocusedTaskID)
+	current, err := store.FindTask(ctx, focus.ProjectID, focus.FocusedTaskID)
 	if err != nil {
 		return err
 	}

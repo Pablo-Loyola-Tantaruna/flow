@@ -37,7 +37,7 @@ func (cmd *CommitCommand) Execute(args []string) error {
 	if focus.FocusedTaskID == "" {
 		return fmt.Errorf("no focused task found\nACTION: Run 'jczl-flow focus task <uuid>' first.")
 	}
-	task, err := store.GetTask(cmd.appOpts.Context(), focus.FocusedTaskID)
+	task, err := store.FindTask(cmd.appOpts.Context(), cmd.appOpts.ProjectID, focus.FocusedTaskID)
 	if err != nil {
 		return err
 	}
