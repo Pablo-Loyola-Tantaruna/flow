@@ -726,7 +726,7 @@ var helpEntries = []helpEntry{
 		summary:   "Correct a task description or ticket",
 		usage:     "jczl-flow amend <task-uuid> [description=\"...\"] [ticket=\"...\"] [+tag] [-tag]",
 		role:      "Use this to correct a task's description, ticket, or stored tags without reopening completed work.",
-		effects:   []string{"Updates task description, external ticket metadata, and/or stored tags.", fmt.Sprintf("Warns when the new description is over %d characters; rejects it over %d. Record extra context with note.", task.TitleWarningLength, task.TitleMaxLength)},
+		effects:   []string{"Updates task description, external ticket metadata, and/or stored tags, all of them or nothing.", "Rejects an unknown field instead of ignoring it.", fmt.Sprintf("Warns when the new description is over %d characters; rejects it over %d. Record extra context with note.", task.TitleWarningLength, task.TitleMaxLength)},
 		examples:  []string{"jczl-flow amend 57c3fc80 description=\"Updated contract\"", "jczl-flow amend 57c3fc80 +urgent -legacy"},
 		next:      "Run 'jczl-flow status <initiative>' to verify the metadata.",
 	},

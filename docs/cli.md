@@ -404,8 +404,9 @@ of them are, active again when one is reopened or added.
 
 ### Change and reprioritize work
 
-- `amend`: update task description or ticket metadata; a new description
-  follows the title limits;
+- `amend`: update task description, ticket metadata, or tags; a new description
+  follows the title limits. It applies every change or none, and rejects an
+  unknown field such as `decription=`;
 - `urgent`: raise priority; urgency is derived from task state;
 - `block`: add a dependency; repeating an existing one changes nothing and
   succeeds;

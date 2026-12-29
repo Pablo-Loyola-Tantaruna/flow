@@ -96,7 +96,8 @@ jczl-flow execute <second-uuid>
 
 - `reopen` returns a completed task to pending; `discard` drops a task and
   records why. Never close, discard, or mutate completed work silently.
-- `amend` corrects a task's description or ticket.
+- `amend` corrects a task's description, ticket, or tags in one step. It rejects
+  an unknown field and then changes nothing.
 - `commit` drafts a conventional commit message from the focus; it never
   stages or commits files.
 

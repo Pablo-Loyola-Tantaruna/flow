@@ -12,30 +12,37 @@ import (
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
-// UpdateTaskMetadata amends the supplied non-nil task metadata fields.
+// UpdateTaskMetadata amends the supplied non-nil task fields and the tags in
+// one transaction.
 func (s *Store) UpdateTaskMetadata(ctx context.Context, taskID string, update task.TaskMetadataUpdate) (task.Task, error) {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return task.Task{}, fmt.Errorf("begin amend task metadata: %w", err)
-	}
-	defer tx.Rollback()
-	current, err := getTask(ctx, tx, taskID)
+	var updated task.Task
+	err := s.changeTask(ctx, taskID, "amend task", func(tx *sql.Tx, current task.Task) error {
+		if err := amendTask(ctx, tx, current, update); err != nil {
+			return err
+		}
+		var err error
+		updated, err = getTask(ctx, tx, current.ID)
+		return err
+	})
 	if err != nil {
 		return task.Task{}, err
 	}
+	return updated, nil
+}
 
+func amendTask(ctx context.Context, tx *sql.Tx, current task.Task, update task.TaskMetadataUpdate) error {
 	sets := make([]string, 0, 3)
 	args := make([]any, 0, 5)
 	if update.Description != nil {
 		description := strings.TrimSpace(*update.Description)
 		if err := task.ValidateTaskTitle(description); err != nil {
-			return task.Task{}, err
+			return err
 		}
 		current.Metadata.Description = ""
 		current.Metadata.Fixmes = nil
 		metadataJSON, err := encodeTaskMetadata(current.Metadata)
 		if err != nil {
-			return task.Task{}, fmt.Errorf("encode task metadata: %w", err)
+			return fmt.Errorf("encode task metadata: %w", err)
 		}
 		sets = append(sets, "description = ?", "metadata_json = ?")
 		args = append(args, description, metadataJSON)
@@ -44,8 +51,8 @@ func (s *Store) UpdateTaskMetadata(ctx context.Context, taskID string, update ta
 		sets = append(sets, "external_ticket = ?")
 		args = append(args, strings.TrimSpace(*update.ExternalTicket))
 	}
-	if len(sets) == 0 {
-		return task.Task{}, errors.New("no task metadata fields supplied")
+	if len(sets) == 0 && len(update.AddTags) == 0 && len(update.RemoveTags) == 0 {
+		return errors.New("no task metadata fields supplied")
 	}
 
 	sets = append(sets, "updated_at = ?")
@@ -53,7 +60,7 @@ func (s *Store) UpdateTaskMetadata(ctx context.Context, taskID string, update ta
 	args = append(args, now, current.ID)
 	query := fmt.Sprintf("UPDATE tasks SET %s WHERE id = ?", strings.Join(sets, ", "))
 	if _, err := tx.ExecContext(ctx, query, args...); err != nil {
-		return task.Task{}, fmt.Errorf("amend task metadata: %w", err)
+		return fmt.Errorf("amend task metadata: %w", err)
 	}
 	if update.Description != nil {
 		if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
@@ -65,7 +72,7 @@ func (s *Store) UpdateTaskMetadata(ctx context.Context, taskID string, update ta
 			NewValue:     strings.TrimSpace(*update.Description),
 			OccurredAt:   now,
 		}); err != nil {
-			return task.Task{}, err
+			return err
 		}
 	}
 	if update.ExternalTicket != nil {
@@ -78,13 +85,10 @@ func (s *Store) UpdateTaskMetadata(ctx context.Context, taskID string, update ta
 			NewValue:     strings.TrimSpace(*update.ExternalTicket),
 			OccurredAt:   now,
 		}); err != nil {
-			return task.Task{}, err
+			return err
 		}
 	}
-	if err := tx.Commit(); err != nil {
-		return task.Task{}, fmt.Errorf("commit amended metadata: %w", err)
-	}
-	return s.GetTask(ctx, current.ID)
+	return updateTaskTags(ctx, tx, current.ID, update.AddTags, update.RemoveTags)
 }
 
 // SetInitiativeGoal persists the first-class goal text for one initiative.

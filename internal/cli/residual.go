@@ -19,29 +19,23 @@ func (cmd *AmendCommand) SetAppOptions(opts *config.AppOptions) {
 	cmd.appOpts = opts
 }
 
-// Execute applies description= and ticket= updates to one task.
+// Execute applies description=, ticket= and tag updates to one task, all of
+// them or nothing.
 func (cmd *AmendCommand) Execute(args []string) error {
 	if len(args) < 1 {
-		return fmt.Errorf("amend requires a task UUID and metadata\nACTION: Use description=\"...\", ticket=\"...\", +tag or -tag.")
+		return fmt.Errorf("amend requires a task UUID and metadata\n%s", amendAction)
 	}
 	if err := validateTagMutation(cmd.TagArguments); err != nil {
 		return err
 	}
-	update := task.TaskMetadataUpdate{}
-	for _, raw := range args[1:] {
-		key, value, ok := strings.Cut(raw, "=")
-		if !ok {
-			continue
-		}
-		switch key {
-		case "description":
-			update.Description = &value
-		case "ticket":
-			update.ExternalTicket = &value
-		}
+	update, err := parseAmendment(args[1:])
+	if err != nil {
+		return err
 	}
+	update.AddTags = cmd.WithTags
+	update.RemoveTags = cmd.WithoutTags
 	if update.Description == nil && update.ExternalTicket == nil && !cmd.hasTagMutation() {
-		return fmt.Errorf("no valid fields to amend\nACTION: Use description=\"...\", ticket=\"...\", +tag or -tag.")
+		return fmt.Errorf("no valid fields to amend\n%s", amendAction)
 	}
 
 	store, err := openStore(cmd.appOpts)
@@ -53,17 +47,9 @@ func (cmd *AmendCommand) Execute(args []string) error {
 	if err != nil {
 		return err
 	}
-	if update.Description != nil || update.ExternalTicket != nil {
-		current, err = store.UpdateTaskMetadata(cmd.appOpts.Context(), current.ID, update)
-		if err != nil {
-			return err
-		}
-	}
-	if cmd.hasTagMutation() {
-		current, err = store.UpdateTaskTags(cmd.appOpts.Context(), current.ID, cmd.WithTags, cmd.WithoutTags)
-		if err != nil {
-			return err
-		}
+	current, err = store.UpdateTaskMetadata(cmd.appOpts.Context(), current.ID, update)
+	if err != nil {
+		return err
 	}
 	if err := clearTaskCaches(store, cmd.appOpts, current); err != nil {
 		return err
@@ -76,6 +62,28 @@ func (cmd *AmendCommand) Execute(args []string) error {
 		fmt.Fprintln(cmd.appOpts.Out(), warning)
 	}
 	return nil
+}
+
+const amendAction = `ACTION: Use description="...", ticket="...", +tag or -tag.`
+
+// parseAmendment reads the field=value arguments and refuses anything else,
+// so a typo never passes as a successful amend.
+func parseAmendment(args []string) (task.TaskMetadataUpdate, error) {
+	var update task.TaskMetadataUpdate
+	for _, raw := range args {
+		key, value, ok := strings.Cut(raw, "=")
+		switch {
+		case ok && key == "description":
+			update.Description = &value
+		case ok && key == "ticket":
+			update.ExternalTicket = &value
+		case ok:
+			return task.TaskMetadataUpdate{}, fmt.Errorf("amend has no field %q; nothing was changed\n%s", key, amendAction)
+		default:
+			return task.TaskMetadataUpdate{}, fmt.Errorf("amend cannot read %q; nothing was changed\n%s", raw, amendAction)
+		}
+	}
+	return update, nil
 }
 
 // RenameCommand renames an initiative and preserves its task identity.

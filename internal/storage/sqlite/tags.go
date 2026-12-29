@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
-	"time"
 
 	"github.com/jacazul-ai/flow/internal/task"
 )
@@ -65,45 +65,24 @@ func replaceTaskTags(ctx context.Context, tx *sql.Tx, taskID string, tags []stri
 	return nil
 }
 
-// UpdateTaskTags adds and removes stored tags on one task.
-func (s *Store) UpdateTaskTags(ctx context.Context, taskID string, add []string, remove []string) (task.Task, error) {
+// updateTaskTags adds and removes stored tags on one task.
+func updateTaskTags(ctx context.Context, tx *sql.Tx, taskID string, add []string, remove []string) error {
 	add = task.NormalizeTags(add)
 	remove = task.NormalizeTags(remove)
-	removed := make(map[string]struct{}, len(remove))
 	for _, tag := range remove {
-		removed[tag] = struct{}{}
-	}
-	for _, tag := range add {
-		if _, exists := removed[tag]; exists {
-			return task.Task{}, fmt.Errorf("tag %q cannot be added and removed in one operation", tag)
+		if slices.Contains(add, tag) {
+			return fmt.Errorf("tag %q cannot be added and removed in one operation", tag)
 		}
-	}
-
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return task.Task{}, fmt.Errorf("begin tag update: %w", err)
-	}
-	defer tx.Rollback()
-	if _, err := getTask(ctx, tx, taskID); err != nil {
-		return task.Task{}, err
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE tasks SET updated_at = ? WHERE id = ?`, time.Now().UTC().Format(time.RFC3339), taskID); err != nil {
-		return task.Task{}, fmt.Errorf("touch task tags: %w", err)
-	}
-	for _, tag := range remove {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM task_tags WHERE task_id = ? AND tag = ?`, taskID, tag); err != nil {
-			return task.Task{}, fmt.Errorf("remove task tag %q: %w", tag, err)
+			return fmt.Errorf("remove task tag %q: %w", tag, err)
 		}
 	}
 	for _, tag := range add {
 		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO task_tags (task_id, tag) VALUES (?, ?)`, taskID, tag); err != nil {
-			return task.Task{}, fmt.Errorf("add task tag %q: %w", tag, err)
+			return fmt.Errorf("add task tag %q: %w", tag, err)
 		}
 	}
-	if err := tx.Commit(); err != nil {
-		return task.Task{}, fmt.Errorf("commit tag update: %w", err)
-	}
-	return s.GetTask(ctx, taskID)
+	return nil
 }
 
 func validateStoredTags(tags []string) error {

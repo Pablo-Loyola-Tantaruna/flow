@@ -523,8 +523,11 @@ type CreateTaskInput struct {
 	Plan      string
 }
 
-// TaskMetadataUpdate contains optional task fields that may be amended.
+// TaskMetadataUpdate contains optional task fields and tag changes that may be
+// amended together.
 type TaskMetadataUpdate struct {
 	Description    *string
 	ExternalTicket *string
+	AddTags        []string
+	RemoveTags     []string
 }
