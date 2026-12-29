@@ -29,10 +29,9 @@ var userTagUrgency = map[string]float64{
 // highest downstream score to each blocker, as Taskwarrior urgency.inherit
 // does.
 func ApplyUrgencyScores(tasks []Task, now time.Time) {
-	byID := make(map[string]Task, len(tasks))
+	byID := ByID(tasks)
 	dependents := make(map[string][]string, len(tasks))
 	for _, current := range tasks {
-		byID[current.ID] = current
 		for _, dependencyID := range current.Dependencies {
 			dependents[dependencyID] = append(dependents[dependencyID], current.ID)
 		}
@@ -111,10 +110,10 @@ func baseUrgency(current Task, now time.Time, dependentIDs []string, byID map[st
 	if current.InitiativeName != "" || current.ProjectID != "" {
 		score += urgencyProject
 	}
-	if current.WaitUntil != "" && current.WaitUntil > now.UTC().Format("2006-01-02") {
+	if isWaiting(current, now) {
 		score += urgencyWaiting
 	}
-	if isBlocked(current, byID) {
+	if hasUnfinishedDependency(current, byID) {
 		score += urgencyBlocked
 	}
 	for _, dependentID := range dependentIDs {
@@ -192,14 +191,4 @@ func countFactor(count int) float64 {
 	default:
 		return 1
 	}
-}
-
-func isBlocked(current Task, byID map[string]Task) bool {
-	for _, dependencyID := range current.Dependencies {
-		dependency, ok := byID[dependencyID]
-		if !ok || dependency.Status != Completed {
-			return true
-		}
-	}
-	return false
 }

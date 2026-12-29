@@ -137,10 +137,11 @@ func onboardContextRecords(ctx context.Context, store *sqlite.Store, focus task.
 // status when there is a focus, the ponder initiatives otherwise.
 func onboardWorkRecords(ctx context.Context, store *sqlite.Store, opts *config.AppOptions, focus task.FocusState, focusedName string, tagFilter task.TagFilter) ([]record, []record, error) {
 	if focusedName != "" || focus.FocusedTaskID != "" {
-		tasks, err := store.ListTasks(ctx, opts.ProjectID, focusedName)
+		allTasks, err := store.ListTasks(ctx, opts.ProjectID, "")
 		if err != nil {
 			return nil, nil, err
 		}
+		tasks := tasksForInitiative(allTasks, focusedName)
 		records, err := taskRecords(ctx, store, statusTasks(filterTasksByTags(tasks, tagFilter), false))
 		return records, []record{}, err
 	}

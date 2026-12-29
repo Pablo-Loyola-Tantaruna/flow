@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jacazul-ai/flow/internal/task"
 )
@@ -121,20 +122,16 @@ func summarizeInitiatives(initiatives []task.Initiative, tasks []task.Task) []ta
 		tasksByInitiative[current.InitiativeID] = append(tasksByInitiative[current.InitiativeID], current)
 	}
 
+	byID := task.ByID(tasks)
+	now := time.Now()
 	summaries := make([]task.InitiativeSummary, 0, len(initiatives))
 	for _, initiative := range initiatives {
-		initiativeTasks := tasksByInitiative[initiative.ID]
-		readyIDs := make(map[string]struct{})
-		for _, current := range readyTasks(initiativeTasks) {
-			readyIDs[current.ID] = struct{}{}
-		}
-
 		summary := task.InitiativeSummary{Initiative: initiative}
-		for _, current := range initiativeTasks {
+		for _, current := range tasksByInitiative[initiative.ID] {
 			switch current.Status {
 			case task.Pending:
 				summary.Pending++
-				if _, ok := readyIDs[current.ID]; !ok {
+				if current.Bucket == task.BucketActive && task.ReadinessOf(current, byID, now) == task.ReadinessBlocked {
 					summary.Blocked++
 				}
 			case task.Active:

@@ -56,11 +56,19 @@ it from there instead of asking for the mode of a listed task.
 
 ## Readiness
 
-A pending task is not necessarily ready: an unfinished dependency or a wait
-date blocks it, and `execute` refuses blocked work. Dependencies express
-order; do not hide ordering in prose.
+A pending task is `READY`, `BLOCKED`, or `WAITING`, and every report uses the
+same rule over the whole project:
 
-- `next` lists the ready tasks of an initiative.
+- `BLOCKED`: a dependency is unfinished, in this or another initiative.
+  `execute` refuses it.
+- `WAITING`: only a future wait date holds it back. It counts as neither ready
+  nor blocked, and `execute` still starts it when you ask for it by UUID.
+- `READY`: nothing holds it back.
+
+Dependencies express order; do not hide ordering in prose.
+
+- `next` lists the ready tasks of an initiative; `tree` shows the marker of
+  every task.
 - `block` adds a dependency and `unblock` removes it.
 - `wait` postpones a task until a date.
 

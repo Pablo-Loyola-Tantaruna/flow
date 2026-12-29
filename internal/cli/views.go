@@ -43,7 +43,7 @@ func (cmd *BlockedCommand) SetAppOptions(opts *config.AppOptions) {
 // Execute renders blocked tasks for the current project or initiative.
 func (cmd *BlockedCommand) Execute(args []string) error {
 	return listTaskView(cmd.appOpts, cmd.ReportFormat, args, cmd.TagFilter(), "BLOCKED TASKS", "No blocked tasks.", func(current task.Task, states map[string]task.Task) bool {
-		return current.Status == task.Pending && !dependenciesReady(current, states)
+		return current.Status == task.Pending && task.ReadinessOf(current, states, time.Now()) == task.ReadinessBlocked
 	})
 }
 
@@ -101,10 +101,7 @@ func listTaskView(
 	initiativeTasks := tasksForInitiative(allTasks, initiativeName)
 	tasks := filterTasksByTags(initiativeTasks, tagFilter)
 	resolver := newTicketResolver(allTasks)
-	states := make(map[string]task.Task, len(initiativeTasks))
-	for _, current := range initiativeTasks {
-		states[current.ID] = current
-	}
+	states := task.ByID(allTasks)
 
 	if format != formatText {
 		included := make([]task.Task, 0, len(tasks))

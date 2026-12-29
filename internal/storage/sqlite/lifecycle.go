@@ -114,7 +114,7 @@ func (s *Store) resolveTaskID(ctx context.Context, input string) (string, error)
 	return matches[0], nil
 }
 
-// ReadyTasks returns pending tasks whose dependencies are completed.
+// ReadyTasks returns pending tasks that no dependency or wait date holds back.
 func (s *Store) ReadyTasks(ctx context.Context, projectID string, initiativeName string) ([]task.Task, error) {
 	tasks, err := s.ListTasks(ctx, projectID, "")
 	if err != nil {
@@ -135,21 +135,16 @@ func (s *Store) ReadyTasks(ctx context.Context, projectID string, initiativeName
 }
 
 func readyTasks(tasks []task.Task) []task.Task {
-	byID := make(map[string]task.Task, len(tasks))
-	for _, current := range tasks {
-		byID[current.ID] = current
-	}
-
+	byID := task.ByID(tasks)
+	now := time.Now()
 	ready := make([]task.Task, 0, len(tasks))
-	today := time.Now().UTC().Format("2006-01-02")
 	for _, current := range tasks {
-		if current.Bucket != task.BucketActive || current.Status != task.Pending || !dependenciesCompleted(current, byID) {
+		if current.Bucket != task.BucketActive || current.Status != task.Pending {
 			continue
 		}
-		if current.WaitUntil != "" && current.WaitUntil > today {
-			continue
+		if task.ReadinessOf(current, byID, now) == task.ReadinessReady {
+			ready = append(ready, current)
 		}
-		ready = append(ready, current)
 	}
 	return ready
 }
@@ -177,10 +172,7 @@ func (s *Store) StartTask(ctx context.Context, taskID string) error {
 		if err != nil {
 			return err
 		}
-		if dependency.Bucket != task.BucketActive {
-			continue
-		}
-		if dependency.Status != task.Completed {
+		if !dependency.ReleasesDependents() {
 			return fmt.Errorf(
 				"task %s is blocked by %s\nACTION: Complete dependency %s first.",
 				current.ID[:8], dependency.ID[:8], dependency.ID[:8],
@@ -398,22 +390,6 @@ func (s *Store) DiscardTask(ctx context.Context, taskID string) error {
 		return fmt.Errorf("commit discard: %w", err)
 	}
 	return nil
-}
-
-func dependenciesCompleted(current task.Task, tasks map[string]task.Task) bool {
-	for _, dependencyID := range current.Dependencies {
-		dependency, ok := tasks[dependencyID]
-		if !ok {
-			return false
-		}
-		if dependency.Bucket != task.BucketActive {
-			continue
-		}
-		if dependency.Status != task.Completed {
-			return false
-		}
-	}
-	return true
 }
 
 func completedTaskError(taskID string, operation string) error {

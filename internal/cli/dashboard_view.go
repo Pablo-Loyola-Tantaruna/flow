@@ -49,9 +49,8 @@ func newDashboardView(summaries []task.InitiativeSummary, visible []task.Initiat
 	for _, summary := range summaries {
 		listedIDs[summary.Initiative.ID] = struct{}{}
 	}
-	view := dashboardView{focusedName: focusedName, all: tasks, states: make(map[string]task.Task, len(tasks))}
+	view := dashboardView{focusedName: focusedName, all: tasks, states: task.ByID(tasks)}
 	for _, current := range tasks {
-		view.states[current.ID] = current
 		if _, ok := listedIDs[current.InitiativeID]; ok {
 			view.listed = append(view.listed, current)
 		}
@@ -178,6 +177,7 @@ func appendPulseSummary(output *strings.Builder, view dashboardView) {
 // appendTaskLandscape lists only the plans with pending work: plans with
 // nothing left to do are found through the closed-plans views.
 func appendTaskLandscape(output *strings.Builder, visible []task.InitiativeSummary, view dashboardView) {
+	now := time.Now()
 	open := make(map[string][]task.Task)
 	for _, current := range view.visible {
 		if isOpen(current) {
@@ -196,7 +196,7 @@ func appendTaskLandscape(output *strings.Builder, visible []task.InitiativeSumma
 				active++
 				continue
 			}
-			if dependenciesReady(current, view.states) {
+			if task.ReadinessOf(current, view.states, now) == task.ReadinessReady {
 				ready++
 			}
 		}

@@ -381,7 +381,7 @@ The root help exposes canonical commands once in this fixed order:
 - `ponder`: render the project dashboard;
 - `plans`: list initiative summaries with short UUID references;
 - `next`: list ready tasks;
-- `tree`: inspect dependency markers;
+- `tree`: inspect dependency markers (see [Readiness](#readiness));
 - `history`: inspect task or initiative history by explicit scope;
 - `active`, `blocked`, `overdue`: inspect derived task views.
 
@@ -404,6 +404,17 @@ The root help exposes canonical commands once in this fixed order:
   succeeds;
 - `unblock`: remove a dependency;
 - `wait`: postpone readiness until a date.
+
+#### Readiness
+
+Every report classifies a pending task with the same rule, over all tasks of
+the project:
+
+| Marker | Meaning | `next` | `blocked` | `execute` |
+|---|---|---|---|---|
+| `READY` | nothing holds it back | listed | no | starts it |
+| `WAITING` | only a future `wait` date holds it back | no | no | starts it |
+| `BLOCKED` | a dependency is unfinished, in any initiative | no | listed | refuses it |
 
 ### Preserve and maintain context
 

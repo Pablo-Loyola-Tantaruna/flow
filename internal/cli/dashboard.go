@@ -140,15 +140,12 @@ func (cmd *TreeCommand) Execute(args []string) error {
 		return err
 	}
 	defer store.Close()
-	allTasks, err := store.ListTasks(cmd.appOpts.Context(), cmd.appOpts.ProjectID, initiative)
+	allTasks, err := store.ListTasks(cmd.appOpts.Context(), cmd.appOpts.ProjectID, "")
 	if err != nil {
 		return err
 	}
-	tasks := activeBucketTasks(filterTasksByTags(allTasks, cmd.TagFilter()))
-	states := make(map[string]task.Task, len(allTasks))
-	for _, current := range allTasks {
-		states[current.ID] = current
-	}
+	tasks := activeBucketTasks(filterTasksByTags(tasksForInitiative(allTasks, initiative), cmd.TagFilter()))
+	states := task.ByID(allTasks)
 	if format != formatText {
 		return reportTree(cmd.appOpts, store, format, tasks, states)
 	}
@@ -172,10 +169,8 @@ func treeMarker(current task.Task, states map[string]task.Task) string {
 		return "DONE"
 	case current.Status == task.Active:
 		return "ACTIVE"
-	case !dependenciesReady(current, states):
-		return "BLOCKED"
 	}
-	return "READY"
+	return string(task.ReadinessOf(current, states, time.Now()))
 }
 
 func reportTree(opts *config.AppOptions, store *sqlite.Store, format string, tasks []task.Task, states map[string]task.Task) error {
@@ -423,20 +418,4 @@ func setInitiativeState(opts *config.AppOptions, args []string, state task.Initi
 	}
 	fmt.Fprintf(opts.Out(), "Initiative %s: %s\n", args[0], command)
 	return nil
-}
-
-func dependenciesReady(current task.Task, states map[string]task.Task) bool {
-	for _, dependencyID := range current.Dependencies {
-		dependency, ok := states[dependencyID]
-		if !ok {
-			return false
-		}
-		if dependency.Bucket != task.BucketActive {
-			continue
-		}
-		if dependency.Status != task.Completed {
-			return false
-		}
-	}
-	return true
 }
