@@ -2,6 +2,7 @@ package sqlite
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"time"
@@ -87,7 +88,7 @@ func (s *Store) listInitiatives(ctx context.Context, projectID string, includeBa
 	return initiatives, nil
 }
 
-// SetInitiativeStatus changes an initiative lifecycle marker.
+// SetInitiativeStatus pauses an initiative or returns it to its derived status.
 func (s *Store) SetInitiativeStatus(ctx context.Context, projectID string, name string, status task.InitiativeStatus) error {
 	initiative, err := s.FindInitiative(ctx, projectID, name)
 	if err != nil {
@@ -96,14 +97,25 @@ func (s *Store) SetInitiativeStatus(ctx context.Context, projectID string, name 
 	if status != task.InitiativeActive && status != task.InitiativeBacklog {
 		return fmt.Errorf("initiative status %q cannot be set by this command", status)
 	}
-	now := timestamp()
-	_, err = s.db.ExecContext(ctx, `
-		UPDATE initiatives SET status = ?, updated_at = ? WHERE id = ?
-	`, status, now, initiative.ID)
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
+		return fmt.Errorf("begin initiative status: %w", err)
+	}
+	defer tx.Rollback()
+	if status == task.InitiativeActive {
+		// Work may have finished while the initiative was paused.
+		status, err = derivedInitiativeStatus(ctx, tx, initiative.ID)
+		if err != nil {
+			return err
+		}
+	}
+	now := timestamp()
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE initiatives SET status = ?, updated_at = ? WHERE id = ?
+	`, status, now, initiative.ID); err != nil {
 		return fmt.Errorf("set initiative status: %w", err)
 	}
-	if err := s.AppendHistoryEvent(ctx, task.HistoryEvent{
+	if err := appendHistoryEvent(ctx, tx, task.HistoryEvent{
 		InitiativeID: initiative.ID,
 		EventType:    "update",
 		Property:     "status",
@@ -112,6 +124,9 @@ func (s *Store) SetInitiativeStatus(ctx context.Context, projectID string, name 
 		OccurredAt:   now,
 	}); err != nil {
 		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit initiative status: %w", err)
 	}
 	return nil
 }
@@ -145,21 +160,35 @@ func summarizeInitiatives(initiatives []task.Initiative, tasks []task.Task) []ta
 	return summaries
 }
 
-func (s *Store) refreshInitiativeStatus(ctx context.Context, initiativeID string) error {
-	var pending int
-	if err := s.db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM tasks WHERE initiative_id = ? AND status <> ?
-	`, initiativeID, task.Completed).Scan(&pending); err != nil {
-		return fmt.Errorf("count initiative tasks: %w", err)
-	}
-	if pending > 0 {
-		return nil
-	}
-	_, err := s.db.ExecContext(ctx, `
-		UPDATE initiatives SET status = ?, updated_at = ? WHERE id = ?
-	`, task.InitiativeCompleted, timestamp(), initiativeID)
+// refreshInitiativeStatus derives the status of an initiative from its tasks,
+// inside the transaction that changed them. A backlog initiative stays paused
+// until activate, whatever happens to its tasks.
+func refreshInitiativeStatus(ctx context.Context, tx *sql.Tx, initiativeID string) error {
+	derived, err := derivedInitiativeStatus(ctx, tx, initiativeID)
 	if err != nil {
-		return fmt.Errorf("complete initiative: %w", err)
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE initiatives SET status = ?, updated_at = ?
+		WHERE id = ? AND status NOT IN (?, ?)
+	`, derived, timestamp(), initiativeID, derived, task.InitiativeBacklog); err != nil {
+		return fmt.Errorf("refresh initiative status: %w", err)
 	}
 	return nil
+}
+
+// derivedInitiativeStatus is completed when the initiative has tasks and all
+// of them are completed, and active otherwise.
+func derivedInitiativeStatus(ctx context.Context, tx *sql.Tx, initiativeID string) (task.InitiativeStatus, error) {
+	var total, completed int
+	if err := tx.QueryRowContext(ctx, `
+		SELECT COUNT(*), COUNT(CASE WHEN status = ? THEN 1 END)
+		FROM tasks WHERE initiative_id = ?
+	`, task.Completed, initiativeID).Scan(&total, &completed); err != nil {
+		return "", fmt.Errorf("count initiative tasks: %w", err)
+	}
+	if total > 0 && completed == total {
+		return task.InitiativeCompleted, nil
+	}
+	return task.InitiativeActive, nil
 }

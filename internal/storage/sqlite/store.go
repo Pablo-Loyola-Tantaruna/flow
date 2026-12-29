@@ -249,6 +249,9 @@ func (s *Store) CreateTask(ctx context.Context, input task.CreateTaskInput) (tas
 	}); err != nil {
 		return task.Task{}, err
 	}
+	if err := refreshInitiativeStatus(ctx, tx, created.InitiativeID); err != nil {
+		return task.Task{}, err
+	}
 	if err := tx.Commit(); err != nil {
 		return task.Task{}, fmt.Errorf("commit task: %w", err)
 	}

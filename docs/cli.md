@@ -369,8 +369,13 @@ The root help exposes canonical commands once in this fixed order:
 - `roadmap`: manage strategic phases;
 - `rename`: rename an initiative, including in every session's plans of
   interest; the new name follows the title limits;
-- `backlog`: pause an initiative;
-- `activate`: restore a backlog initiative.
+- `backlog`: pause an initiative; it stays paused until `activate`, even when
+  its tasks change;
+- `activate`: restore a backlog initiative, as completed when all of its tasks
+  are.
+
+Outside the backlog the initiative status follows its tasks: completed when all
+of them are, active again when one is reopened or added.
 
 ### Examine workflow state
 

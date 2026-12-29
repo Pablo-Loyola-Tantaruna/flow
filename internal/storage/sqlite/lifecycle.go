@@ -296,11 +296,11 @@ func (s *Store) CompleteTask(ctx context.Context, taskID string) error {
 	}); err != nil {
 		return err
 	}
+	if err := refreshInitiativeStatus(ctx, tx, current.InitiativeID); err != nil {
+		return err
+	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit complete task: %w", err)
-	}
-	if err := s.refreshInitiativeStatus(ctx, current.InitiativeID); err != nil {
-		return err
 	}
 	return nil
 }
@@ -336,6 +336,9 @@ func (s *Store) ReopenTask(ctx context.Context, taskID string) error {
 		NewValue:     string(task.Pending),
 		OccurredAt:   now,
 	}); err != nil {
+		return err
+	}
+	if err := refreshInitiativeStatus(ctx, tx, current.InitiativeID); err != nil {
 		return err
 	}
 	if err := tx.Commit(); err != nil {
@@ -384,6 +387,9 @@ func (s *Store) DiscardTask(ctx context.Context, taskID string) error {
 		NewValue:     "discarded",
 		OccurredAt:   now,
 	}); err != nil {
+		return err
+	}
+	if err := refreshInitiativeStatus(ctx, tx, current.InitiativeID); err != nil {
 		return err
 	}
 	if err := tx.Commit(); err != nil {
