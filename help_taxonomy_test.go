@@ -9,6 +9,8 @@ import (
 )
 
 func TestRootHelpGroupsCanonicalCommandsByIntent(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "help")
 	if err != nil {
@@ -97,6 +99,8 @@ func TestRootHelpGroupsCanonicalCommandsByIntent(t *testing.T) {
 }
 
 func TestEmptyInvocationMatchesHelpCommandExactly(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	expected, err := runFlow(t, harness, "help")
@@ -113,6 +117,8 @@ func TestEmptyInvocationMatchesHelpCommandExactly(t *testing.T) {
 }
 
 func TestHelpAliasesRemainDetailedAndRoutable(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	for _, alias := range []string{"initiative", "ini", "inis", "initiatives", "ship"} {
 		output, err := runFlow(t, harness, "help", alias)

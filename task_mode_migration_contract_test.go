@@ -12,6 +12,8 @@ import (
 // description; either way every output shows the prefix exactly once, as the
 // reference did.
 func TestMigratedTasksShowTheirModePrefixExactlyOnce(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	foreign := *harness
 	foreign.ProjectID = "foreign"

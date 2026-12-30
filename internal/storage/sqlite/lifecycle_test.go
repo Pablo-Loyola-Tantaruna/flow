@@ -10,6 +10,8 @@ import (
 )
 
 func TestLifecycleEnforcesDependenciesAndOutcome(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative := createTestInitiative(t, store)
@@ -46,6 +48,8 @@ func TestLifecycleEnforcesDependenciesAndOutcome(t *testing.T) {
 }
 
 func TestLifecycleSupportsReopenAndDiscard(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative := createTestInitiative(t, store)

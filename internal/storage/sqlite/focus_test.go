@@ -9,6 +9,8 @@ import (
 )
 
 func TestFocusIsolatedBySession(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	state := task.FocusState{
@@ -47,6 +49,8 @@ func TestFocusIsolatedBySession(t *testing.T) {
 }
 
 func TestCacheIsolatedBySessionAndExpiry(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)

@@ -36,6 +36,8 @@ func assertContainsAll(t *testing.T, output string, wants ...string) {
 }
 
 func TestTaskTitleLimitsGuideTheNextStep(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "titles", "Seed")
 	if err != nil {
@@ -96,6 +98,8 @@ func TestTaskTitleLimitsGuideTheNextStep(t *testing.T) {
 }
 
 func TestInitiativeNameLimitsGuideTheNextStep(t *testing.T) {
+	t.Parallel()
+
 	for _, tc := range []struct {
 		name    string
 		length  int
@@ -163,6 +167,8 @@ func TestInitiativeNameLimitsGuideTheNextStep(t *testing.T) {
 }
 
 func TestOverLimitInitiativeStaysUsableAndRepairable(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	if output, err := runFlow(t, harness, "plan", "legacy", "First"); err != nil {
 		t.Fatalf("create initiative: %v\n%s", err, output)

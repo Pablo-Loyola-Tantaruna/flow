@@ -79,6 +79,8 @@ func assertNoDatabaseFiles(t *testing.T, path string) {
 }
 
 func TestMigrateAPIDryRunReportsWithoutCreatingDatabase(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "migrate-project")
 
 	result, err := flow.MigrateTaskwarrior(context.Background(), env, migrateOptions(t, migrateExport, false))
@@ -95,6 +97,8 @@ func TestMigrateAPIDryRunReportsWithoutCreatingDatabase(t *testing.T) {
 }
 
 func TestMigrateAPIApplyCreatesDatabaseWithOriginMark(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "migrate-project")
 	options := migrateOptions(t, migrateExport, true)
 	before := time.Now().Add(-time.Second)
@@ -143,6 +147,8 @@ func assertOnlyDatabaseFiles(t *testing.T, path string) {
 }
 
 func TestInitAPIReportsNoOriginForUnmigratedDatabase(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "migrate-project")
 
 	result, err := flow.Init(context.Background(), env)
@@ -164,6 +170,8 @@ func TestInitAPIReportsNoOriginForUnmigratedDatabase(t *testing.T) {
 }
 
 func TestMigrateAPIRefusesExistingDatabase(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "migrate-project")
 	if _, err := flow.Init(context.Background(), env); err != nil {
 		t.Fatalf("Init: %v", err)
@@ -185,6 +193,8 @@ func TestMigrateAPIRefusesExistingDatabase(t *testing.T) {
 }
 
 func TestMigrateAPIRefusesLegacyFlowDatabase(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	env := flow.Env{ProjectID: "migrate-project", SessionID: "migrate-session", Home: home}
 	legacy := filepath.Join(home, "jaflow", "migrate-project", "jaflow.sqlite3")
@@ -209,6 +219,8 @@ func TestMigrateAPIRefusesLegacyFlowDatabase(t *testing.T) {
 }
 
 func TestMigrateAPIReturnsResultWithRecordErrors(t *testing.T) {
+	t.Parallel()
+
 	for _, apply := range []bool{false, true} {
 		env := initEnv(t, "migrate-project")
 
@@ -232,6 +244,8 @@ func TestMigrateAPIReturnsResultWithRecordErrors(t *testing.T) {
 }
 
 func TestMigrateAPIRequiresSourceAndOrigin(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "migrate-project")
 	source := writeExport(t, migrateExport)
 
@@ -248,6 +262,8 @@ func TestMigrateAPIRequiresSourceAndOrigin(t *testing.T) {
 }
 
 func TestMigrateAPIFailedApplyLeavesNoDatabase(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "migrate-project")
 	options := migrateOptions(t, `not json`, true)
 
@@ -265,6 +281,8 @@ func TestMigrateAPIFailedApplyLeavesNoDatabase(t *testing.T) {
 }
 
 func TestMigrateAPIImportsLegacyFocusAndSessionNotes(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "migrate-project")
 	env.SessionID = "global"
 	legacyDir := filepath.Join(t.TempDir(), "legacy")
@@ -308,6 +326,8 @@ func TestMigrateAPIImportsLegacyFocusAndSessionNotes(t *testing.T) {
 }
 
 func TestMigrateAPIWithoutLegacyDataDirImportsNoSessions(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "migrate-project")
 	env.SessionID = "global"
 
@@ -321,6 +341,8 @@ func TestMigrateAPIWithoutLegacyDataDirImportsNoSessions(t *testing.T) {
 }
 
 func TestMigrateAPIKeepsProjectsIsolated(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	alpha := flow.Env{ProjectID: "project-alpha", SessionID: "migrate-session", Home: home}
 	beta := flow.Env{ProjectID: "project-beta", SessionID: "migrate-session", Home: home}

@@ -21,6 +21,8 @@ func run(t *testing.T, ctx context.Context, env flow.Env, args ...string) (int, 
 }
 
 func TestRunWritesHelpToProvidedStreams(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name string
 		args []string
@@ -43,6 +45,8 @@ func TestRunWritesHelpToProvidedStreams(t *testing.T) {
 }
 
 func TestCanonicalRuntimeFlagsOverrideInjectedContext(t *testing.T) {
+	t.Parallel()
+
 	runtimeHome := t.TempDir()
 	flagHome := t.TempDir()
 	code, _, stderr := run(
@@ -68,6 +72,8 @@ func TestCanonicalRuntimeFlagsOverrideInjectedContext(t *testing.T) {
 }
 
 func TestLegacyRuntimeFlagsAreRejected(t *testing.T) {
+	t.Parallel()
+
 	code, _, stderr := run(t, context.Background(), flow.Env{Home: t.TempDir()}, "--project-id", "legacy", "help")
 	if code != 1 {
 		t.Fatalf("exit = %d, want 1", code)
@@ -78,6 +84,8 @@ func TestLegacyRuntimeFlagsAreRejected(t *testing.T) {
 }
 
 func TestRunReportsUnknownCommandOnStderr(t *testing.T) {
+	t.Parallel()
+
 	code, stdout, stderr := run(t, context.Background(), flow.Env{Home: t.TempDir()}, "no-such-command")
 	if code != 1 {
 		t.Fatalf("exit = %d, want 1", code)
@@ -91,6 +99,8 @@ func TestRunReportsUnknownCommandOnStderr(t *testing.T) {
 }
 
 func TestRunPrintsVersion(t *testing.T) {
+	t.Parallel()
+
 	code, stdout, stderr := run(t, context.Background(), flow.Env{Home: t.TempDir()}, "--version", "help")
 	if code != 0 {
 		t.Fatalf("exit = %d, want 0; stderr = %q", code, stderr)
@@ -101,6 +111,8 @@ func TestRunPrintsVersion(t *testing.T) {
 }
 
 func TestRunStopsOnCancelledContext(t *testing.T) {
+	t.Parallel()
+
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 
@@ -111,6 +123,8 @@ func TestRunStopsOnCancelledContext(t *testing.T) {
 }
 
 func TestRunRequiresHomeForDefaultPaths(t *testing.T) {
+	t.Parallel()
+
 	code, _, stderr := run(t, context.Background(), flow.Env{ProjectID: "project-alpha"}, "plan", "alpha", "Alpha task")
 	if code != 1 || !strings.Contains(stderr, "runtime home is required") {
 		t.Fatalf("exit = %d, stderr = %q, want missing home failure", code, stderr)
@@ -249,6 +263,8 @@ func TestRunWritesCommandOutputOnlyToProvidedStreams(t *testing.T) {
 // a syntax ACTION and dumping the usage buries that guidance under advice that
 // does not apply.
 func TestRunSeparatesCommandFailuresFromSyntaxErrors(t *testing.T) {
+	t.Parallel()
+
 	t.Run("command failure keeps only its own guidance", func(t *testing.T) {
 		code, _, stderr := run(t, context.Background(), flow.Env{ProjectID: "project-alpha"}, "status")
 		if code != 1 {

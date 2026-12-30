@@ -18,6 +18,8 @@ import (
 )
 
 func TestStorePersistsInitiativesTasksAndDependencies(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, filepath.Join(t.TempDir(), "alpha", "flow.sqlite3"))
 
@@ -75,6 +77,8 @@ func TestStorePersistsInitiativesTasksAndDependencies(t *testing.T) {
 }
 
 func TestTaskModeCatalogPersistsStableCodes(t *testing.T) {
+	t.Parallel()
+
 	path := filepath.Join(t.TempDir(), "task-modes.sqlite3")
 	store := openStore(t, path)
 	initiative, err := store.GetOrCreateInitiative(context.Background(), task.CreateInitiativeInput{
@@ -122,6 +126,8 @@ func TestTaskModeCatalogPersistsStableCodes(t *testing.T) {
 }
 
 func TestGooseAdoptsLegacyV1Schema(t *testing.T) {
+	t.Parallel()
+
 	path := filepath.Join(t.TempDir(), "legacy-flow.sqlite3")
 	db, err := sql.Open("sqlite", path)
 	if err != nil {
@@ -225,6 +231,8 @@ func TestGooseAdoptsLegacyV1Schema(t *testing.T) {
 }
 
 func TestOpenAppliesAllGooseMigrations(t *testing.T) {
+	t.Parallel()
+
 	path := filepath.Join(t.TempDir(), "migrations", "flow.sqlite3")
 	store := openStore(t, path)
 	if err := store.Close(); err != nil {
@@ -303,6 +311,8 @@ func TestOpenAppliesAllGooseMigrations(t *testing.T) {
 }
 
 func TestSessionDumpStoresGzipPayloadAndPlaintextHash(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "flow.sqlite3")
 	store := openStore(t, path)
@@ -358,6 +368,8 @@ func TestSessionDumpStoresGzipPayloadAndPlaintextHash(t *testing.T) {
 }
 
 func TestStoreSeparatesProjectDatabases(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	first := openStore(t, filepath.Join(t.TempDir(), "first", "flow.sqlite3"))
 	second := openStore(t, filepath.Join(t.TempDir(), "second", "flow.sqlite3"))
@@ -405,6 +417,8 @@ func openStore(t *testing.T, path string) *sqlite.Store {
 // loads, sorted by ID, with nil for none, with and without an initiative
 // filter.
 func TestListTasksDependenciesMatchGetTask(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, filepath.Join(t.TempDir(), "flow.sqlite3"))
 

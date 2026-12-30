@@ -40,6 +40,8 @@ func taskReferenceCommands(reference string, own string) [][]string {
 }
 
 func TestTaskReferencesStayInsideTheProject(t *testing.T) {
+	t.Parallel()
+
 	alpha, beta, alphaID, betaID := pinFixture(t, "shared")
 	before := pinnedTasks(t, alpha, "shared")
 	history := mustFlow(t, alpha, "history", "task", alphaID)
@@ -62,6 +64,8 @@ func TestTaskReferencesStayInsideTheProject(t *testing.T) {
 }
 
 func TestTaskReferencesAreLiteralPrefixes(t *testing.T) {
+	t.Parallel()
+
 	alpha, _, alphaID, _ := pinFixture(t, "shared")
 	own := planOne(t, alpha, "other", "Other task")
 	mustFlow(t, alpha, "discard", own)
@@ -86,6 +90,8 @@ func TestTaskReferencesAreLiteralPrefixes(t *testing.T) {
 }
 
 func TestSamePrefixInAnotherProjectIsNotAmbiguous(t *testing.T) {
+	t.Parallel()
+
 	alpha, beta, alphaID, _ := pinFixture(t, "shared")
 	titles := []string{"plan", "crowd"}
 	for index := range 200 {

@@ -17,6 +17,8 @@ import (
 // below an untagged head (gamma), completed and active tasks, and pending
 // positions interleaved across initiatives.
 func TestReportOutputOnChainedFixture(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	ids := buildChainedReportFixture(t, harness)
 	for _, name := range []string{"alpha", "beta", "gamma"} {

@@ -9,6 +9,8 @@ import (
 
 // Command shorthands work after any global option (#42).
 func TestGlobalOptionsBeforeACommandKeepItsShorthands(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	id := planOne(t, harness, "main", "Task")
 	mustFlow(t, harness, "amend", id, "+hot")

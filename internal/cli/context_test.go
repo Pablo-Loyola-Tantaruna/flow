@@ -32,6 +32,8 @@ func cancelledOptions(t *testing.T) *config.AppOptions {
 // one they have to fail; a command still holding context.Background would
 // happily read and write the database.
 func TestCommandsUseInjectedContext(t *testing.T) {
+	t.Parallel()
+
 	commands := []struct {
 		name string
 		args []string
@@ -60,6 +62,8 @@ func TestCommandsUseInjectedContext(t *testing.T) {
 }
 
 func TestAppOptionsContextDefaultsToBackground(t *testing.T) {
+	t.Parallel()
+
 	opts := &config.AppOptions{}
 	if opts.Context() != context.Background() {
 		t.Fatal("Context() must fall back to context.Background for options built outside Run")

@@ -30,6 +30,8 @@ func urgencyOf(t *testing.T, harness *testharness.Harness, initiative string) fl
 // Taskwarrior adds 1.0 x a count factor (0.8, 0.9, 1.0) for tags, and the
 // Jacazul taskrc adds next=10.0 and critical=5.0 on top of that term.
 func TestUrgencyCountsTagsLikeTheReferenceTaskrc(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	foreign := *harness
 	foreign.ProjectID = "foreign"

@@ -6,6 +6,8 @@ import (
 )
 
 func TestSessionAgeClassifiesHeartbeatWindows(t *testing.T) {
+	t.Parallel()
+
 	now := time.Date(2026, time.January, 1, 12, 0, 0, 0, time.UTC)
 	tests := []struct {
 		name     string
@@ -33,6 +35,8 @@ func TestSessionAgeClassifiesHeartbeatWindows(t *testing.T) {
 }
 
 func TestSessionAgeRejectsInvalidTimestamp(t *testing.T) {
+	t.Parallel()
+
 	age, status := sessionAge("not-a-timestamp", time.Time{})
 	if age != "?" || status != "unknown" {
 		t.Fatalf("invalid session timestamp = (%q, %q), want (?, unknown)", age, status)

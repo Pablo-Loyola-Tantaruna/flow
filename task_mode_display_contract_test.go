@@ -11,6 +11,8 @@ import (
 // Every text output shows the task like the reference tw-flow, which kept the
 // mode as a description prefix: "[DESIGN] Design schema".
 func TestEveryTaskOutputShowsTheModeBesideTheDescription(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	foreign := *harness
 	foreign.ProjectID = "foreign"

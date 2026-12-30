@@ -43,6 +43,8 @@ func migratedPonderSource() string {
 }
 
 func TestPonderOverMigratedDataMatchesTheReferenceShape(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	foreign := *harness
 	foreign.ProjectID = "foreign"

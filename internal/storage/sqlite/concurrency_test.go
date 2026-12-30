@@ -13,6 +13,8 @@ import (
 // Two processes that change the same task must see each other: the second one
 // decides on the state the first one left, never on an older read.
 func TestConcurrentDiscardsCloseATaskOnce(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "flow.db")
 	stores := make([]*Store, 4)

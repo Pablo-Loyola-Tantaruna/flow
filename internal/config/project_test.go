@@ -10,6 +10,8 @@ import (
 )
 
 func TestResolveProjectIDUsesCanonicalDirectoryForNonGitPath(t *testing.T) {
+	t.Parallel()
+
 	root := filepath.Join(t.TempDir(), "parent", "project")
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		t.Fatalf("create project directory: %v", err)
@@ -21,6 +23,8 @@ func TestResolveProjectIDUsesCanonicalDirectoryForNonGitPath(t *testing.T) {
 }
 
 func TestResolveProjectIDUsesGitTopLevelForNormalRepository(t *testing.T) {
+	t.Parallel()
+
 	requireGit(t)
 	root := filepath.Join(t.TempDir(), "parent", "project")
 	if err := os.MkdirAll(root, 0o755); err != nil {
@@ -38,6 +42,8 @@ func TestResolveProjectIDUsesGitTopLevelForNormalRepository(t *testing.T) {
 }
 
 func TestResolveProjectIDUsesSharedRootForBareLinkedWorktree(t *testing.T) {
+	t.Parallel()
+
 	requireGit(t)
 	projectRoot := filepath.Join(t.TempDir(), "jacazul-ai", "flow")
 	source := filepath.Join(t.TempDir(), "source")

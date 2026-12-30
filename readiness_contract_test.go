@@ -71,6 +71,8 @@ func complete(t *testing.T, harness *testharness.Harness, id string) {
 }
 
 func TestReportsAgreeOnCrossInitiativeReadiness(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	dependency := planOne(t, harness, "base", "Dependency")
 	dependent := planOne(t, harness, "main", "Dependent")
@@ -114,6 +116,8 @@ func TestReportsAgreeOnCrossInitiativeReadiness(t *testing.T) {
 }
 
 func TestWaitingTaskIsNeitherReadyNorBlocked(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	id := planOne(t, harness, "waits", "Waiting task")
 	mustFlow(t, harness, "wait", id, "2099-01-01")
@@ -153,6 +157,8 @@ func TestWaitingTaskIsNeitherReadyNorBlocked(t *testing.T) {
 }
 
 func TestExecuteStillRefusesBlockedWork(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	ids := createdTaskIDs(mustFlow(t, harness, "plan", "chain", "First", "Second"))
 	code, _, stderr := run(t, context.Background(), flowEnv(harness), "execute", ids[1])

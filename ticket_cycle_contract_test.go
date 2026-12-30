@@ -9,6 +9,8 @@ import (
 )
 
 func TestStatusResolvesTicketsAcrossDependencyCycles(t *testing.T) {
+	t.Parallel()
+
 	created := regexp.MustCompile(`Created task ([0-9a-f]{8})`)
 	for attempt := 0; attempt < 100; attempt++ {
 		harness := newCycleHarness(t, attempt)

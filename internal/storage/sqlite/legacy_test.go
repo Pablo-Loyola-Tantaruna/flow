@@ -42,6 +42,8 @@ func legacyPaths(t *testing.T) (string, string) {
 }
 
 func TestMoveLegacyDatabaseRelocatesTheDataAndLeavesNothingBehind(t *testing.T) {
+	t.Parallel()
+
 	legacy, current := legacyPaths(t)
 	seedLegacyDatabase(t, legacy)
 
@@ -74,6 +76,8 @@ func TestMoveLegacyDatabaseRelocatesTheDataAndLeavesNothingBehind(t *testing.T) 
 }
 
 func TestMoveLegacyDatabaseIgnoresMissingLegacy(t *testing.T) {
+	t.Parallel()
+
 	legacy, current := legacyPaths(t)
 
 	moved, err := sqlite.MoveLegacyDatabase(legacy, current)
@@ -89,6 +93,8 @@ func TestMoveLegacyDatabaseIgnoresMissingLegacy(t *testing.T) {
 }
 
 func TestMoveLegacyDatabaseIgnoresEmptyAndIdenticalPaths(t *testing.T) {
+	t.Parallel()
+
 	legacy, current := legacyPaths(t)
 	seedLegacyDatabase(t, legacy)
 
@@ -108,6 +114,8 @@ func TestMoveLegacyDatabaseIgnoresEmptyAndIdenticalPaths(t *testing.T) {
 }
 
 func TestMoveLegacyDatabaseFailsClosedWhenBothExist(t *testing.T) {
+	t.Parallel()
+
 	legacy, current := legacyPaths(t)
 	seedLegacyDatabase(t, legacy)
 	seedLegacyDatabase(t, current)
@@ -130,6 +138,8 @@ func TestMoveLegacyDatabaseFailsClosedWhenBothExist(t *testing.T) {
 }
 
 func TestMoveLegacyDatabaseFailsClosedWhenLegacyIsLocked(t *testing.T) {
+	t.Parallel()
+
 	legacy, current := legacyPaths(t)
 	seedLegacyDatabase(t, legacy)
 

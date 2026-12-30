@@ -10,6 +10,8 @@ import (
 
 // A rejected amend changes nothing (#42).
 func TestAmendAppliesEverythingOrNothing(t *testing.T) {
+	t.Parallel()
+
 	alpha, beta, alphaID, betaID := pinFixture(t, "amend-pin")
 	mustFlow(t, alpha, "amend", alphaID, "ticket=#1", "+kept")
 	before := mustFlow(t, alpha, "tree", "amend-pin")

@@ -64,6 +64,8 @@ func onlyPinnedTask(t *testing.T, harness *testharness.Harness, initiative strin
 }
 
 func TestPlanDefaultsLeaveNoDueDateAndMediumPriority(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output := mustFlow(t, harness, "plan", "cool-down-test", "DESIGN|Cool task")
 	ids := createdTaskIDs(output)
@@ -77,6 +79,8 @@ func TestPlanDefaultsLeaveNoDueDateAndMediumPriority(t *testing.T) {
 }
 
 func TestReopenReturnsCompletedWorkToPending(t *testing.T) {
+	t.Parallel()
+
 	alpha, beta, alphaID, betaID := pinFixture(t, "reopen-pin")
 	for _, harness := range []*testharness.Harness{alpha, beta} {
 		id := alphaID
@@ -103,6 +107,8 @@ func TestReopenReturnsCompletedWorkToPending(t *testing.T) {
 }
 
 func TestDiscardClosesWithAuditAndRefusesCompletedWork(t *testing.T) {
+	t.Parallel()
+
 	alpha, beta, alphaID, _ := pinFixture(t, "discard-pin")
 
 	if output := mustFlow(t, alpha, "discard", alphaID); output != "Discarded task "+alphaID+"\n" {
@@ -125,6 +131,8 @@ func TestDiscardClosesWithAuditAndRefusesCompletedWork(t *testing.T) {
 }
 
 func TestWaitRemovesTaskFromReadySelection(t *testing.T) {
+	t.Parallel()
+
 	alpha, beta, alphaID, betaID := pinFixture(t, "wait-pin")
 
 	if output := mustFlow(t, alpha, "wait", alphaID, "2099-01-01"); output != "Task "+alphaID+" waiting until 2099-01-01\n" {
@@ -139,6 +147,8 @@ func TestWaitRemovesTaskFromReadySelection(t *testing.T) {
 }
 
 func TestBacklogAndActivateToggleDashboardVisibility(t *testing.T) {
+	t.Parallel()
+
 	alpha, beta, _, _ := pinFixture(t, "backlog-pin")
 
 	if output := mustFlow(t, alpha, "backlog", "backlog-pin"); output != "Initiative backlog-pin: backlog\n" {
@@ -163,6 +173,8 @@ func TestBacklogAndActivateToggleDashboardVisibility(t *testing.T) {
 }
 
 func TestStatusPendingFlagHidesCompletedTasks(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	ids := createdTaskIDs(mustFlow(t, harness, "plan", "pending-pin", "First", "Second"))
 	if len(ids) != 2 {

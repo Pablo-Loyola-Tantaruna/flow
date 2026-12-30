@@ -17,6 +17,8 @@ const (
 )
 
 func TestBuildBundleMapsLegacyWorkflowState(t *testing.T) {
+	t.Parallel()
+
 	depends, err := json.Marshal([]string{"1"})
 	if err != nil {
 		t.Fatalf("encode dependency fixture: %v", err)
@@ -78,6 +80,8 @@ func TestBuildBundleMapsLegacyWorkflowState(t *testing.T) {
 }
 
 func TestBuildBundlePreservesOverLimitLegacyTitleInMetadata(t *testing.T) {
+	t.Parallel()
+
 	full := strings.Repeat("x", 121)
 	bundle, warnings, err := migration.BuildBundle("project-alpha", []migration.LegacyTask{{
 		UUID:        firstUUID,
@@ -103,6 +107,8 @@ func TestBuildBundlePreservesOverLimitLegacyTitleInMetadata(t *testing.T) {
 }
 
 func TestDryRunDoesNotRequireOrMutateAStore(t *testing.T) {
+	t.Parallel()
+
 	bundle, _, err := migration.BuildBundle("project-alpha", []migration.LegacyTask{{
 		UUID:        firstUUID,
 		Project:     "parity",
@@ -122,6 +128,8 @@ func TestDryRunDoesNotRequireOrMutateAStore(t *testing.T) {
 }
 
 func TestApplyIsIdempotentAndPreservesDependenciesAndAnnotations(t *testing.T) {
+	t.Parallel()
+
 	depends, err := json.Marshal([]string{firstUUID})
 	if err != nil {
 		t.Fatalf("encode dependency fixture: %v", err)
@@ -204,6 +212,8 @@ func TestApplyIsIdempotentAndPreservesDependenciesAndAnnotations(t *testing.T) {
 }
 
 func TestBuildBundleReportsUnresolvedDependency(t *testing.T) {
+	t.Parallel()
+
 	depends, err := json.Marshal([]string{"999"})
 	if err != nil {
 		t.Fatalf("encode dependency fixture: %v", err)

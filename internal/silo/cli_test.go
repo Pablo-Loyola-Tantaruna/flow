@@ -19,6 +19,8 @@ func runSilo(args ...string) (int, string, string) {
 }
 
 func TestRunGeneratesUniformChainsIntoANewDatabase(t *testing.T) {
+	t.Parallel()
+
 	dir := filepath.Join(t.TempDir(), "silo")
 	database := filepath.Join(dir, "flow.sqlite3")
 
@@ -56,6 +58,8 @@ func TestRunGeneratesUniformChainsIntoANewDatabase(t *testing.T) {
 }
 
 func TestRunRefusesAnExistingDatabase(t *testing.T) {
+	t.Parallel()
+
 	database := filepath.Join(t.TempDir(), "flow.sqlite3")
 	if err := os.WriteFile(database, []byte("keep me"), 0o600); err != nil {
 		t.Fatalf("seed existing file: %v", err)
@@ -88,6 +92,8 @@ func TestRunRequiresAnExplicitDatabase(t *testing.T) {
 }
 
 func TestRunRejectsInvalidInputWithoutLeavingADatabase(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name string
 		args []string

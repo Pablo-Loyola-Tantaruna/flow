@@ -24,6 +24,8 @@ func countSessionRows(t *testing.T, path string, table string, sessionID string)
 }
 
 func TestFocusBackKeepsSessionDumps(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "focus-back", "First")
 	if err != nil {

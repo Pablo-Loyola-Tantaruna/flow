@@ -14,6 +14,8 @@ import (
 )
 
 func TestInitAPICreatesMissingDatabase(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 
 	result, err := flow.Init(context.Background(), env)
@@ -30,6 +32,8 @@ func TestInitAPICreatesMissingDatabase(t *testing.T) {
 }
 
 func TestInitAPIReportsCurrentDatabase(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	if _, err := flow.Init(context.Background(), env); err != nil {
 		t.Fatalf("first Init: %v", err)
@@ -46,6 +50,8 @@ func TestInitAPIReportsCurrentDatabase(t *testing.T) {
 }
 
 func TestInitAPIUpgradesOlderSchema(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	if err := os.MkdirAll(filepath.Dir(env.DatabasePath), 0o700); err != nil {
 		t.Fatalf("create database directory: %v", err)
@@ -63,6 +69,8 @@ func TestInitAPIUpgradesOlderSchema(t *testing.T) {
 }
 
 func TestInitAPIReportsMoveWithLegacyPath(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	env := flow.Env{ProjectID: "init-project", SessionID: "init-session", Home: home}
 	legacy := filepath.Join(home, "jaflow", "init-project", "jaflow.sqlite3")
@@ -83,6 +91,8 @@ func TestInitAPIReportsMoveWithLegacyPath(t *testing.T) {
 }
 
 func TestInitAPIClassifiesNewerSchema(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	if err := os.MkdirAll(filepath.Dir(env.DatabasePath), 0o700); err != nil {
 		t.Fatalf("create database directory: %v", err)
@@ -102,6 +112,8 @@ func TestInitAPIClassifiesNewerSchema(t *testing.T) {
 }
 
 func TestInitAPIClassifiesDatabaseConflict(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	env := flow.Env{ProjectID: "init-project", SessionID: "init-session", Home: home}
 	for _, path := range []string{
@@ -138,6 +150,8 @@ func TestInitAPIClassifiesDatabaseConflict(t *testing.T) {
 }
 
 func TestInitAPIWritesNoWorkflowState(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	if _, err := flow.Init(context.Background(), env); err != nil {
 		t.Fatalf("Init: %v", err)
@@ -160,6 +174,8 @@ func TestInitAPIWritesNoWorkflowState(t *testing.T) {
 }
 
 func TestInitAPIKeepsProjectsIsolated(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	alpha := flow.Env{ProjectID: "project-alpha", SessionID: "init-session", Home: home}
 	beta := flow.Env{ProjectID: "project-beta", SessionID: "init-session", Home: home}
@@ -186,6 +202,8 @@ func TestInitAPIKeepsProjectsIsolated(t *testing.T) {
 }
 
 func TestInitAPIHonorsCanceledContext(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()

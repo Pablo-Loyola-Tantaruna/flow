@@ -6,6 +6,8 @@ import (
 )
 
 func TestReadinessOf(t *testing.T) {
+	t.Parallel()
+
 	now := time.Date(2026, 5, 10, 23, 0, 0, 0, time.UTC)
 	byID := ByID([]Task{
 		{ID: "open", Bucket: BucketActive, Status: Pending},
@@ -33,6 +35,8 @@ func TestReadinessOf(t *testing.T) {
 }
 
 func TestArchivedDependencyDoesNotLowerUrgency(t *testing.T) {
+	t.Parallel()
+
 	now := time.Date(2026, 5, 10, 0, 0, 0, 0, time.UTC)
 	tasks := []Task{
 		{ID: "archived", Bucket: BucketArchive, Status: Pending},

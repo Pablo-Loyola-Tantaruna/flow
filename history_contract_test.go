@@ -10,6 +10,8 @@ import (
 )
 
 func TestHistoryReportsTaskAndInitiativeEvents(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "history-plan", "History task")
 	if err != nil {
@@ -40,6 +42,8 @@ func TestHistoryReportsTaskAndInitiativeEvents(t *testing.T) {
 }
 
 func TestHistoryRejectsImplicitTaskScope(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "history-plan", "History task")
 	if err != nil {
@@ -57,6 +61,8 @@ func TestHistoryRejectsImplicitTaskScope(t *testing.T) {
 }
 
 func TestHistoryResolvesInitiativeAliasesAndReferences(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "history-plan", "History task")
 	if err != nil {
@@ -80,6 +86,8 @@ func TestHistoryResolvesInitiativeAliasesAndReferences(t *testing.T) {
 }
 
 func TestInitiativeListingsShowShortUUIDs(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "listed-plan", "Listed task")
 	if err != nil {

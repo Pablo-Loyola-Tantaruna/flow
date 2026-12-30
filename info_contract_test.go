@@ -11,6 +11,8 @@ import (
 )
 
 func TestInfoReportsRuntimeWithoutOpeningStorage(t *testing.T) {
+	t.Parallel()
+
 	home := filepath.Join(t.TempDir(), "runtime")
 	database := filepath.Join(t.TempDir(), "native", "flow.sqlite3")
 	env := flow.Env{
@@ -47,6 +49,8 @@ func TestInfoReportsRuntimeWithoutOpeningStorage(t *testing.T) {
 }
 
 func TestInfoFlagsOverrideRuntimeAndRenderJSON(t *testing.T) {
+	t.Parallel()
+
 	runtimeHome := filepath.Join(t.TempDir(), "runtime")
 	runtimeDatabase := filepath.Join(t.TempDir(), "runtime.sqlite3")
 	flagHome := filepath.Join(t.TempDir(), "flag")

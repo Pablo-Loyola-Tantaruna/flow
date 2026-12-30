@@ -23,6 +23,8 @@ func createdTaskIDs(output string) []string {
 }
 
 func TestReferenceCommandSurfaceIsRoutable(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	for _, command := range []string{
@@ -48,6 +50,8 @@ func TestReferenceCommandSurfaceIsRoutable(t *testing.T) {
 }
 
 func TestReferenceInitiativeAliasesRemainAvailable(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	for _, alias := range []string{"initiative", "ini"} {
@@ -77,6 +81,8 @@ func TestReferenceInitiativeAliasesRemainAvailable(t *testing.T) {
 }
 
 func TestNextUsesReadyTasksWithinInitiative(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "parity", "First", "Second")
@@ -116,6 +122,8 @@ func TestNextUsesReadyTasksWithinInitiative(t *testing.T) {
 }
 
 func TestAmendAndRenamePreserveInitiativeMetadata(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "old-initiative", "Original")
@@ -156,6 +164,8 @@ func TestAmendAndRenamePreserveInitiativeMetadata(t *testing.T) {
 }
 
 func TestRenameRewritesPlansOfInterest(t *testing.T) {
+	t.Parallel()
+
 	global := testharness.NewHarness(t, "project", "global-session")
 	independent := *global
 	independent.SessionID = "ind-session"
@@ -193,6 +203,8 @@ func TestRenameRewritesPlansOfInterest(t *testing.T) {
 }
 
 func TestFocusInterestAndCacheControlsAreAvailable(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	if output, err := runFlow(t, harness, "plan", "cache", "Task"); err != nil {
@@ -231,6 +243,8 @@ func TestFocusInterestAndCacheControlsAreAvailable(t *testing.T) {
 }
 
 func TestRepeatedBlockIsAnIdempotentNoOp(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	first := createdTaskIDs(mustFlow(t, harness, "plan", "block-twice", "First"))
 	second := createdTaskIDs(mustFlow(t, harness, "plan", "block-twice-other", "Second"))
@@ -253,6 +267,8 @@ func TestRepeatedBlockIsAnIdempotentNoOp(t *testing.T) {
 }
 
 func TestInvalidDueDateNamesEveryAcceptedForm(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	code, _, stderr := run(t, context.Background(), flowEnv(harness), "plan", "bad-due", "EXECUTE|Task|tag|2026-13-45")
 	if code == 0 {
@@ -266,6 +282,8 @@ func TestInvalidDueDateNamesEveryAcceptedForm(t *testing.T) {
 }
 
 func TestDependencyCommandsPreserveReadySelection(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "dependencies", "First", "Second")
@@ -301,6 +319,8 @@ func TestDependencyCommandsPreserveReadySelection(t *testing.T) {
 }
 
 func TestDashboardIncludesSessionAndRecentlyClosedContext(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "dashboard", "Active")
@@ -366,6 +386,8 @@ func TestDashboardIncludesSessionAndRecentlyClosedContext(t *testing.T) {
 }
 
 func TestRoadmapSupportsReferenceAddAndShipAliases(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	if output, err := runFlow(t, harness, "plan", "roadmap-target", "Task"); err != nil {
@@ -394,6 +416,8 @@ func TestRoadmapSupportsReferenceAddAndShipAliases(t *testing.T) {
 }
 
 func TestPlansPreserveFiltersAndListOutput(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	for _, plan := range []string{"open-plan", "closed-plan"} {
@@ -445,6 +469,8 @@ func TestPlansPreserveFiltersAndListOutput(t *testing.T) {
 }
 
 func TestFocusCompatibilityAliasesAndDefaultShow(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	if output, err := runFlow(t, harness, "plan", "focus-alias", "Task"); err != nil {
@@ -470,6 +496,8 @@ func TestFocusCompatibilityAliasesAndDefaultShow(t *testing.T) {
 }
 
 func TestPlansCacheInvalidatesAfterInitiativeCreation(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	if output, err := runFlow(t, harness, "plan", "first-plan", "First"); err != nil {
@@ -491,6 +519,8 @@ func TestPlansCacheInvalidatesAfterInitiativeCreation(t *testing.T) {
 }
 
 func TestPonderTableOutputMatchesReferenceColumns(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	if output, err := runFlow(t, harness, "plan", "table-plan", "Task"); err != nil {
@@ -506,6 +536,8 @@ func TestPonderTableOutputMatchesReferenceColumns(t *testing.T) {
 }
 
 func TestFocusPlanNeverSelectsBlockedTask(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	ctx := context.Background()
 	store, err := sqlite.Open(ctx, harness.DatabasePath)

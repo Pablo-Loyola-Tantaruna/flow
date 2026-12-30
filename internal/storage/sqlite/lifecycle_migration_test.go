@@ -13,6 +13,8 @@ import (
 )
 
 func TestLifecycleMigration(t *testing.T) {
+	t.Parallel()
+
 	for _, tc := range []struct {
 		name    string
 		version int64
@@ -41,6 +43,8 @@ func TestLifecycleMigration(t *testing.T) {
 }
 
 func TestLifecycleMigrationDoesNotAdoptPreGooseV2(t *testing.T) {
+	t.Parallel()
+
 	path := filepath.Join(t.TempDir(), "legacy.sqlite3")
 	writeLifecycleMigrationFixture(t, path, 2)
 	db := openLifecycleTestDB(t, path)

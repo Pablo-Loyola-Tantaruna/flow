@@ -13,6 +13,8 @@ import (
 )
 
 func TestOnboardPresentsHandoffBeforeFocusWithoutAcknowledgingIt(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	planOutput, err := runFlow(t, harness, "plan", "parity", "First")
@@ -61,6 +63,8 @@ func TestOnboardPresentsHandoffBeforeFocusWithoutAcknowledgingIt(t *testing.T) {
 }
 
 func TestOnboardReportsWhetherTheLatestDumpWasRead(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	if output, err := runFlow(t, harness, "onboard", "--format", "json"); err != nil || !strings.Contains(output, `"handoff_acknowledged":false`) {
 		t.Fatalf("onboard without dumps = %q, err %v; want nothing acknowledged", output, err)
@@ -80,6 +84,8 @@ func TestOnboardReportsWhetherTheLatestDumpWasRead(t *testing.T) {
 }
 
 func TestOnboardUsesPonderWhenFocusIsEmpty(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "onboard")
@@ -97,6 +103,8 @@ func TestOnboardUsesPonderWhenFocusIsEmpty(t *testing.T) {
 }
 
 func TestOnboardPendingHandoffUsesPonderWithoutFocus(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	planOutput, err := runFlow(t, harness, "plan", "parity", "First")
 	if err != nil {
@@ -122,6 +130,8 @@ func TestOnboardPendingHandoffUsesPonderWithoutFocus(t *testing.T) {
 }
 
 func TestOnboardPreservesInheritedContextAfterHandoff(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	planOutput, err := runFlow(t, harness, "plan", "context", "Root", "Middle", "Leaf")
 	if err != nil {
@@ -161,6 +171,8 @@ func TestOnboardPreservesInheritedContextAfterHandoff(t *testing.T) {
 }
 
 func TestOnboardDoesNotExecuteFocusedTask(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	planOutput, err := runFlow(t, harness, "plan", "parity", "First")
 	if err != nil {
@@ -185,6 +197,8 @@ func TestOnboardDoesNotExecuteFocusedTask(t *testing.T) {
 }
 
 func TestOnboardFailureKeepsPendingHandoff(t *testing.T) {
+	t.Parallel()
+
 	for _, formatArgs := range [][]string{nil, {"--format", "json"}} {
 		name := "text"
 		if len(formatArgs) > 0 {

@@ -41,6 +41,8 @@ func flowEnv(harness *testharness.Harness) flow.Env {
 }
 
 func TestPlanStateIsIsolatedByProject(t *testing.T) {
+	t.Parallel()
+
 	first := testharness.NewHarness(t, "project-alpha", "session-alpha")
 	second := testharness.NewHarness(t, "project-beta", "session-beta")
 
@@ -70,6 +72,8 @@ func TestPlanStateIsIsolatedByProject(t *testing.T) {
 }
 
 func TestInitiativeGoalPersistsAndRenders(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	if output, err := runFlow(t, harness, "plan", "parity", "Task"); err != nil {
 		t.Fatalf("create initiative: %v\n%s", err, output)
@@ -102,6 +106,8 @@ func TestInitiativeGoalPersistsAndRenders(t *testing.T) {
 }
 
 func TestInitiativeGoalsStayProjectIsolated(t *testing.T) {
+	t.Parallel()
+
 	first := testharness.NewHarness(t, "project-alpha", "session")
 	second := testharness.NewHarness(t, "project-beta", "session")
 	for _, harness := range []*testharness.Harness{first, second} {
@@ -122,6 +128,8 @@ func TestInitiativeGoalsStayProjectIsolated(t *testing.T) {
 }
 
 func TestInitiativeAndTaskTitleLimits(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	tooLong := strings.Repeat("x", 121)
 	output, err := runFlow(t, harness, "plan", "too-long", tooLong)
@@ -140,6 +148,8 @@ func TestInitiativeAndTaskTitleLimits(t *testing.T) {
 }
 
 func TestPlanCreationReturnsShortUUID(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "parity", "A task")
@@ -152,6 +162,8 @@ func TestPlanCreationReturnsShortUUID(t *testing.T) {
 }
 
 func TestNextRanksReadyTasksByDerivedUrgency(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	if output, err := runFlow(t, harness, "plan", "parity", "Plain"); err != nil {
 		t.Fatalf("create plain task: %v\n%s", err, output)
@@ -172,6 +184,8 @@ func TestNextRanksReadyTasksByDerivedUrgency(t *testing.T) {
 }
 
 func TestUrgencyInheritsHighestDownstreamScore(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	planOutput, err := runFlow(t, harness, "plan", "chain", "Root", "Downstream|tag|yesterday")
 	if err != nil {
@@ -199,6 +213,8 @@ func TestUrgencyInheritsHighestDownstreamScore(t *testing.T) {
 }
 
 func TestOverdueIndependentTaskBeatsUnmarkedLongChain(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	if output, err := runFlow(t, harness, "plan", "chain", "Root", "Step 2", "Step 3", "Step 4"); err != nil {
 		t.Fatalf("create chain: %v\n%s", err, output)
@@ -219,6 +235,8 @@ func TestOverdueIndependentTaskBeatsUnmarkedLongChain(t *testing.T) {
 }
 
 func TestUrgentUsesPriorityInsteadOfWritingDerivedUrgency(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	planOutput, err := runFlow(t, harness, "plan", "parity", "Plain")
 	if err != nil {
@@ -257,6 +275,8 @@ func TestUrgentUsesPriorityInsteadOfWritingDerivedUrgency(t *testing.T) {
 }
 
 func TestUnknownCommandReturnsActionableError(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "not-a-command")
@@ -272,6 +292,8 @@ func TestUnknownCommandReturnsActionableError(t *testing.T) {
 }
 
 func TestHelpProvidesAgentWorkflowBriefing(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	rootOutput, err := runFlow(t, harness, "help")
@@ -296,6 +318,8 @@ func TestHelpProvidesAgentWorkflowBriefing(t *testing.T) {
 }
 
 func TestRootHelpFlagsUseCustomRenderer(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	var explicitHelp string
 
@@ -323,6 +347,8 @@ func TestRootHelpFlagsUseCustomRenderer(t *testing.T) {
 }
 
 func TestTaskLifecycleEnforcesOutcomeAndUnblocks(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	planOutput, err := runFlow(t, harness, "plan", "parity", "First", "Second")
@@ -355,6 +381,8 @@ func TestTaskLifecycleEnforcesOutcomeAndUnblocks(t *testing.T) {
 }
 
 func TestFocusSwitchesTaskStack(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	planOutput, err := runFlow(t, harness, "plan", "focus", "First", "Second")
@@ -386,6 +414,8 @@ func TestFocusSwitchesTaskStack(t *testing.T) {
 }
 
 func TestSessionListShowsCurrentAnchor(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	planOutput, err := runFlow(t, harness, "plan", "sessions", "First")
@@ -406,6 +436,8 @@ func TestSessionListShowsCurrentAnchor(t *testing.T) {
 }
 
 func TestDashboardShowsBlockedWorkAndBacklogLifecycle(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "dashboard", "First", "Second")
@@ -434,6 +466,8 @@ func TestDashboardShowsBlockedWorkAndBacklogLifecycle(t *testing.T) {
 }
 
 func TestStatusUsesPromptAsAdCacheSignal(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	if output, err := runFlow(t, harness, "plan", "cache", "First"); err != nil {
 		t.Fatalf("create cache plan: %v\n%s", err, output)
@@ -448,6 +482,8 @@ func TestStatusUsesPromptAsAdCacheSignal(t *testing.T) {
 }
 
 func TestRoadmapInitializationHasDuplicateGuard(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	if output, err := runFlow(t, harness, "plan", "roadmap", "First"); err != nil {
 		t.Fatalf("create roadmap initiative: %v\n%s", err, output)
@@ -466,6 +502,8 @@ func TestRoadmapInitializationHasDuplicateGuard(t *testing.T) {
 }
 
 func TestTaskWritePreservesOtherInitiativeStatusCache(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "cache-a", "Task A")
 	if err != nil {
@@ -497,6 +535,8 @@ func TestTaskWritePreservesOtherInitiativeStatusCache(t *testing.T) {
 }
 
 func TestTaskWriteInvalidatesTagFilteredStatusCache(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "cache-a", "Task A")
 	if err != nil {
@@ -536,6 +576,8 @@ func TestTaskWriteInvalidatesTagFilteredStatusCache(t *testing.T) {
 }
 
 func TestRoadmapShipChangesPhase(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	if output, err := runFlow(t, harness, "plan", "roadmap", "Task"); err != nil {
 		t.Fatalf("create roadmap plan: %v\n%s", err, output)
@@ -563,6 +605,8 @@ func TestRoadmapShipChangesPhase(t *testing.T) {
 }
 
 func TestLifecycleAndFocusInvalidateStatusCache(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "cache-lifecycle", "Task")
 	if err != nil {
@@ -603,6 +647,8 @@ func TestLifecycleAndFocusInvalidateStatusCache(t *testing.T) {
 }
 
 func TestActiveBlockedAndOverdueViews(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "views", "Active", "Blocked", "Overdue|testing|2000-01-01")
@@ -632,6 +678,8 @@ func TestActiveBlockedAndOverdueViews(t *testing.T) {
 }
 
 func TestDiscardOutcomeStatesWhatDiscardDoes(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "discard-text", "Drop me")
 	if err != nil {
@@ -658,6 +706,8 @@ func TestDiscardOutcomeStatesWhatDiscardDoes(t *testing.T) {
 }
 
 func TestHandoffExecutesAndAnnotates(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "handoff", "First", "Second")
@@ -690,6 +740,8 @@ func TestHandoffExecutesAndAnnotates(t *testing.T) {
 }
 
 func TestSchemaUpgradeAnnouncementCoversFreshOlderAndNewerDatabases(t *testing.T) {
+	t.Parallel()
+
 	fresh := testharness.NewHarness(t, "project", "fresh-schema")
 	var freshStdout, freshStderr bytes.Buffer
 	if code := flow.Run(context.Background(), []string{"status"}, flowEnv(fresh), flow.Streams{Stdout: &freshStdout, Stderr: &freshStderr}); code != 0 {
@@ -780,6 +832,8 @@ func setSchemaVersionForTest(t *testing.T, path string, version int) {
 }
 
 func TestSessionDumpHistoryIsAppendOnlyAndAcknowledged(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "history-session")
 	output, err := runFlow(t, harness, "plan", "session-history", "Preserve dump history")
 	if err != nil {
@@ -833,6 +887,8 @@ func TestSessionDumpHistoryIsAppendOnlyAndAcknowledged(t *testing.T) {
 }
 
 func TestSessionDumpHasFixedSectionsAndFinalizesAgentContent(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "fixed-sections")
 	output, err := runFlow(t, harness, "plan", "session-sections", "Preserve dump sections")
 	if err != nil {
@@ -881,6 +937,8 @@ func TestSessionDumpHasFixedSectionsAndFinalizesAgentContent(t *testing.T) {
 }
 
 func TestSessionDumpsListsCurrentSessionAndAllHistory(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "current-session")
 	other := *harness
 	other.SessionID = "old-session"
@@ -922,6 +980,8 @@ func TestSessionDumpsListsCurrentSessionAndAllHistory(t *testing.T) {
 }
 
 func TestSessionPurgePreservesHistoryUntilHardConfirmed(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "current-session")
 	other := *harness
 	other.SessionID = "old-session"
@@ -986,6 +1046,8 @@ func TestSessionPurgePreservesHistoryUntilHardConfirmed(t *testing.T) {
 }
 
 func TestSessionListRendersTableAndHandoffState(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "current")
 
 	output, err := runFlow(t, harness, "plan", "session-list-table", "Render session table")
@@ -1053,6 +1115,8 @@ func TestSessionListRendersTableAndHandoffState(t *testing.T) {
 }
 
 func TestSessionListKeepsProjectSessionsIsolated(t *testing.T) {
+	t.Parallel()
+
 	first := testharness.NewHarness(t, "project-alpha", "alpha-session")
 	second := testharness.NewHarness(t, "project-beta", "beta-session")
 
@@ -1093,6 +1157,8 @@ func TestSessionListKeepsProjectSessionsIsolated(t *testing.T) {
 }
 
 func TestIndependentFocusAndNativeSessionLifecycle(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "sessions", "Task")
@@ -1139,6 +1205,8 @@ func TestIndependentFocusAndNativeSessionLifecycle(t *testing.T) {
 }
 
 func TestExternalTicketInheritanceContracts(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "ticket", "Root", "Child")
@@ -1181,6 +1249,8 @@ func TestExternalTicketInheritanceContracts(t *testing.T) {
 }
 
 func TestNoteAndContextContracts(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "context", "Root", "Middle", "Leaf")
@@ -1253,6 +1323,8 @@ func TestNoteAndContextContracts(t *testing.T) {
 }
 
 func TestNotesAllowCompletedTasksAndRejectInvalidKinds(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "completed-notes", "Task")
@@ -1289,6 +1361,8 @@ func TestNotesAllowCompletedTasksAndRejectInvalidKinds(t *testing.T) {
 }
 
 func TestNoteInvalidatesFocusedStatusCache(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 
 	output, err := runFlow(t, harness, "plan", "cache-notes", "Task")

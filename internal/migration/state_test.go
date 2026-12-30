@@ -12,6 +12,8 @@ import (
 )
 
 func TestLegacyStateMapsFocusAndSessionNote(t *testing.T) {
+	t.Parallel()
+
 	dataDir := t.TempDir()
 	focus := `{
   "focused_plan": "parity",

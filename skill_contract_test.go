@@ -28,6 +28,8 @@ var skillFiles = []string{
 var skillLink = regexp.MustCompile(`\]\((references/[a-z-]+\.md)\)`)
 
 func TestSkillPrintsHubToStdout(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "skill-project", "skill-session")
 
 	output, err := runFlow(t, harness, "skill")
@@ -63,6 +65,8 @@ func TestSkillPrintsHubToStdout(t *testing.T) {
 }
 
 func TestSkillOutWritesLinkedTree(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "skill-project", "skill-session")
 	dir := filepath.Join(t.TempDir(), "jacazul-flow")
 
@@ -147,6 +151,8 @@ func TestSkillOutWritesLinkedTree(t *testing.T) {
 }
 
 func TestSkillOutRewritesTreeAndDropsStaleReferences(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "skill-project", "skill-session")
 	dir := filepath.Join(t.TempDir(), "jacazul-flow")
 
@@ -192,6 +198,8 @@ func TestSkillOutRewritesTreeAndDropsStaleReferences(t *testing.T) {
 // scenario on a fresh project, so no example can teach a command or an
 // argument the engine rejects.
 func TestSkillScenariosRun(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "skill-project", "skill-session")
 	dir := filepath.Join(t.TempDir(), "jacazul-flow")
 	if output, err := runFlow(t, harness, "skill", "--out", dir); err != nil {

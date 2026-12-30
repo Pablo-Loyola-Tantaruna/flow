@@ -10,6 +10,8 @@ import (
 
 // A rejected plan leaves nothing behind (#42).
 func TestPlanCreatesEverythingOrNothing(t *testing.T) {
+	t.Parallel()
+
 	alpha, beta, _, _ := pinFixture(t, "existing")
 	tooLong := strings.Repeat("x", task.TitleMaxLength+1)
 	for name, bad := range map[string]string{

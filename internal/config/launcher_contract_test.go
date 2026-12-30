@@ -23,6 +23,8 @@ var launcherGuardedFlags = []string{
 }
 
 func TestValueTakingGlobalFlagsMatchTheLauncherGuard(t *testing.T) {
+	t.Parallel()
+
 	options := reflect.TypeOf(config.AppOptions{})
 	var flags []string
 	for i := range options.NumField() {

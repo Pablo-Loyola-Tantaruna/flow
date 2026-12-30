@@ -145,6 +145,8 @@ func sortedKeys(record map[string]any) []string {
 }
 
 func TestFormatDefaultsToText(t *testing.T) {
+	t.Parallel()
+
 	env := formatEnv(t)
 	seedTasks(t, env)
 
@@ -161,6 +163,8 @@ func TestFormatDefaultsToText(t *testing.T) {
 }
 
 func TestFormatSelectionPrecedence(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name      string
 		envFormat string
@@ -219,6 +223,8 @@ func TestRunIgnoresFormatInProcessEnvironment(t *testing.T) {
 }
 
 func TestFormatRejectsUnknownValues(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name      string
 		envFormat string
@@ -253,6 +259,8 @@ func TestFormatRejectsUnknownValues(t *testing.T) {
 }
 
 func TestJSONEnvelopeCarriesTaskRecords(t *testing.T) {
+	t.Parallel()
+
 	env := formatEnv(t)
 	ids := seedTasks(t, env)
 
@@ -278,6 +286,8 @@ func TestJSONEnvelopeCarriesTaskRecords(t *testing.T) {
 }
 
 func TestJSONLCarriesTheSameContentAsJSON(t *testing.T) {
+	t.Parallel()
+
 	env := formatEnv(t)
 	seedTasks(t, env)
 
@@ -339,6 +349,8 @@ func (node xmlNode) child(name string) (xmlNode, bool) {
 }
 
 func TestXMLCarriesTheSameContentAsJSON(t *testing.T) {
+	t.Parallel()
+
 	env := formatEnv(t)
 	seedTasks(t, env)
 

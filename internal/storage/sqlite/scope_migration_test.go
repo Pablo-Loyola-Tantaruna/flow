@@ -13,6 +13,8 @@ import (
 // marks existing rows and dumps 'ind' and only the project's 'global' session
 // 'global'.
 func TestSessionScopeMigrationBackfillsExistingRows(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "flow.sqlite3")
 	store, err := sqlite.Open(ctx, path)

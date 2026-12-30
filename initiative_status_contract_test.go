@@ -18,6 +18,8 @@ func requireInitiativeStatus(t *testing.T, harness *testharness.Harness, initiat
 }
 
 func TestInitiativeStatusFollowsItsTasks(t *testing.T) {
+	t.Parallel()
+
 	alpha, beta, alphaID, betaID := pinFixture(t, "cycle")
 	complete(t, alpha, alphaID)
 	complete(t, beta, betaID)
@@ -41,6 +43,8 @@ func TestInitiativeStatusFollowsItsTasks(t *testing.T) {
 }
 
 func TestBacklogSurvivesTaskChanges(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	id := planOne(t, harness, "paused", "Paused task")
 	mustFlow(t, harness, "backlog", "paused")

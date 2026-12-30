@@ -10,6 +10,8 @@ import (
 )
 
 func TestSkillTreeCoversEveryVisibleCommand(t *testing.T) {
+	t.Parallel()
+
 	tree, err := renderSkillTree(defaultSkillSource())
 	if err != nil {
 		t.Fatalf("render skill tree: %v", err)
@@ -27,6 +29,8 @@ func TestSkillTreeCoversEveryVisibleCommand(t *testing.T) {
 }
 
 func TestSkillTreeRendersCatalogFactsFromCode(t *testing.T) {
+	t.Parallel()
+
 	tree, err := renderSkillTree(defaultSkillSource())
 	if err != nil {
 		t.Fatalf("render skill tree: %v", err)
@@ -83,6 +87,8 @@ func TestSkillTreeRendersCatalogFactsFromCode(t *testing.T) {
 }
 
 func TestRenderSkillTreeRejectsIncompleteSources(t *testing.T) {
+	t.Parallel()
+
 	for name, mutate := range map[string]func(*skillSource){
 		"command without topic": func(source *skillSource) {
 			source.Commands = append(source.Commands, CommandSpec{Name: "orphan"})
@@ -110,6 +116,8 @@ func TestRenderSkillTreeRejectsIncompleteSources(t *testing.T) {
 }
 
 func TestRenderSkillTreeIgnoresHiddenCommands(t *testing.T) {
+	t.Parallel()
+
 	source := defaultSkillSource()
 	source.Commands = append(source.Commands, CommandSpec{Name: "secret", Hidden: true})
 

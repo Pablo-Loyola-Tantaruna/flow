@@ -3,6 +3,8 @@ package cli
 import "testing"
 
 func TestHelpTaxonomyHasUniqueCommandsAndValidAliases(t *testing.T) {
+	t.Parallel()
+
 	groups := make(map[string]struct{})
 	for _, group := range helpGroupOrder() {
 		if _, exists := groups[group]; exists {
@@ -46,6 +48,8 @@ func TestHelpTaxonomyHasUniqueCommandsAndValidAliases(t *testing.T) {
 }
 
 func TestHelpGroupOrderIsStable(t *testing.T) {
+	t.Parallel()
+
 	want := []string{
 		groupStartAndOrganize,
 		groupExamineState,

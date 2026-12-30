@@ -52,6 +52,8 @@ func withTask(args []string, id string) []string {
 }
 
 func TestEveryReportCommandRendersTheEnvelope(t *testing.T) {
+	t.Parallel()
+
 	for _, report := range reportCommands {
 		t.Run(strings.Join(report.args, " "), func(t *testing.T) {
 			env := formatEnv(t)
@@ -68,6 +70,8 @@ func TestEveryReportCommandRendersTheEnvelope(t *testing.T) {
 }
 
 func TestEnvFormatAppliesToReportCommands(t *testing.T) {
+	t.Parallel()
+
 	for _, report := range reportCommands {
 		t.Run(strings.Join(report.args, " "), func(t *testing.T) {
 			env := formatEnv(t)
@@ -101,6 +105,8 @@ var nonReportCommands = [][]string{
 }
 
 func TestNonReportCommandsRejectTheFormatFlag(t *testing.T) {
+	t.Parallel()
+
 	for _, args := range nonReportCommands {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			env := formatEnv(t)
@@ -119,6 +125,8 @@ func TestNonReportCommandsRejectTheFormatFlag(t *testing.T) {
 }
 
 func TestEnvFormatDoesNotChangeNonReportCommands(t *testing.T) {
+	t.Parallel()
+
 	for _, args := range nonReportCommands {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			textEnv := formatEnv(t)
@@ -158,6 +166,8 @@ func shape(output string, env flow.Env) string {
 // The cache fact survives in structured output as a field that carries the
 // cached records, instead of being suppressed with the terminal prose.
 func TestCachedReportsSetTheCacheFact(t *testing.T) {
+	t.Parallel()
+
 	for _, command := range []string{"status", "plans", "ponder"} {
 		t.Run(command, func(t *testing.T) {
 			env := formatEnv(t)
@@ -197,6 +207,8 @@ func TestCachedReportsSetTheCacheFact(t *testing.T) {
 // A text cache entry must never leak into a structured response, and a
 // structured entry must never leak into text.
 func TestCacheDoesNotCrossFormats(t *testing.T) {
+	t.Parallel()
+
 	t.Run("text then json", func(t *testing.T) {
 		env := formatEnv(t)
 		ids := seedTasks(t, env)
@@ -235,6 +247,8 @@ func TestCacheDoesNotCrossFormats(t *testing.T) {
 // Errors stay on stderr in text with their ACTION guidance whatever format
 // is selected; stdout stays empty so a parser never reads a half document.
 func TestStructuredFormatsKeepErrorsInText(t *testing.T) {
+	t.Parallel()
+
 	for _, format := range []string{"json", "jsonl", "xml"} {
 		t.Run(format, func(t *testing.T) {
 			env := formatEnv(t)
@@ -261,6 +275,8 @@ func TestStructuredFormatsKeepErrorsInText(t *testing.T) {
 // A state change invalidates structured cache entries exactly like text
 // ones; a stale cached=true after a write would hide the change.
 func TestStateChangesInvalidateStructuredCache(t *testing.T) {
+	t.Parallel()
+
 	for _, command := range []string{"status", "plans", "ponder"} {
 		t.Run(command, func(t *testing.T) {
 			env := formatEnv(t)

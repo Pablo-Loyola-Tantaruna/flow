@@ -9,6 +9,8 @@ import (
 )
 
 func TestTitleHelpStatesTheEnforcedLimits(t *testing.T) {
+	t.Parallel()
+
 	want := []string{
 		fmt.Sprintf("over %d characters", task.TitleWarningLength),
 		fmt.Sprintf("over %d.", task.TitleMaxLength),

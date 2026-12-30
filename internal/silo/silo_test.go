@@ -23,6 +23,8 @@ func report(t *testing.T, env flow.Env, args ...string) string {
 }
 
 func TestGenerateBuildsRequestedStates(t *testing.T) {
+	t.Parallel()
+
 	env := flow.Env{ProjectID: "project", SessionID: "session", Home: t.TempDir()}
 
 	ids, err := silo.Generate(context.Background(), env, []silo.Chain{{
@@ -55,6 +57,8 @@ func TestGenerateBuildsRequestedStates(t *testing.T) {
 }
 
 func TestGenerateStaysInsideItsProject(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	alpha := flow.Env{ProjectID: "alpha", SessionID: "session", Home: home}
 	beta := flow.Env{ProjectID: "beta", SessionID: "session", Home: home}
@@ -75,6 +79,8 @@ func TestGenerateStaysInsideItsProject(t *testing.T) {
 }
 
 func TestGenerateRejectsInvalidChainsBeforeWriting(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name   string
 		chains []silo.Chain

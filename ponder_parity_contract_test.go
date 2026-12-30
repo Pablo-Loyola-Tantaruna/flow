@@ -76,6 +76,8 @@ func section(t *testing.T, output string, name string) []string {
 }
 
 func TestPonderRendersTheReferenceDashboardShape(t *testing.T) {
+	t.Parallel()
+
 	fx := newPonderFixture(t)
 	output := mustFlow(t, fx.harness, "ponder", "--force")
 
@@ -134,6 +136,8 @@ func TestPonderRendersTheReferenceDashboardShape(t *testing.T) {
 }
 
 func TestPonderShowsTheLegacyModePrefix(t *testing.T) {
+	t.Parallel()
+
 	fx := newPonderFixture(t)
 	mustFlow(t, fx.harness, "focus", "interest", "add", "prefixed")
 	readout := section(t, mustFlow(t, fx.harness, "ponder", "--force"), "TACTICAL READOUT")
@@ -146,6 +150,8 @@ func TestPonderShowsTheLegacyModePrefix(t *testing.T) {
 }
 
 func TestPonderLandscapeSkipsInterestingPlansWithoutPendingTasks(t *testing.T) {
+	t.Parallel()
+
 	fx := newPonderFixture(t)
 	mustFlow(t, fx.harness, "focus", "interest", "add", "a-closed")
 	mustFlow(t, fx.harness, "focus", "interest", "add", "busy")
@@ -160,6 +166,8 @@ func TestPonderLandscapeSkipsInterestingPlansWithoutPendingTasks(t *testing.T) {
 }
 
 func TestOnboardWithoutFocusRendersSessionContextOnce(t *testing.T) {
+	t.Parallel()
+
 	fx := newPonderFixture(t)
 	output := mustFlow(t, fx.harness, "onboard")
 	if got := strings.Count(output, "SESSION CONTEXT"); got != 1 {
@@ -171,6 +179,8 @@ func TestOnboardWithoutFocusRendersSessionContextOnce(t *testing.T) {
 }
 
 func TestPonderStaysProjectIsolated(t *testing.T) {
+	t.Parallel()
+
 	fx := newPonderFixture(t)
 	output := mustFlow(t, fx.foreign, "ponder", "--force")
 	for _, leak := range []string{"busy", "closed", "prefixed", "archived-plan"} {

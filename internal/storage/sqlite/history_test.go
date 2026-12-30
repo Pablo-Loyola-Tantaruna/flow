@@ -9,6 +9,8 @@ import (
 )
 
 func TestHistorySupportsTaskAndInitiativeScopes(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative := createTestInitiative(t, store)
@@ -74,6 +76,8 @@ func TestHistorySupportsTaskAndInitiativeScopes(t *testing.T) {
 }
 
 func TestInitiativeHistoryResolvesFullAndShortUUIDs(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative := createTestInitiative(t, store)
@@ -90,6 +94,8 @@ func TestInitiativeHistoryResolvesFullAndShortUUIDs(t *testing.T) {
 }
 
 func TestInitiativeHistoryRejectsAmbiguousUUIDPrefix(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	const projectID = "project-alpha"
@@ -127,6 +133,8 @@ func TestInitiativeHistoryRejectsAmbiguousUUIDPrefix(t *testing.T) {
 }
 
 func TestInitiativeHistoryRejectsUnknownReference(t *testing.T) {
+	t.Parallel()
+
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	_, err := store.ListInitiativeHistory(context.Background(), "project-alpha", "missing-initiative")
 	if err == nil || !strings.Contains(err.Error(), "not found") {
@@ -135,6 +143,8 @@ func TestInitiativeHistoryRejectsUnknownReference(t *testing.T) {
 }
 
 func TestInitiativeHistoryIsolatedByProjectReference(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	first := openStore(t, t.TempDir()+"/first/flow.sqlite3")
 	second := openStore(t, t.TempDir()+"/second/flow.sqlite3")
@@ -147,6 +157,8 @@ func TestInitiativeHistoryIsolatedByProjectReference(t *testing.T) {
 }
 
 func TestLifecycleRecordsNativeHistory(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative := createTestInitiative(t, store)
@@ -184,6 +196,8 @@ func TestLifecycleRecordsNativeHistory(t *testing.T) {
 }
 
 func TestHistoryIsolatedByProjectDatabase(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	first := openStore(t, t.TempDir()+"/first/flow.sqlite3")
 	second := openStore(t, t.TempDir()+"/second/flow.sqlite3")
@@ -204,6 +218,8 @@ func TestHistoryIsolatedByProjectDatabase(t *testing.T) {
 }
 
 func TestImportRollbackLeavesNoPartialHistory(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative := task.ImportedInitiative{
@@ -251,6 +267,8 @@ func TestImportRollbackLeavesNoPartialHistory(t *testing.T) {
 }
 
 func TestHistoryRejectsMissingScope(t *testing.T) {
+	t.Parallel()
+
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	err := store.AppendHistoryEvent(context.Background(), task.HistoryEvent{
 		Source:        "taskchampion",

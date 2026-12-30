@@ -9,6 +9,8 @@ import (
 )
 
 func TestLegacyTaskDataDoesNotReplaceNativeDatabase(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	opts := config.AppOptions{
 		ProjectID: "project-alpha",
@@ -52,6 +54,8 @@ func TestResolveIgnoresProcessEnvironment(t *testing.T) {
 }
 
 func TestFlagsOverrideRuntimeContext(t *testing.T) {
+	t.Parallel()
+
 	flagPath := filepath.Join(t.TempDir(), "flag.sqlite3")
 	opts := config.AppOptions{
 		ProjectID:    "from-flag",
@@ -71,6 +75,8 @@ func TestFlagsOverrideRuntimeContext(t *testing.T) {
 }
 
 func TestHomeFlagOverridesRuntimeHome(t *testing.T) {
+	t.Parallel()
+
 	flagHome := t.TempDir()
 	runtimeHome := t.TempDir()
 	opts := config.AppOptions{
@@ -88,6 +94,8 @@ func TestHomeFlagOverridesRuntimeHome(t *testing.T) {
 }
 
 func TestResolveRequiresHomeForDefaultPaths(t *testing.T) {
+	t.Parallel()
+
 	opts := config.AppOptions{Runtime: config.Runtime{ProjectID: "project-alpha"}}
 	err := config.Resolve(&opts)
 	if !errors.Is(err, config.ErrHomeRequired) {
@@ -96,6 +104,8 @@ func TestResolveRequiresHomeForDefaultPaths(t *testing.T) {
 }
 
 func TestResolveDerivesLegacyDatabaseOnlyWithTheDefaultPath(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	opts := config.AppOptions{
 		ProjectID: "project-alpha",

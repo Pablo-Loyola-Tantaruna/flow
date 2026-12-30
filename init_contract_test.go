@@ -23,6 +23,8 @@ func initEnv(t *testing.T, projectID string) flow.Env {
 }
 
 func TestInitCreatesMissingDatabaseAndReportsIt(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 
 	code, stdout, stderr := run(t, context.Background(), env, "init")
@@ -42,6 +44,8 @@ func TestInitCreatesMissingDatabaseAndReportsIt(t *testing.T) {
 }
 
 func TestInitIsQuietWhenDatabaseIsCurrent(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	if code, _, stderr := run(t, context.Background(), env, "init"); code != 0 {
 		t.Fatalf("first init exit = %d, stderr = %q", code, stderr)
@@ -63,6 +67,8 @@ func TestInitIsQuietWhenDatabaseIsCurrent(t *testing.T) {
 }
 
 func TestInitUpgradesOlderSchemaAndReportsTransition(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	if err := os.MkdirAll(filepath.Dir(env.DatabasePath), 0o700); err != nil {
 		t.Fatalf("create database directory: %v", err)
@@ -83,6 +89,8 @@ func TestInitUpgradesOlderSchemaAndReportsTransition(t *testing.T) {
 }
 
 func TestInitRejectsNewerSchemaWithAction(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	if err := os.MkdirAll(filepath.Dir(env.DatabasePath), 0o700); err != nil {
 		t.Fatalf("create database directory: %v", err)
@@ -102,6 +110,8 @@ func TestInitRejectsNewerSchemaWithAction(t *testing.T) {
 }
 
 func TestInitMovesLegacyDatabaseBeforeReporting(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	env := flow.Env{ProjectID: "init-project", SessionID: "init-session", Home: home}
 	legacy := filepath.Join(home, "jaflow", "init-project", "jaflow.sqlite3")
@@ -130,6 +140,8 @@ func TestInitMovesLegacyDatabaseBeforeReporting(t *testing.T) {
 }
 
 func TestInitTouchesNoSessionFocusOrCacheState(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	if code, _, stderr := run(t, context.Background(), env, "init"); code != 0 {
 		t.Fatalf("init exit = %d, stderr = %q", code, stderr)
@@ -152,6 +164,8 @@ func TestInitTouchesNoSessionFocusOrCacheState(t *testing.T) {
 }
 
 func TestInitKeepsProjectsIsolated(t *testing.T) {
+	t.Parallel()
+
 	home := t.TempDir()
 	alpha := flow.Env{ProjectID: "project-alpha", SessionID: "init-session", Home: home}
 	beta := flow.Env{ProjectID: "project-beta", SessionID: "init-session", Home: home}
@@ -179,6 +193,8 @@ func TestInitKeepsProjectsIsolated(t *testing.T) {
 }
 
 func TestInitHonorsDatabasePathFlag(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 	explicit := filepath.Join(t.TempDir(), "explicit", "flow.sqlite3")
 
@@ -195,6 +211,8 @@ func TestInitHonorsDatabasePathFlag(t *testing.T) {
 }
 
 func TestInitRejectsArgumentsWithAction(t *testing.T) {
+	t.Parallel()
+
 	env := initEnv(t, "init-project")
 
 	code, _, stderr := run(t, context.Background(), env, "init", "extra")

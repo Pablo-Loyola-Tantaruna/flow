@@ -76,6 +76,8 @@ func readFile(t *testing.T, path string) []byte {
 // packages a real consumer is denied. This one builds a separate module, so
 // the toolchain enforces the same boundary jacazul will meet.
 func TestExternalModuleDrivesWorkflowThroughPublicAPI(t *testing.T) {
+	t.Parallel()
+
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skipf("go toolchain unavailable: %v", err)
 	}

@@ -11,6 +11,8 @@ import (
 // TestLifecycleSchemaOutputPin freezes the CLI lifecycle output across changes
 // to its migrations. Each command reopens the isolated database.
 func TestLifecycleSchemaOutputPin(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output := mustFlow(t, harness, "plan", "lifecycle", "EXECUTE|First", "TEST|Second")
 	matches := regexp.MustCompile(`Created task ([0-9a-f]{8})`).FindAllStringSubmatch(output, -1)

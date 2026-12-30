@@ -21,6 +21,8 @@ type Harness struct {
 }
 
 // NewHarness creates isolated project, session, database, and executable state.
+// It leaves the process environment alone, so a test that uses it can run in
+// parallel; only commands started by RunCommand see Environment.
 func NewHarness(t *testing.T, projectID string, sessionID string) *Harness {
 	t.Helper()
 
@@ -42,14 +44,9 @@ func NewHarness(t *testing.T, projectID string, sessionID string) *Harness {
 		}
 	}
 
-	t.Setenv("HOME", root)
-	t.Setenv("JACAZUL_PROJECT", projectID)
-	t.Setenv("JACAZUL_FLOW_DATABASE_PATH", harness.DatabasePath)
-	t.Setenv("JACAZUL_SESSION", sessionID)
-	t.Setenv("JACAZUL_HOME", filepath.Join(root, ".jacazul"))
-
 	harness.Environment = os.Environ()
 	for _, entry := range []string{
+		"HOME=" + root,
 		"JACAZUL_PROJECT=" + projectID,
 		"JACAZUL_FLOW_DATABASE_PATH=" + harness.DatabasePath,
 		"JACAZUL_SESSION=" + sessionID,
@@ -95,7 +92,8 @@ func (h *Harness) ResolvePath(relativePath string) (string, error) {
 	return path, nil
 }
 
-// FakeCommand installs a deterministic executable at the front of PATH.
+// FakeCommand installs a deterministic executable at the front of PATH. It
+// changes the process PATH, so its test cannot run in parallel.
 func (h *Harness) FakeCommand(t *testing.T, name string, script string) string {
 	t.Helper()
 

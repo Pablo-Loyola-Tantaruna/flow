@@ -7,6 +7,8 @@ import (
 )
 
 func TestCommandRegistryExposesCanonicalAliases(t *testing.T) {
+	t.Parallel()
+
 	registry := NewCommandRegistry()
 
 	plan, ok := registry.Find("plan")
@@ -32,6 +34,8 @@ func TestCommandRegistryExposesCanonicalAliases(t *testing.T) {
 }
 
 func TestCommandRegistryCommonGroupsExcludeHiddenEntries(t *testing.T) {
+	t.Parallel()
+
 	registry := NewCommandRegistry()
 	for _, group := range registry.CommonGroups() {
 		for _, spec := range group.Commands {
@@ -52,6 +56,8 @@ func TestCommandRegistryCommonGroupsExcludeHiddenEntries(t *testing.T) {
 }
 
 func TestRegisterCommandsUsesParserAliases(t *testing.T) {
+	t.Parallel()
+
 	parser := flags.NewParser(&struct{}{}, flags.Default)
 	if err := RegisterCommands(parser); err != nil {
 		t.Fatalf("register commands: %v", err)

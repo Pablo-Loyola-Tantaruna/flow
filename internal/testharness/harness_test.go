@@ -8,6 +8,8 @@ import (
 )
 
 func TestNewHarnessProvidesDistinctFixtureRoots(t *testing.T) {
+	t.Parallel()
+
 	first := NewHarness(t, "project-alpha", "session-one")
 	second := NewHarness(t, "project-beta", "session-two")
 
@@ -83,6 +85,8 @@ func TestHarnessCommandEnvironmentUsesFixtureValues(t *testing.T) {
 }
 
 func TestWriteFileRejectsPathEscape(t *testing.T) {
+	t.Parallel()
+
 	harness := NewHarness(t, "project", "session")
 	if _, err := harness.ResolvePath("../outside"); err == nil {
 		t.Fatal("path escape was accepted")
@@ -90,6 +94,8 @@ func TestWriteFileRejectsPathEscape(t *testing.T) {
 }
 
 func TestHarnessProvidesIndependentProjectDatabasePaths(t *testing.T) {
+	t.Parallel()
+
 	first := NewHarness(t, "project-alpha", "session-one")
 	second := NewHarness(t, "project-beta", "session-two")
 

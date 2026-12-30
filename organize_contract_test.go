@@ -8,6 +8,8 @@ import (
 )
 
 func TestOrganizeReordersPendingTasksWithoutChangingReadiness(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(
 		t,
@@ -77,6 +79,8 @@ func TestOrganizeReordersPendingTasksWithoutChangingReadiness(t *testing.T) {
 }
 
 func TestOrganizeRejectsUnsafeTaskReferences(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "ordering", "One", "Two")
 	if err != nil {
@@ -124,6 +128,8 @@ func TestOrganizeRejectsUnsafeTaskReferences(t *testing.T) {
 }
 
 func TestOrganizeCannotCrossProjectBoundary(t *testing.T) {
+	t.Parallel()
+
 	first := testharness.NewHarness(t, "project-alpha", "session-alpha")
 	second := testharness.NewHarness(t, "project-beta", "session-beta")
 

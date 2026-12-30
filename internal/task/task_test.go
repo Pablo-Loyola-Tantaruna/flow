@@ -7,6 +7,8 @@ import (
 )
 
 func TestTaskModeCatalogRoundTrip(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name string
 		mode task.TaskMode
@@ -44,6 +46,8 @@ func TestTaskModeCatalogRoundTrip(t *testing.T) {
 }
 
 func TestParseTaskModeRejectsUnknownValue(t *testing.T) {
+	t.Parallel()
+
 	if _, err := task.ParseTaskMode("UNKNOWN"); err == nil {
 		t.Fatal("expected unknown task mode to fail")
 	}

@@ -13,6 +13,8 @@ import (
 )
 
 func TestMigrationDryRunDoesNotCreateTargetDatabase(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -192,6 +194,8 @@ printf '%s\\n' "not-json"
 }
 
 func TestMigrationApplyIsRepeatableAndPreservesNativeState(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -236,6 +240,8 @@ func TestMigrationApplyIsRepeatableAndPreservesNativeState(t *testing.T) {
 }
 
 func TestMigrationKeepsObservedUrgencyOutOfSelection(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -272,6 +278,8 @@ func TestMigrationKeepsObservedUrgencyOutOfSelection(t *testing.T) {
 }
 
 func TestMigrationIsolatedByProject(t *testing.T) {
+	t.Parallel()
+
 	first := testharness.NewHarness(t, "project-alpha", "session")
 	second := testharness.NewHarness(t, "project-beta", "session")
 	source := first.WriteFile(t, "source.json", []byte(`[
@@ -301,6 +309,8 @@ func TestMigrationIsolatedByProject(t *testing.T) {
 }
 
 func TestMigrationTransfersFocusAndSessionNote(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "global")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -341,6 +351,8 @@ func TestMigrationTransfersFocusAndSessionNote(t *testing.T) {
 }
 
 func TestMigrationImportsLegacySessionNotesAsFirstDump(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "pending-session")
 	reader := *harness
 	reader.SessionID = "read-session"
@@ -394,6 +406,8 @@ func TestMigrationImportsLegacySessionNotesAsFirstDump(t *testing.T) {
 }
 
 func TestMigrationMakesLegacySessionsVisibleInNativeList(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "pending-session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -449,6 +463,8 @@ func TestMigrationMakesLegacySessionsVisibleInNativeList(t *testing.T) {
 }
 
 func TestMigrationSessionStateIsolatedByProject(t *testing.T) {
+	t.Parallel()
+
 	first := testharness.NewHarness(t, "project-alpha", "alpha-session")
 	second := testharness.NewHarness(t, "project-beta", "beta-session")
 	source := first.WriteFile(t, "source.json", []byte(`[
@@ -491,6 +507,8 @@ func TestMigrationSessionStateIsolatedByProject(t *testing.T) {
 }
 
 func TestMigrationAppliesExplicitLegacyMap(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -524,6 +542,8 @@ func TestMigrationAppliesExplicitLegacyMap(t *testing.T) {
 }
 
 func TestMigrationReadsTheLegacyPlanPrefixAsDesign(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -566,6 +586,8 @@ func TestMigrationReadsTheLegacyPlanPrefixAsDesign(t *testing.T) {
 }
 
 func TestPlanSpecAcceptsPlanAsDesign(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project", "session")
 	output, err := runFlow(t, harness, "plan", "spec-alias", "PLAN|Shape the contract")
 	if err != nil {
@@ -577,6 +599,8 @@ func TestPlanSpecAcceptsPlanAsDesign(t *testing.T) {
 }
 
 func TestMigrationNullLegacyMapKeepsFallback(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -603,6 +627,8 @@ func TestMigrationNullLegacyMapKeepsFallback(t *testing.T) {
 }
 
 func TestMigrationRejectsInvalidLegacyMapBeforeWriting(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte("[]"))
 	legacyMap := harness.WriteFile(t, "legacy-map.json", []byte(`{"annotations":{"DONE":"NOT_A_KIND"}}`))
@@ -617,6 +643,8 @@ func TestMigrationRejectsInvalidLegacyMapBeforeWriting(t *testing.T) {
 }
 
 func TestMigrationRejectsMissingLegacyMap(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte("[]"))
 	missing := filepath.Join(harness.Root, "missing-map.json")
@@ -631,6 +659,8 @@ func TestMigrationRejectsMissingLegacyMap(t *testing.T) {
 }
 
 func TestMigrationRejectsInvalidLegacyModeMap(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte("[]"))
 	legacyMap := harness.WriteFile(t, "legacy-map.json", []byte(`{"modes":{"PLAN":"NOT_A_MODE"}}`))
@@ -645,6 +675,8 @@ func TestMigrationRejectsInvalidLegacyModeMap(t *testing.T) {
 }
 
 func TestMigrationLegacyMapIsProjectScoped(t *testing.T) {
+	t.Parallel()
+
 	first := testharness.NewHarness(t, "project-alpha", "session")
 	second := testharness.NewHarness(t, "project-beta", "session")
 	sourceJSON := []byte(`[
@@ -677,6 +709,8 @@ func TestMigrationLegacyMapIsProjectScoped(t *testing.T) {
 }
 
 func TestMigrationRejectsConflictingModes(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte("[]"))
 
@@ -687,6 +721,8 @@ func TestMigrationRejectsConflictingModes(t *testing.T) {
 }
 
 func TestMigrationBucketApplyIsIdempotent(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -726,6 +762,8 @@ func TestMigrationBucketApplyIsIdempotent(t *testing.T) {
 }
 
 func TestMigrationApplyPersistsIssuesForInspection(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "issues-source.json", []byte(`[
   {
@@ -751,6 +789,8 @@ func TestMigrationApplyPersistsIssuesForInspection(t *testing.T) {
 }
 
 func TestMigrationWarningsDoNotFailTheRun(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -771,6 +811,8 @@ func TestMigrationWarningsDoNotFailTheRun(t *testing.T) {
 }
 
 func TestMigrationRecordErrorsContinueAndReturnFailure(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -800,6 +842,8 @@ func TestMigrationRecordErrorsContinueAndReturnFailure(t *testing.T) {
 }
 
 func TestMigrationPreservesLifecycleAndBucketMapping(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "lifecycle-source.json", []byte(`[
   {
@@ -879,6 +923,8 @@ func TestMigrationPreservesLifecycleAndBucketMapping(t *testing.T) {
 }
 
 func TestMigrationCanonicalLauncherSnapshotPreservesShape(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "canonical-source.json", canonicalLauncherSnapshot(t))
 
@@ -1022,6 +1068,8 @@ func canonicalLauncherSnapshot(t *testing.T) []byte {
 }
 
 func TestMigrationMapsTaskBucketsAndProjectsInactiveTasksOutOfTree(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {

@@ -86,6 +86,8 @@ func focusedTask(t *testing.T, harness *testharness.Harness) string {
 }
 
 func TestPlainFocusWritesTheSharedGlobalScope(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 
 	mustFlow(t, fx.first, "focus", "task", fx.tasks[1])
@@ -107,6 +109,8 @@ func TestPlainFocusWritesTheSharedGlobalScope(t *testing.T) {
 }
 
 func TestEveryPlainFocusOperationKeepsTheGlobalScope(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 
 	mustFlow(t, fx.first, "focus", "scope")
@@ -129,6 +133,8 @@ func TestEveryPlainFocusOperationKeepsTheGlobalScope(t *testing.T) {
 }
 
 func TestIndependentFocusStaysIndependentUntilFocusBack(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 	mustFlow(t, fx.second, "focus", "task", fx.tasks[0])
 
@@ -152,6 +158,8 @@ func TestIndependentFocusStaysIndependentUntilFocusBack(t *testing.T) {
 }
 
 func TestFocusBackRefusesASessionAlreadyInTheGlobalFocus(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 	mustFlow(t, fx.first, "focus", "task", fx.tasks[0])
 
@@ -168,6 +176,8 @@ func TestFocusBackRefusesASessionAlreadyInTheGlobalFocus(t *testing.T) {
 }
 
 func TestGlobalFocusChangeInvalidatesEveryGlobalSessionCache(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 	independent := *fx.first
 	independent.SessionID = "independent"
@@ -194,6 +204,8 @@ func TestGlobalFocusChangeInvalidatesEveryGlobalSessionCache(t *testing.T) {
 }
 
 func TestGlobalSessionKeepsItsOwnHandoff(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 	mustFlow(t, fx.first, "focus", "task", fx.tasks[0])
 
@@ -242,6 +254,8 @@ func dumpAndFinalize(t *testing.T, harness *testharness.Harness, actions string)
 }
 
 func TestHandoffIsKeyedBySessionAndScope(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 	mustFlow(t, fx.first, "focus", "task", fx.tasks[0])
 	globalDump := dumpAndFinalize(t, fx.first, "Global handoff of first")
@@ -285,6 +299,8 @@ func TestHandoffIsKeyedBySessionAndScope(t *testing.T) {
 }
 
 func TestPendingHandoffGuardIsPerScope(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 	mustFlow(t, fx.first, "focus", "task", fx.tasks[0])
 	dumpAndFinalize(t, fx.first, "Global pending")
@@ -309,6 +325,8 @@ func sessionListRow(t *testing.T, output string, sessionID string) []string {
 }
 
 func TestSessionListTracksEverySessionScope(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 	reader := *fx.first
 	reader.SessionID = "reader"
@@ -345,6 +363,8 @@ func TestSessionListTracksEverySessionScope(t *testing.T) {
 }
 
 func TestPurgedSessionNeverActsAgainButStaysVisible(t *testing.T) {
+	t.Parallel()
+
 	fx := newScopeFixture(t)
 	mustFlow(t, fx.second, "focus", "task", fx.tasks[0])
 	db, err := sql.Open("sqlite", fx.first.DatabasePath)

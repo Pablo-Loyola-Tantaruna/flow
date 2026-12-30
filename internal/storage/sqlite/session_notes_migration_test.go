@@ -14,6 +14,8 @@ import (
 // every note into session_dumps as the session's legacy dump, keeping its read
 // state, and drops the table.
 func TestSessionNotesMigrationMovesNotesIntoDumps(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	path := filepath.Join(t.TempDir(), "flow.sqlite3")
 	store, err := sqlite.Open(ctx, path)

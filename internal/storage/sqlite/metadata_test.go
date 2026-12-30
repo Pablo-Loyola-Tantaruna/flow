@@ -10,6 +10,8 @@ import (
 )
 
 func TestInitiativeAndTaskMetadataRoundTrip(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative, err := store.GetOrCreateInitiative(ctx, task.CreateInitiativeInput{
@@ -56,6 +58,8 @@ func TestInitiativeAndTaskMetadataRoundTrip(t *testing.T) {
 }
 
 func TestTaskMetadataControlsReadiness(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative := createTestInitiative(t, store)
@@ -92,6 +96,8 @@ func TestTaskMetadataControlsReadiness(t *testing.T) {
 }
 
 func TestTaskMetadataUpdateAndDependencyProjectBoundary(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative := createTestInitiative(t, store)
@@ -126,6 +132,8 @@ func TestTaskMetadataUpdateAndDependencyProjectBoundary(t *testing.T) {
 }
 
 func TestRenameInitiativeRejectsCollisions(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	createTestInitiative(t, store)

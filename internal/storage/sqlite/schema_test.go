@@ -58,6 +58,8 @@ func currentSchemaVersion(t *testing.T, path string) int64 {
 // an newer release already upgraded: the old binary cannot know what the new
 // columns mean, and writing through it corrupts the newer schema.
 func TestOpenRefusesNewerSchema(t *testing.T) {
+	t.Parallel()
+
 	path := filepath.Join(t.TempDir(), "flow.sqlite3")
 	store := openStore(t, path)
 	supported := currentSchemaVersion(t, path)
@@ -83,6 +85,8 @@ func TestOpenRefusesNewerSchema(t *testing.T) {
 // The guard must not fire on the schema the binary itself just applied, nor on
 // a database that is merely behind.
 func TestOpenAcceptsCurrentAndOlderSchema(t *testing.T) {
+	t.Parallel()
+
 	path := filepath.Join(t.TempDir(), "flow.sqlite3")
 	store := openStore(t, path)
 	if err := store.Close(); err != nil {

@@ -6,6 +6,8 @@ import (
 )
 
 func TestReplacePendingTaskOrderPersistsInitiativeSlots(t *testing.T) {
+	t.Parallel()
+
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
 	initiative := createTestInitiative(t, store)

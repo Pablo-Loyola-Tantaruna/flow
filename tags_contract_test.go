@@ -9,6 +9,8 @@ import (
 )
 
 func TestMigrationPreservesDisplaysFiltersAndUpdatesStoredTags(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	const taskID = "11111111-1111-4111-8111-111111111111"
 	source := harness.WriteFile(t, "source.json", []byte(`[
@@ -82,6 +84,8 @@ func TestMigrationPreservesDisplaysFiltersAndUpdatesStoredTags(t *testing.T) {
 }
 
 func TestTagFiltersUseDistinctCacheKeysAndRejectConflictingAmendments(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -118,6 +122,8 @@ func TestTagFiltersUseDistinctCacheKeysAndRejectConflictingAmendments(t *testing
 }
 
 func TestMigrationConsumesLegacyDiscardedTagIntoDisposition(t *testing.T) {
+	t.Parallel()
+
 	harness := testharness.NewHarness(t, "project-alpha", "session")
 	source := harness.WriteFile(t, "source.json", []byte(`[
   {
@@ -145,6 +151,8 @@ func TestMigrationConsumesLegacyDiscardedTagIntoDisposition(t *testing.T) {
 }
 
 func TestStoredTagsAreIsolatedByProject(t *testing.T) {
+	t.Parallel()
+
 	first := testharness.NewHarness(t, "project-alpha", "session")
 	second := testharness.NewHarness(t, "project-beta", "session")
 	source := first.WriteFile(t, "source.json", []byte(`[
