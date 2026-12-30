@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/jessevdk/go-flags"
@@ -77,5 +78,25 @@ func TestRegisterCommandsUsesParserAliases(t *testing.T) {
 	ship := parser.Command.Find("ship")
 	if ship == nil || !ship.Hidden {
 		t.Fatal("ship compatibility command should be registered as hidden")
+	}
+}
+
+func TestRegisterRefusesACommandWithoutHandler(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name string
+		spec CommandSpec
+	}{
+		{name: "documented command", spec: CommandSpec{Name: "lost", Canonical: "lost"}},
+		{name: "undeclared alias", spec: CommandSpec{Name: "lost", Canonical: "plan", Hidden: true}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			registry := &CommandRegistry{specs: append(commandSpecs(), tc.spec)}
+			err := registry.Register(flags.NewParser(&struct{}{}, flags.Default))
+			if err == nil || !strings.Contains(err.Error(), `"lost" has no handler`) {
+				t.Fatalf("register error = %v, want a refusal that names the command", err)
+			}
+		})
 	}
 }

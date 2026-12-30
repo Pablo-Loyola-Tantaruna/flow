@@ -16,17 +16,17 @@ func TestTitleHelpStatesTheEnforcedLimits(t *testing.T) {
 		fmt.Sprintf("over %d.", task.TitleMaxLength),
 	}
 	checked := 0
-	for _, entry := range helpEntries {
-		switch entry.name {
+	for _, entry := range commandSpecs() {
+		switch entry.Name {
 		case "plan", "amend", "rename":
 		default:
 			continue
 		}
 		checked++
-		effects := strings.Join(entry.effects, "\n")
+		effects := strings.Join(entry.Effects, "\n")
 		for _, limit := range want {
 			if !strings.Contains(effects, limit) {
-				t.Errorf("%s help = %q, want %q", entry.name, effects, limit)
+				t.Errorf("%s help = %q, want %q", entry.Name, effects, limit)
 			}
 		}
 	}

@@ -206,8 +206,8 @@ Adopt the following composition style for `flow`:
   parser or a shared options package.
 - Resolve process-wide and project-scoped options once at dispatch, then pass
   them through a small consumer-owned handoff: a command embeds `appContext`
-  instead of copying its `SetAppOptions`. Never
-  use package globals or hidden mutable configuration.
+  instead of copying its `SetAppOptions`. Never use package globals or hidden
+  mutable configuration.
 - Keep the process boundary responsible for `os.Exit`, help rendering, version
   output, stderr formatting, and exit status. Command packages return errors
   and never terminate the process themselves.
@@ -262,7 +262,7 @@ Adopt the following composition style for `flow`:
   of truth when the command surface is affected.
 - The `jacazul-flow` skill is a user-facing contract, not a generated afterthought.
   Update its source templates under `internal/cli/templates/jacazul-flow/` and
-  the command registry metadata in `internal/cli/command.go` when behavior or
+  the command table in `internal/cli/command_specs.go` when behavior or
   help changes; never fix only a rendered artifact.
 - Run the skill contract tests and verify `jczl-flow skill` renders the updated
   hub and references. `SKILLS/jacazul-flow` is a committed render: run

@@ -13,36 +13,37 @@ func TestHelpTaxonomyHasUniqueCommandsAndValidAliases(t *testing.T) {
 		groups[group] = struct{}{}
 	}
 
-	entries := make(map[string]helpEntry, len(helpEntries))
-	for _, entry := range helpEntries {
-		if entry.name == "" {
+	specs := commandSpecs()
+	entries := make(map[string]CommandSpec, len(specs))
+	for _, entry := range specs {
+		if entry.Name == "" {
 			t.Fatal("help entry has no name")
 		}
-		if _, exists := entries[entry.name]; exists {
-			t.Fatalf("help command %q is duplicated", entry.name)
+		if _, exists := entries[entry.Name]; exists {
+			t.Fatalf("help command %q is duplicated", entry.Name)
 		}
-		entries[entry.name] = entry
-		if _, exists := groups[entry.group]; !exists {
-			t.Fatalf("help command %q has unknown group %q", entry.name, entry.group)
+		entries[entry.Name] = entry
+		if _, exists := groups[entry.Category]; !exists {
+			t.Fatalf("help command %q has unknown group %q", entry.Name, entry.Category)
 		}
-		if entry.canonical == "" {
-			t.Fatalf("help command %q has no canonical command", entry.name)
+		if entry.Canonical == "" {
+			t.Fatalf("help command %q has no canonical command", entry.Name)
 		}
 	}
 
-	for _, entry := range helpEntries {
-		canonical, exists := entries[entry.canonical]
+	for _, entry := range specs {
+		canonical, exists := entries[entry.Canonical]
 		if !exists {
-			t.Fatalf("help command %q points to missing canonical %q", entry.name, entry.canonical)
+			t.Fatalf("help command %q points to missing canonical %q", entry.Name, entry.Canonical)
 		}
-		if entry.hidden && canonical.hidden {
-			t.Fatalf("alias %q points to hidden canonical %q", entry.name, entry.canonical)
+		if entry.Hidden && canonical.Hidden {
+			t.Fatalf("alias %q points to hidden canonical %q", entry.Name, entry.Canonical)
 		}
-		if !entry.hidden && entry.name != entry.canonical {
-			t.Fatalf("visible command %q points to different canonical %q", entry.name, entry.canonical)
+		if !entry.Hidden && entry.Name != entry.Canonical {
+			t.Fatalf("visible command %q points to different canonical %q", entry.Name, entry.Canonical)
 		}
-		if entry.group != canonical.group {
-			t.Fatalf("command %q group %q differs from canonical %q group %q", entry.name, entry.group, entry.canonical, canonical.group)
+		if entry.Category != canonical.Category {
+			t.Fatalf("command %q group %q differs from canonical %q group %q", entry.Name, entry.Category, entry.Canonical, canonical.Category)
 		}
 	}
 }
