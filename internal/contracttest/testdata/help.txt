@@ -1,0 +1,1175 @@
+$ jczl-flow help
+jczl-flow — local project workflow engine
+
+ROLE
+  Preserve initiatives, chained tasks, dependencies, focus, and context.
+  The current command operates on one project database at a time.
+
+WORKFLOW
+  orient → plan → test → execute → record outcome → done → switch focus
+  A task with an unfinished dependency is blocked; completion exposes the next ready task.
+
+COMMANDS
+start and organize work
+  init         Create or upgrade the project database
+  plan         Create an initiative and chained tasks (aliases: initiative, ini)
+  goal         Set an initiative goal
+  organize     Reorder pending tasks within one initiative
+  backlog      Hide an initiative from default dashboards
+  activate     Restore a backlog initiative
+  roadmap      Manage the project roadmap ledger
+  rename       Rename an initiative
+
+examine workflow state
+  help         Show the agent workflow briefing
+  skill        Render the canonical jacazul-flow agent skill
+  info         Show resolved runtime defaults
+  onboard      Render a one-shot agent context briefing
+  status       Show pending tasks for the current project
+  history      Show task or initiative history
+  active       List active tasks
+  blocked      List blocked tasks
+  overdue      List overdue tasks
+  ponder       Render the project initiative dashboard
+  plans        List initiative summaries (aliases: inis, initiatives)
+  tree         Show task dependency markers
+  next         List ready tasks
+
+work on the current task
+  execute      Start a ready task
+  outcome      Record the result required for completion
+  handoff      Start a task with handoff context
+  done         Complete a task and expose ready work
+  reopen       Return a completed task to pending
+  discard      Discard a task with an audit outcome
+  focus        Switch the project and session focus
+
+change and reprioritize work
+  amend        Correct a task description or ticket
+  urgent       Raise task urgency
+  block        Add a task dependency
+  unblock      Remove a task dependency
+  wait         Postpone task readiness
+
+preserve and maintain context
+  note         Add or delete structured task context
+  notes        List task annotations
+  context      Show direct and inherited task context
+  ticket       Link a task to an external ticket
+  session      Manage native project sessions
+
+maintain derived workflow state
+  cache        Inspect or clear derived output cache
+
+prepare and integrate changes
+  commit       Draft a conventional commit from focus
+
+migrate legacy state
+  migrate      Migrate legacy tw-flow workflow state
+
+ALIASES
+  Use 'jczl-flow help <alias>' for compatibility command details.
+
+AGENT RULES
+  Use short UUIDs for display, but resolve and persist full UUIDs.
+  Read status before acting. Treat errors and ACTION lines as workflow guidance.
+  Use 'jczl-flow help <command>' for prerequisites, effects, examples, and next action.
+
+NEXT
+  Run 'jczl-flow status' to see the current project's pending work.
+
+GLOBAL OPTIONS
+  -v, --verbose        Enable verbose mode
+  -V, --version        Show version
+      --project=       Project identity [$JACAZUL_PROJECT]
+      --taskdata=      Legacy Taskwarrior data directory
+      --task-binary=   Explicit Taskwarrior executable for migrations
+      --database-path= Project SQLite database path [$JACAZUL_FLOW_DATABASE_PATH]
+      --session=       Workflow session identity [$JACAZUL_SESSION]
+      --home=          Runtime home directory [$JACAZUL_HOME]
+  -h, --help           Show this help message
+$ jczl-flow help help
+jczl-flow — local project workflow engine
+
+ROLE
+  Preserve initiatives, chained tasks, dependencies, focus, and context.
+  The current command operates on one project database at a time.
+
+WORKFLOW
+  orient → plan → test → execute → record outcome → done → switch focus
+  A task with an unfinished dependency is blocked; completion exposes the next ready task.
+
+COMMANDS
+start and organize work
+  init         Create or upgrade the project database
+  plan         Create an initiative and chained tasks (aliases: initiative, ini)
+  goal         Set an initiative goal
+  organize     Reorder pending tasks within one initiative
+  backlog      Hide an initiative from default dashboards
+  activate     Restore a backlog initiative
+  roadmap      Manage the project roadmap ledger
+  rename       Rename an initiative
+
+examine workflow state
+  help         Show the agent workflow briefing
+  skill        Render the canonical jacazul-flow agent skill
+  info         Show resolved runtime defaults
+  onboard      Render a one-shot agent context briefing
+  status       Show pending tasks for the current project
+  history      Show task or initiative history
+  active       List active tasks
+  blocked      List blocked tasks
+  overdue      List overdue tasks
+  ponder       Render the project initiative dashboard
+  plans        List initiative summaries (aliases: inis, initiatives)
+  tree         Show task dependency markers
+  next         List ready tasks
+
+work on the current task
+  execute      Start a ready task
+  outcome      Record the result required for completion
+  handoff      Start a task with handoff context
+  done         Complete a task and expose ready work
+  reopen       Return a completed task to pending
+  discard      Discard a task with an audit outcome
+  focus        Switch the project and session focus
+
+change and reprioritize work
+  amend        Correct a task description or ticket
+  urgent       Raise task urgency
+  block        Add a task dependency
+  unblock      Remove a task dependency
+  wait         Postpone task readiness
+
+preserve and maintain context
+  note         Add or delete structured task context
+  notes        List task annotations
+  context      Show direct and inherited task context
+  ticket       Link a task to an external ticket
+  session      Manage native project sessions
+
+maintain derived workflow state
+  cache        Inspect or clear derived output cache
+
+prepare and integrate changes
+  commit       Draft a conventional commit from focus
+
+migrate legacy state
+  migrate      Migrate legacy tw-flow workflow state
+
+ALIASES
+  Use 'jczl-flow help <alias>' for compatibility command details.
+
+AGENT RULES
+  Use short UUIDs for display, but resolve and persist full UUIDs.
+  Read status before acting. Treat errors and ACTION lines as workflow guidance.
+  Use 'jczl-flow help <command>' for prerequisites, effects, examples, and next action.
+
+NEXT
+  Run 'jczl-flow status' to see the current project's pending work.
+
+GLOBAL OPTIONS
+  -v, --verbose        Enable verbose mode
+  -V, --version        Show version
+      --project=       Project identity [$JACAZUL_PROJECT]
+      --taskdata=      Legacy Taskwarrior data directory
+      --task-binary=   Explicit Taskwarrior executable for migrations
+      --database-path= Project SQLite database path [$JACAZUL_FLOW_DATABASE_PATH]
+      --session=       Workflow session identity [$JACAZUL_SESSION]
+      --home=          Runtime home directory [$JACAZUL_HOME]
+  -h, --help           Show this help message
+$ jczl-flow help skill
+jczl-flow skill — Render the canonical jacazul-flow agent skill
+
+USAGE
+  jczl-flow skill [--out <dir>]
+
+ROLE
+  Use this to generate the native workflow skill a launcher installs for its agents.
+
+SIDE EFFECTS AND OUTPUT
+  - Renders the skill from the command registry, the task and annotation catalogs, and the runtime names.
+  - Without --out, prints the SKILL.md hub; with --out, writes the hub and its references below the directory.
+  - --out replaces generated files, removes reference files the skill no longer produces, and leaves other files alone.
+  - Does not open workflow storage or change project, task, focus, session, or cache state.
+
+EXAMPLES
+  - jczl-flow skill
+  - jczl-flow skill --out ./skills/jacazul-flow
+
+NEXT ACTION
+  Install the written directory as the jacazul-flow skill; agents use 'jczl-flow help <command>' for live syntax.
+$ jczl-flow help info
+jczl-flow info — Show resolved runtime defaults
+
+USAGE
+  jczl-flow info [--format text|json|jsonl|xml]
+
+ROLE
+  Use this before touching workflow state to inspect the runtime context selected for the invocation.
+
+PREREQUISITES
+  - Runtime values resolve from flags, launcher environment, or safe defaults.
+
+SIDE EFFECTS AND OUTPUT
+  - Reports project, session, home, Taskwarrior, database, format, and path existence values.
+  - Does not open SQLite, migrate legacy state, export tasks, or write runtime data.
+
+EXAMPLES
+  - jczl-flow info
+  - jczl-flow info --format json
+
+NEXT ACTION
+  Run 'jczl-flow focus' only after confirming the resolved database and project paths.
+$ jczl-flow help init
+jczl-flow init — Create or upgrade the project database
+
+USAGE
+  jczl-flow [--database-path <path>] init [--verbose]
+
+ROLE
+  Use this to create the project database ahead of the first workflow command, or to apply pending schema upgrades on demand.
+
+PREREQUISITES
+  - Runtime values resolve the project database path from flags, launcher environment, or safe defaults.
+  - init does not read or migrate Taskwarrior data; migrate an existing tw-flow/Taskwarrior silo with 'jczl-flow migrate taskwarrior' before the first init, or the empty database blocks that migration.
+  - For a pre-Goose v2/v3 database, back it up and use a release that still supports adopting those schemas before upgrading.
+
+SIDE EFFECTS AND OUTPUT
+  - Moves a database left at the previous release's path, creates a missing database, or applies pending schema migrations.
+  - Reports a created or upgraded database on stdout and stays quiet when the database is current; --verbose also reports the current state.
+  - Does not create initiatives, tasks, sessions, focus, or cache entries.
+
+EXAMPLES
+  - jczl-flow init
+  - jczl-flow init --verbose
+
+NEXT ACTION
+  Run 'jczl-flow plan <name> ...' or 'jczl-flow onboard' to start using the database.
+$ jczl-flow help onboard
+jczl-flow onboard — Render a one-shot agent context briefing
+
+USAGE
+  jczl-flow onboard [+tag] [-tag]
+
+ROLE
+  Use this once at agent bootstrap to load handoff, focus, context, and the current workflow view in a deterministic order.
+
+SIDE EFFECTS AND OUTPUT
+  - Renders the pending session handoff before focus and workflow context.
+  - Uses focused status when an anchor exists and the project dashboard otherwise.
+  - Records native dump delivery after the complete briefing renders; explicit session ack remains required.
+
+EXAMPLES
+  - jczl-flow onboard
+
+NEXT ACTION
+  Continue with the focused task, or use the lower-level focus, status, ponder, and session commands for diagnostics.
+$ jczl-flow help plan
+jczl-flow plan — Create an initiative and chained tasks
+
+USAGE
+  jczl-flow plan <initiative> <task> [<task>...]
+
+ROLE
+  Use this to create a first-class initiative and its ordered work chain.
+
+PREREQUISITES
+  - A project identity must resolve from --project or JACAZUL_PROJECT.
+  - Provide an initiative name and at least one non-empty task description.
+
+SIDE EFFECTS AND OUTPUT
+  - Creates the initiative in the project's SQLite database when absent.
+  - Creates one task per description; each task after the first depends on the previous task.
+  - Creates the whole plan or nothing: one invalid task leaves no initiative or task behind.
+  - Warns when a task title or initiative name is over 79 characters; rejects a new one over 120.
+  - Prints short UUIDs for the created tasks; full UUIDs remain the persisted identity.
+
+EXAMPLES
+  - jczl-flow plan parity 'Define schema' 'Implement store' 'Add tests'
+  - jczl-flow plan parity --database-path /tmp/parity.sqlite 'Define schema'
+
+ALIASES
+  - initiative, ini
+
+NEXT ACTION
+  Run 'jczl-flow status <initiative>' to inspect pending work, then execute the first ready task.
+$ jczl-flow help goal
+jczl-flow goal — Set an initiative goal
+
+USAGE
+  jczl-flow goal <initiative> <message...>
+
+ROLE
+  Use this to persist the initiative's first-class goal without turning it into a task or annotation.
+
+PREREQUISITES
+  - The initiative reference must resolve in the selected project.
+  - Provide a non-empty goal message.
+
+SIDE EFFECTS AND OUTPUT
+  - Persists the goal in initiative metadata and renders it in structured and dashboard reports.
+  - Clears affected dashboard and plans caches.
+
+EXAMPLES
+  - jczl-flow goal parity 'Ship deterministic workflow parity'
+
+NEXT ACTION
+  Run 'jczl-flow plans --format json --force' to inspect the persisted goal.
+$ jczl-flow help organize
+jczl-flow organize — Reorder pending tasks within one initiative
+
+USAGE
+  jczl-flow organize <order|first|after|block> <initiative> ...
+
+ROLE
+  Use this to change presentation order without changing lifecycle state or dependency readiness.
+
+PREREQUISITES
+  - Every task reference must resolve uniquely in the selected project and initiative.
+  - Only pending tasks may be moved or used as relative anchors.
+
+SIDE EFFECTS AND OUTPUT
+  - Persists an initiative-scoped task position and invalidates derived output cache.
+  - Keeps completed and active tasks immutable; blocked pending tasks remain blocked.
+  - Does not add dependencies, change task status, or change ready-task selection.
+
+EXAMPLES
+  - jczl-flow organize order parity 9a1b2c3d 8e7f6a5b
+  - jczl-flow organize first parity 9a1b2c3d
+  - jczl-flow organize after parity 9a1b2c3d 8e7f6a5b
+  - jczl-flow organize block parity 9a1b2c3d 8e7f6a5b --after 7d6c5b4a
+
+NEXT ACTION
+  Run 'jczl-flow status <initiative> --force' to verify the new order.
+$ jczl-flow help status
+jczl-flow status — Show pending tasks for the current project
+
+USAGE
+  jczl-flow status [initiative] [+tag] [-tag]
+
+ROLE
+  Use this as the hands-on view before switching focus or starting work.
+
+PREREQUISITES
+  - The project database is selected from --database-path or JACAZUL_PROJECT.
+
+SIDE EFFECTS AND OUTPUT
+  - Reads only the selected project's task state; another project's database is not queried.
+  - An empty database returns a quiet 'No tasks found.' result.
+  - Pending tasks are printed with short UUIDs and descriptions.
+
+EXAMPLES
+  - jczl-flow status
+  - jczl-flow status parity
+
+NEXT ACTION
+  Choose the first ready task in the initiative chain; do not skip a blocking dependency.
+$ jczl-flow help history
+jczl-flow history — Show task or initiative history
+
+USAGE
+  jczl-flow history task <uuid> | initiative|ini|plan <reference>
+
+ROLE
+  Use this to inspect immutable workflow events without changing state.
+
+SIDE EFFECTS AND OUTPUT
+  - Reads task or initiative history in chronological order using an explicit scope.
+
+EXAMPLES
+  - jczl-flow history task 57c3fc80
+  - jczl-flow history initiative parity
+
+NEXT ACTION
+  Use 'jczl-flow context <uuid>' for structured annotations and inherited context.
+$ jczl-flow help active
+jczl-flow active — List active tasks
+
+USAGE
+  jczl-flow active [initiative] [+tag] [-tag]
+
+ROLE
+  Use this to inspect tasks currently being executed in the project or one initiative.
+
+SIDE EFFECTS AND OUTPUT
+  - Prints only tasks with active status and their direct or inherited ticket context.
+
+EXAMPLES
+  - jczl-flow active
+  - jczl-flow active parity
+
+NEXT ACTION
+  Use 'jczl-flow status' for the full workflow view.
+$ jczl-flow help blocked
+jczl-flow blocked — List blocked tasks
+
+USAGE
+  jczl-flow blocked [initiative] [+tag] [-tag]
+
+ROLE
+  Use this to inspect pending tasks whose dependencies are unfinished.
+
+SIDE EFFECTS AND OUTPUT
+  - Prints pending tasks that cannot start because a dependency is not completed.
+
+EXAMPLES
+  - jczl-flow blocked
+  - jczl-flow blocked parity
+
+NEXT ACTION
+  Complete the blocking dependency before executing the task.
+$ jczl-flow help overdue
+jczl-flow overdue — List overdue tasks
+
+USAGE
+  jczl-flow overdue [initiative] [+tag] [-tag]
+
+ROLE
+  Use this to inspect pending tasks with a due date before today.
+
+SIDE EFFECTS AND OUTPUT
+  - Prints pending tasks whose normalized due date has elapsed.
+
+EXAMPLES
+  - jczl-flow overdue
+  - jczl-flow overdue parity
+
+NEXT ACTION
+  Review the task, update its plan, or execute it when dependencies are ready.
+$ jczl-flow help execute
+jczl-flow execute — Start a ready task
+
+USAGE
+  jczl-flow execute <task-uuid>
+
+ROLE
+  Use this to begin work on the next task whose dependencies are complete.
+
+PREREQUISITES
+  - The task must exist in the selected project database.
+  - Every dependency must be completed; blocked tasks fail with an ACTION.
+
+SIDE EFFECTS AND OUTPUT
+  - Moves the task from pending to active and records its start time.
+  - Does not silently switch to another initiative.
+
+EXAMPLES
+  - jczl-flow execute 57c3fc80
+
+NEXT ACTION
+  Do the work, then run 'jczl-flow outcome <uuid> <message>' before done.
+$ jczl-flow help outcome
+jczl-flow outcome — Record the result required for completion
+
+USAGE
+  jczl-flow outcome <task-uuid> <message...>
+
+ROLE
+  Use this to persist the result and handoff context before closing a task.
+
+SIDE EFFECTS AND OUTPUT
+  - Stores the outcome on the task and adds an OUTCOME annotation.
+  - Does not complete the task by itself.
+
+EXAMPLES
+  - jczl-flow outcome 57c3fc80 'Schema contract implemented'
+
+NEXT ACTION
+  Run 'jczl-flow done <uuid>' after the outcome is recorded.
+$ jczl-flow help note
+jczl-flow note — Add or delete structured task context
+
+USAGE
+  jczl-flow note <task-uuid> <type> <message...>
+
+ROLE
+  Use this to persist decisions, research, outcomes, handoffs, and other task context.
+
+PREREQUISITES
+  - The task must exist in the selected project database.
+  - Use a supported semantic type or 'delete' with a timestamp.
+
+SIDE EFFECTS AND OUTPUT
+  - Stores an uppercase annotation kind and message with a creation timestamp.
+  - Notes remain allowed on completed tasks; delete removes one timestamped annotation.
+
+EXAMPLES
+  - jczl-flow note 57c3fc80 decision 'Use the native store'
+  - jczl-flow note 57c3fc80 delete 2026-08-29T21:36:32.123Z
+
+NEXT ACTION
+  Run 'jczl-flow notes <uuid>' to inspect annotations or 'jczl-flow context <uuid>' for inherited context.
+$ jczl-flow help notes
+jczl-flow notes — List task annotations
+
+USAGE
+  jczl-flow notes <task-uuid>
+
+ROLE
+  Use this to inspect the durable annotations attached to one task.
+
+SIDE EFFECTS AND OUTPUT
+  - Prints annotation timestamps, semantic kinds, and messages.
+
+EXAMPLES
+  - jczl-flow notes 57c3fc80
+
+NEXT ACTION
+  Use a listed timestamp with 'jczl-flow note <uuid> delete <timestamp>' when removal is required.
+$ jczl-flow help context
+jczl-flow context — Show direct and inherited task context
+
+USAGE
+  jczl-flow context <task-uuid>
+
+ROLE
+  Use this to inspect annotations on a task and relevant dependency ancestors.
+
+SIDE EFFECTS AND OUTPUT
+  - Shows direct annotations and recursively inherited context in dependency-first order.
+  - Dependency cycles are bounded and cannot recurse indefinitely.
+
+EXAMPLES
+  - jczl-flow context 57c3fc80
+
+NEXT ACTION
+  Use 'jczl-flow status <initiative>' for the focused workflow view with inherited context.
+$ jczl-flow help ticket
+jczl-flow ticket — Link a task to an external ticket
+
+USAGE
+  jczl-flow ticket <task-uuid> <ticket>
+
+ROLE
+  Use this to persist an external issue or ticket reference for commit and status awareness.
+
+PREREQUISITES
+  - The task must exist and must not be completed.
+  - Provide a non-empty external ticket reference.
+
+SIDE EFFECTS AND OUTPUT
+  - Stores the direct ticket on the task and clears affected status and dashboard cache entries.
+  - Dependent tasks resolve the first available ticket recursively when no direct ticket exists.
+
+EXAMPLES
+  - jczl-flow ticket 57c3fc80 '#JAF-123'
+
+NEXT ACTION
+  Run 'jczl-flow status <initiative>' to verify direct or inherited ticket awareness.
+$ jczl-flow help handoff
+jczl-flow handoff — Start a task with handoff context
+
+USAGE
+  jczl-flow handoff <task-uuid> <message...>
+
+ROLE
+  Use this to transfer execution context and begin the next ready task.
+
+PREREQUISITES
+  - The target task must exist and its dependencies must be completed.
+  - The target task must not already be completed.
+
+SIDE EFFECTS AND OUTPUT
+  - Starts the target task when pending and records a HANDOFF annotation.
+  - Preserves the dependency chain and clears affected derived views.
+
+EXAMPLES
+  - jczl-flow handoff 57c3fc80 'Start implementation with the validated design'
+
+NEXT ACTION
+  Run 'jczl-flow notes <uuid>' or 'jczl-flow context <uuid>' to verify the handoff.
+$ jczl-flow help done
+jczl-flow done — Complete a task and expose ready work
+
+USAGE
+  jczl-flow done <task-uuid>
+
+ROLE
+  Use this only after the task outcome is recorded.
+
+PREREQUISITES
+  - The task must not already be completed.
+  - An OUTCOME record is mandatory.
+
+SIDE EFFECTS AND OUTPUT
+  - Marks the task completed and reports tasks newly unblocked in the same initiative.
+  - Preserves the dependency chain for the next focus switch.
+
+EXAMPLES
+  - jczl-flow done 57c3fc80
+
+NEXT ACTION
+  Switch focus to the reported ready task, then run 'jczl-flow execute <uuid>'.
+$ jczl-flow help reopen
+jczl-flow reopen — Return a completed task to pending
+
+USAGE
+  jczl-flow reopen <task-uuid>
+
+ROLE
+  Use this when more work is required on a completed task.
+
+SIDE EFFECTS AND OUTPUT
+  - Moves the task back to pending and clears completion disposition.
+  - Makes a completed initiative active again; a backlog initiative stays paused.
+  - Keeps the recorded outcome as historical context.
+
+EXAMPLES
+  - jczl-flow reopen 57c3fc80
+
+NEXT ACTION
+  Run 'jczl-flow execute <uuid>' after its dependencies are ready.
+$ jczl-flow help discard
+jczl-flow discard — Discard a task with an audit outcome
+
+USAGE
+  jczl-flow discard <task-uuid>
+
+ROLE
+  Use this instead of manually deleting or marking a task discarded.
+
+SIDE EFFECTS AND OUTPUT
+  - Completes the task with a discarded disposition.
+  - Adds an auditable OUTCOME record explaining the discard.
+
+EXAMPLES
+  - jczl-flow discard 57c3fc80
+
+NEXT ACTION
+  Run 'jczl-flow status' to inspect the remaining initiative chain.
+$ jczl-flow help focus
+jczl-flow focus — Switch the project and session focus
+
+USAGE
+  jczl-flow focus [<initiative>|show|plan|ini|task|pop|clear|back|ind|interest] [value]
+
+ROLE
+  Use this to move or inspect the agent anchor without losing the initiative chain.
+
+PREREQUISITES
+  - Focus is scoped to the selected project identity; a session without its own independent focus shares the project's global focus.
+  - focus task accepts a full UUID or an unambiguous short UUID.
+
+SIDE EFFECTS AND OUTPUT
+  - focus plan anchors the initiative and its next ready task.
+  - focus task pushes a task onto the session stack; focus pop returns to the previous task.
+  - focus clear removes the anchor but preserves the session record.
+  - Without ind, every focus write lands in the session's current scope: the shared global focus, or its own focus after focus ind.
+  - focus ind creates the session's independent focus; focus back drops it and refuses a session already in the global focus.
+  - A change to the global focus refreshes the cache of every session that reads it.
+  - session list shows the scope of every session; a session writing the global focus is registered in it.
+
+EXAMPLES
+  - jczl-flow focus show
+  - jczl-flow focus plan parity
+  - jczl-flow focus task 57c3fc80
+  - jczl-flow focus pop
+
+NEXT ACTION
+  Run 'jczl-flow execute <uuid>' only after the focused task is ready; use 'jczl-flow focus ind' for an isolated session.
+$ jczl-flow help session
+jczl-flow session — Manage native project sessions
+
+USAGE
+  jczl-flow session <list|show|resume|ack|dump|finalize|dumps|purge>
+
+ROLE
+  Use this to inspect anchors, resume handoffs, and manage persisted session state.
+
+PREREQUISITES
+  - Session state is scoped to the selected project and session ID.
+  - session purge is logical by default; only --hard --confirm can delete history.
+
+SIDE EFFECTS AND OUTPUT
+  - session list renders SESSION, SCOPE, PLAN, TASK, AGE, STATUS, and HANDOFF columns for every session of the project.
+  - session list marks the current session and hides logically purged sessions; --all shows them as purged.
+  - Handoff commands act on the session's handoff of its current scope, global or ind.
+  - session resume and session ack expose the handoff lifecycle without replaying acknowledged notes.
+  - session dump creates a draft; session finalize seals Actions, References, and Notes as a pending handoff.
+  - session dumps lists the current session by default and includes all project history with --all.
+  - session purge marks orphan sessions as purged, a state that hides them and refuses their writes; --hard --confirm permanently deletes already-purged history.
+
+EXAMPLES
+  - jczl-flow session list
+  - jczl-flow session list --all
+  - jczl-flow session dump
+  - jczl-flow session finalize 57c3fc80 --actions 'Run the next command'
+  - jczl-flow session dumps --all
+  - jczl-flow session purge
+  - jczl-flow session purge --hard --confirm
+
+NEXT ACTION
+  Use 'jczl-flow focus task <uuid>' to switch the current session anchor.
+$ jczl-flow help ponder
+jczl-flow ponder — Render the project initiative dashboard
+
+USAGE
+  jczl-flow ponder [--all] [--with-backlog] [--force]
+
+ROLE
+  Use this as the horizon view for initiative health and blocked work.
+
+SIDE EFFECTS AND OUTPUT
+  - Shows session context, pulse with Global and Registry counts, the plans with open tasks, the 15 most urgent open tasks, and the 3 most recently closed plans.
+  - Plans without open tasks are left out; use 'jczl-flow plans --closed' to find them.
+  - Uses a project/session-scoped cache unless --force is supplied.
+
+EXAMPLES
+  - jczl-flow ponder
+  - jczl-flow ponder --with-backlog --force
+
+NEXT ACTION
+  Use 'jczl-flow status' for the focused initiative and 'jczl-flow focus' to switch.
+$ jczl-flow help plans
+jczl-flow plans — List initiative summaries
+
+USAGE
+  jczl-flow plans [--all|--closed] [--with-backlog]
+
+ROLE
+  Use this to compare initiative lifecycle and work counts.
+
+SIDE EFFECTS AND OUTPUT
+  - Backlog initiatives are hidden unless --with-backlog is supplied; --closed shows completed initiatives only.
+
+EXAMPLES
+  - jczl-flow plans
+  - jczl-flow plans --all
+  - jczl-flow plans --closed
+
+ALIASES
+  - inis, initiatives
+
+NEXT ACTION
+  Choose an initiative and run 'jczl-flow focus plan <name>'.
+$ jczl-flow help backlog
+jczl-flow backlog — Hide an initiative from default dashboards
+
+USAGE
+  jczl-flow backlog <initiative>
+
+ROLE
+  Use this when an initiative is intentionally paused but must remain recoverable.
+
+SIDE EFFECTS AND OUTPUT
+  - Marks the initiative as backlog and clears derived dashboard cache.
+  - Keeps it in backlog until activate, even when its tasks change.
+
+EXAMPLES
+  - jczl-flow backlog old-plan
+
+NEXT ACTION
+  Use 'jczl-flow activate <initiative>' when work resumes.
+$ jczl-flow help activate
+jczl-flow activate — Restore a backlog initiative
+
+USAGE
+  jczl-flow activate <initiative>
+
+ROLE
+  Use this to return a paused initiative to normal dashboards.
+
+SIDE EFFECTS AND OUTPUT
+  - Marks the initiative active, or completed when all of its tasks are, and clears derived dashboard cache.
+
+EXAMPLES
+  - jczl-flow activate old-plan
+
+NEXT ACTION
+  Run 'jczl-flow focus plan <initiative>' to resume work.
+$ jczl-flow help tree
+jczl-flow tree — Show task dependency markers
+
+USAGE
+  jczl-flow tree [initiative] [+tag] [-tag]
+
+ROLE
+  Use this to inspect ready, waiting, blocked, active, and completed tasks together.
+
+SIDE EFFECTS AND OUTPUT
+  - Reads dependency edges without changing task state.
+  - Marks each task READY, WAITING (only a future wait date holds it), BLOCKED (a dependency is unfinished), ACTIVE, or DONE.
+
+EXAMPLES
+  - jczl-flow tree parity
+
+NEXT ACTION
+  Start the first READY task; blocked tasks need their dependency completed.
+$ jczl-flow help commit
+jczl-flow commit — Draft a conventional commit from focus
+
+USAGE
+  jczl-flow commit [--fix]
+
+ROLE
+  Use this after validation to derive a commit title from the focused task.
+
+PREREQUISITES
+  - A task must be focused in the current project session.
+  - The draft does not execute Git or stage files.
+
+SIDE EFFECTS AND OUTPUT
+  - Maps task mode to a conventional commit type.
+  - Carries an inherited ticket as Refs unless --fix is explicitly supplied.
+
+EXAMPLES
+  - jczl-flow commit
+  - jczl-flow commit --fix
+
+NEXT ACTION
+  Review the draft, stage only task-relevant files, and use git commit -F with approval.
+$ jczl-flow help roadmap
+jczl-flow roadmap — Manage the project roadmap ledger
+
+USAGE
+  jczl-flow roadmap <show|init|add|ship>
+
+ROLE
+  Use this to keep strategic initiative phases separate from operational task chains.
+
+PREREQUISITES
+  - roadmap init is allowed only when no roadmap ledger exists for the project.
+  - roadmap add requires --phase and --description.
+
+SIDE EFFECTS AND OUTPUT
+  - roadmap init projects current initiatives into strategic phases.
+  - roadmap ship marks one ledger entry shipped and preserves its history.
+  - Duplicate initialization fails with an ACTION instead of creating a second ledger.
+
+EXAMPLES
+  - jczl-flow roadmap show
+  - jczl-flow roadmap init
+  - jczl-flow roadmap add --phase next --description 'Define release plan'
+  - jczl-flow roadmap ship roadmap-123
+
+NEXT ACTION
+  Use 'jczl-flow roadmap show' before changing an existing phase.
+$ jczl-flow help initiative
+jczl-flow initiative — Alias for creating an initiative
+
+USAGE
+  jczl-flow initiative <initiative> <task> [<task>...]
+
+ROLE
+  Use this compatibility alias for 'jczl-flow plan'.
+
+SIDE EFFECTS AND OUTPUT
+  - Creates the same ordered initiative task chain as 'jczl-flow plan'.
+
+EXAMPLES
+  - jczl-flow initiative parity 'Define contract'
+
+NEXT ACTION
+  Run 'jczl-flow status <initiative>' to inspect the created work.
+$ jczl-flow help ini
+jczl-flow ini — Short alias for creating an initiative
+
+USAGE
+  jczl-flow ini <initiative> <task> [<task>...]
+
+ROLE
+  Use this compatibility alias for 'jczl-flow plan'.
+
+SIDE EFFECTS AND OUTPUT
+  - Creates the same ordered initiative task chain as 'jczl-flow plan'.
+
+EXAMPLES
+  - jczl-flow ini parity 'Define contract'
+
+NEXT ACTION
+  Run 'jczl-flow status <initiative>' to inspect the created work.
+$ jczl-flow help inis
+jczl-flow inis — Alias for listing initiatives
+
+USAGE
+  jczl-flow inis [--all] [--closed] [--with-backlog]
+
+ROLE
+  Use this compatibility alias for 'jczl-flow plans'.
+
+SIDE EFFECTS AND OUTPUT
+  - Lists the same initiative summaries as 'jczl-flow plans'.
+
+EXAMPLES
+  - jczl-flow inis --all
+
+NEXT ACTION
+  Focus the initiative with 'jczl-flow focus plan <initiative>'.
+$ jczl-flow help initiatives
+jczl-flow initiatives — Alias for listing initiatives
+
+USAGE
+  jczl-flow initiatives [--all] [--closed] [--with-backlog]
+
+ROLE
+  Use this compatibility alias for 'jczl-flow plans'.
+
+SIDE EFFECTS AND OUTPUT
+  - Lists the same initiative summaries as 'jczl-flow plans'.
+
+EXAMPLES
+  - jczl-flow initiatives --all
+
+NEXT ACTION
+  Focus the initiative with 'jczl-flow focus plan <initiative>'.
+$ jczl-flow help next
+jczl-flow next — List ready tasks
+
+USAGE
+  jczl-flow next [initiative] [+tag] [-tag]
+
+ROLE
+  Use this to find executable work without selecting blocked pending tasks.
+
+SIDE EFFECTS AND OUTPUT
+  - Lists pending tasks whose dependencies are completed.
+  - Reports no ready work without changing focus or task state.
+
+EXAMPLES
+  - jczl-flow next parity
+  - jczl-flow next +urgent
+
+NEXT ACTION
+  Run 'jczl-flow execute <uuid>' for a ready task.
+$ jczl-flow help amend
+jczl-flow amend — Correct a task description or ticket
+
+USAGE
+  jczl-flow amend <task-uuid> [description="..."] [ticket="..."] [+tag] [-tag]
+
+ROLE
+  Use this to correct a task's description, ticket, or stored tags without reopening completed work.
+
+SIDE EFFECTS AND OUTPUT
+  - Updates task description, external ticket metadata, and/or stored tags, all of them or nothing.
+  - Rejects an unknown field instead of ignoring it.
+  - Warns when the new description is over 79 characters; rejects it over 120. Record extra context with note.
+
+EXAMPLES
+  - jczl-flow amend 57c3fc80 description="Updated contract"
+  - jczl-flow amend 57c3fc80 +urgent -legacy
+
+NEXT ACTION
+  Run 'jczl-flow status <initiative>' to verify the metadata.
+$ jczl-flow help rename
+jczl-flow rename — Rename an initiative
+
+USAGE
+  jczl-flow rename <old-name> <new-name>
+
+ROLE
+  Use this to rename an initiative while preserving its task identities.
+
+SIDE EFFECTS AND OUTPUT
+  - Updates the initiative name and keeps task, focus, and ticket relationships intact.
+  - Rewrites the name in the plans of interest of every session of the project.
+  - Warns when the new name is over 79 characters; rejects it over 120. Record extra context with goal.
+
+EXAMPLES
+  - jczl-flow rename old-plan new-plan
+
+NEXT ACTION
+  Run 'jczl-flow status <new-name>' to verify the rename.
+$ jczl-flow help urgent
+jczl-flow urgent — Raise task urgency
+
+USAGE
+  jczl-flow urgent <task-uuid>
+
+ROLE
+  Use this to mark a task high priority; urgency is derived.
+
+SIDE EFFECTS AND OUTPUT
+  - Sets high priority without writing the derived urgency score.
+
+EXAMPLES
+  - jczl-flow urgent 57c3fc80
+
+NEXT ACTION
+  Run 'jczl-flow status' to continue with the urgent task.
+$ jczl-flow help block
+jczl-flow block — Add a task dependency
+
+USAGE
+  jczl-flow block <task-uuid> <dependency-uuid>
+
+ROLE
+  Use this to make one task wait for another task.
+
+SIDE EFFECTS AND OUTPUT
+  - Adds a dependency edge and removes the task from ready work until it is satisfied.
+  - Repeating an existing dependency changes nothing and reports that it already exists.
+
+EXAMPLES
+  - jczl-flow block 57c3fc80 4f8a1d20
+
+NEXT ACTION
+  Complete the dependency before executing the blocked task.
+$ jczl-flow help unblock
+jczl-flow unblock — Remove a task dependency
+
+USAGE
+  jczl-flow unblock <task-uuid> <dependency-uuid>
+
+ROLE
+  Use this to remove one dependency edge when the plan changes.
+
+SIDE EFFECTS AND OUTPUT
+  - Removes the selected dependency without changing task completion state.
+
+EXAMPLES
+  - jczl-flow unblock 57c3fc80 4f8a1d20
+
+NEXT ACTION
+  Run 'jczl-flow next' to inspect newly ready work.
+$ jczl-flow help wait
+jczl-flow wait — Postpone task readiness
+
+USAGE
+  jczl-flow wait <task-uuid> <YYYY-MM-DD|today|tomorrow>
+
+ROLE
+  Use this to keep a task out of ready work until a date.
+
+SIDE EFFECTS AND OUTPUT
+  - Persists a wait-until date without changing completion state.
+  - Until that date the task is WAITING: neither ready nor blocked. An explicit execute still starts it.
+
+EXAMPLES
+  - jczl-flow wait 57c3fc80 tomorrow
+
+NEXT ACTION
+  Run 'jczl-flow next' after the wait date to inspect readiness.
+$ jczl-flow help ship
+jczl-flow ship — Ship a roadmap phase
+
+USAGE
+  jczl-flow ship <roadmap-entry-id>
+
+ROLE
+  Use this compatibility alias to mark one roadmap phase as shipped.
+
+SIDE EFFECTS AND OUTPUT
+  - Marks a pending roadmap entry completed without changing operational tasks.
+
+EXAMPLES
+  - jczl-flow ship roadmap-123
+
+NEXT ACTION
+  Run 'jczl-flow roadmap show' to verify the shipped phase.
+$ jczl-flow help migrate
+jczl-flow migrate — Migrate legacy tw-flow workflow state
+
+USAGE
+  jczl-flow [--taskdata <dir>] [--task-binary <path>] migrate taskwarrior [--source <export.json>] [--legacy-map <path>] [--legacy-data-dir <dir>] [--apply] | --issues
+
+ROLE
+  Use only to migrate an existing tw-flow/Taskwarrior workflow; green-field projects should use native flow commands.
+
+PREREQUISITES
+  - This boundary is for existing tw-flow/Taskwarrior state, not green-field setup.
+  - By default, Taskwarrior must be available as the task executable; --task-binary selects an explicit executable and --source is an offline snapshot alternative.
+  - --legacy-map is optional; omitted entries and null values preserve the current fallback behavior.
+  - Dry-run is the default and does not write the native database.
+  - Use --apply only after reviewing the migration report.
+  - Use --issues after apply to inspect the persisted cutoff audit.
+
+SIDE EFFECTS AND OUTPUT
+  - Bridges an existing tw-flow/Taskwarrior workflow into native flow without making Taskwarrior a runtime dependency.
+  - Preflights task, invokes it without a shell, and passes the explicit Taskwarrior data directory.
+  - Applies only explicitly configured legacy annotation and mode mappings.
+  - Maps initiatives, UUIDs, dependencies, metadata, annotations, focus, and sessions.
+  - Persists apply-time migration issues for later inspection.
+  - Never imports derived caches or calls a ticket broker.
+
+EXAMPLES
+  - jczl-flow --taskdata /path/to/taskdata --task-binary /usr/bin/task migrate taskwarrior
+  - jczl-flow migrate taskwarrior --source /tmp/tasks.json --legacy-map /tmp/legacy-map.json
+  - jczl-flow --taskdata /path/to/taskdata migrate taskwarrior --legacy-data-dir /tmp/legacy-state --dry-run
+  - jczl-flow --taskdata /path/to/taskdata migrate taskwarrior --legacy-data-dir /tmp/legacy-state --apply
+  - jczl-flow migrate taskwarrior --source /tmp/tasks.json
+  - jczl-flow migrate taskwarrior --issues
+
+NEXT ACTION
+  Run the dry-run first, review the report, then use --apply and --issues after the cutoff audit is understood.
+$ jczl-flow help cache
+jczl-flow cache — Inspect or clear derived output cache
+
+USAGE
+  jczl-flow cache [info|clear [status|ponder]]
+
+ROLE
+  Use this to inspect cache entries or force a clean report boundary.
+
+SIDE EFFECTS AND OUTPUT
+  - Reports entries for the current project and session.
+  - Clears all cache entries or only status/ponder entries when scoped.
+
+EXAMPLES
+  - jczl-flow cache info
+  - jczl-flow cache clear status
+
+NEXT ACTION
+  Run 'jczl-flow status --force' or 'jczl-flow ponder --force' for a direct refresh.
+$ jczl-flow no-such-command
+ERROR: Unknown command `no-such-command'. Please specify one command of: activate, active, amend, backlog, block, blocked, cache, commit, context, discard, done, execute, focus, goal, handoff, help, history, info, init, migrate, next, note, notes, onboard, organize, outcome, overdue, plan, plans, ponder, rename, reopen, roadmap, session, skill, status, ticket, tree, unblock, urgent or wait
+ACTION: Review the command syntax or run 'jczl-flow help'.
+Usage:
+  jczl-flow [Options] command <command>
+
+Application Options:
+  -v, --verbose        Enable verbose mode
+  -V, --version        Show version
+      --project=       Project identity
+      --taskdata=      Legacy Taskwarrior data directory
+      --task-binary=   Explicit Taskwarrior executable for migrations
+      --database-path= Project SQLite database path
+      --session=       Workflow session identity
+      --home=          Runtime home directory
+
+Help Options:
+  -h, --help           Show this help message
+
+Available commands:
+  activate  Restore a backlog initiative
+  active    List active tasks
+  amend     Correct a task description or ticket
+  backlog   Hide an initiative from default dashboards
+  block     Add a task dependency
+  blocked   List blocked tasks
+  cache     Inspect or clear derived output cache
+  commit    Draft a conventional commit from focus
+  context   Show direct and inherited task context
+  discard   Discard a task with an audit outcome
+  done      Complete a task and expose ready work
+  execute   Start a ready task
+  focus     Switch the project and session focus
+  goal      Set an initiative goal
+  handoff   Start a task with handoff context
+  help      Show the agent workflow briefing
+  history   Show task or initiative history
+  info      Show resolved runtime defaults
+  init      Create or upgrade the project database
+  migrate   Migrate legacy tw-flow workflow state
+  next      List ready tasks
+  note      Add or delete structured task context
+  notes     List task annotations
+  onboard   Render a one-shot agent context briefing
+  organize  Reorder pending tasks within one initiative
+  outcome   Record the result required for completion
+  overdue   List overdue tasks
+  plan      Create an initiative and chained tasks (aliases: initiative, ini)
+  plans     List initiative summaries (aliases: inis, initiatives)
+  ponder    Render the project initiative dashboard
+  rename    Rename an initiative
+  reopen    Return a completed task to pending
+  roadmap   Manage the project roadmap ledger
+  session   Manage native project sessions
+  skill     Render the canonical jacazul-flow agent skill
+  status    Show pending tasks for the current project
+  ticket    Link a task to an external ticket
+  tree      Show task dependency markers
+  unblock   Remove a task dependency
+  urgent    Raise task urgency
+  wait      Postpone task readiness
