@@ -19,12 +19,15 @@ jobs:
         uses: actions/setup-go@v6
         with:
           go-version: ${{ matrix.go-version }}
-      - name: Install dependencies
+      - name: Check formatting and module files
         run: |
-          go mod tidy
+          make check
       - name: Report suspicious constructs
         run: |
           make vet
+      - name: Build without cgo
+        run: |
+          make build
       - name: Run go unit tests
         run: |
           make test

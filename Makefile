@@ -2,7 +2,7 @@
 
 BINARY := bin/jczl-flow
 
-.PHONY: build clean fmt help skill test tidy vet
+.PHONY: build check clean fmt help skill test tidy vet
 
 ## Display this help message
 help:
@@ -21,6 +21,13 @@ help:
 ## Build the standalone executable without cgo
 build:
 	CGO_ENABLED=0 go build -o $(BINARY) ./cmd/jczl-flow
+
+## Report unformatted files and go.mod drift without changing them
+check:
+	@files="$$(gofmt -l .)"; if [ -n "$$files" ]; then \
+		echo "ERROR: files need gofmt:"; echo "$$files"; \
+		echo "ACTION: Run 'make fmt'."; exit 1; fi
+	go mod tidy -diff
 
 ## Remove build artifacts and test cache
 clean:
