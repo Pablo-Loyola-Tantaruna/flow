@@ -222,6 +222,16 @@ func TestImportRollbackLeavesNoPartialHistory(t *testing.T) {
 
 	ctx := context.Background()
 	store := openStore(t, t.TempDir()+"/flow.sqlite3")
+	// The second task belongs to another project. Only the database knows that,
+	// so the import fails after its first rows are written.
+	foreign := task.ImportBundle{
+		ProjectID:   "project-beta",
+		Initiatives: []task.ImportedInitiative{{ID: "initiative-beta", ProjectID: "project-beta", Name: "beta", Status: task.InitiativeActive}},
+		Tasks:       []task.ImportedTask{{ID: "task-beta", InitiativeID: "initiative-beta", Description: "Beta task", Status: task.Pending, Priority: "M"}},
+	}
+	if _, err := store.ApplyImport(ctx, foreign); err != nil {
+		t.Fatalf("import beta: %v", err)
+	}
 	initiative := task.ImportedInitiative{
 		ID:        "initiative-import-rollback",
 		ProjectID: "project-alpha",
@@ -242,10 +252,12 @@ func TestImportRollbackLeavesNoPartialHistory(t *testing.T) {
 			Priority:     "M",
 			CreatedAt:    "2026-08-30T12:00:00Z",
 			UpdatedAt:    "2026-08-30T12:00:00Z",
-		}},
-		Dependencies: []task.ImportedDependency{{
-			TaskID:      "task-import-rollback",
-			DependsOnID: "missing-dependency",
+		}, {
+			ID:           "task-beta",
+			InitiativeID: initiative.ID,
+			Description:  "Stolen task",
+			Status:       task.Pending,
+			Priority:     "M",
 		}},
 		History: []task.HistoryEvent{{
 			TaskID:        "task-import-rollback",
@@ -256,8 +268,8 @@ func TestImportRollbackLeavesNoPartialHistory(t *testing.T) {
 			OccurredAt:    "2026-08-30T12:00:00Z",
 		}},
 	}
-	if _, err := store.ApplyImport(ctx, bundle); err == nil {
-		t.Fatal("invalid dependency import succeeded")
+	if _, err := store.ApplyImport(ctx, bundle); err == nil || !strings.Contains(err.Error(), "belongs to another project") {
+		t.Fatalf("import of a foreign task = %v, want an ownership refusal", err)
 	}
 	if tasks, err := store.ListTasks(ctx, "project-alpha", "rollback"); err != nil {
 		t.Fatalf("list rolled back tasks: %v", err)

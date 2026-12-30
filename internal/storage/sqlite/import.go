@@ -6,14 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
-// ApplyImport persists a validated import bundle in one project transaction.
+// ApplyImport validates a bundle and persists it in one transaction.
 func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task.ImportResult, error) {
-	if err := validateImportProject(bundle); err != nil {
+	if err := bundle.Validate(); err != nil {
 		return task.ImportResult{}, err
 	}
 	if err := ctx.Err(); err != nil {
@@ -27,10 +26,48 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 	defer tx.Rollback()
 
 	result := task.ImportResult{}
+	if err := importInitiatives(ctx, tx, bundle, &result); err != nil {
+		return task.ImportResult{}, err
+	}
+	if err := importTasks(ctx, tx, bundle, &result); err != nil {
+		return task.ImportResult{}, err
+	}
+	if err := importDependencies(ctx, tx, bundle, &result); err != nil {
+		return task.ImportResult{}, err
+	}
+	if err := importAnnotations(ctx, tx, bundle, &result); err != nil {
+		return task.ImportResult{}, err
+	}
+	if err := importHistory(ctx, tx, bundle, &result); err != nil {
+		return task.ImportResult{}, err
+	}
+	if err := importSessions(ctx, tx, bundle); err != nil {
+		return task.ImportResult{}, err
+	}
+	if err := importSessionNotes(ctx, tx, bundle); err != nil {
+		return task.ImportResult{}, err
+	}
+	if err := importIssues(ctx, tx, bundle, &result); err != nil {
+		return task.ImportResult{}, err
+	}
+	if err := importOrigin(ctx, tx, bundle); err != nil {
+		return task.ImportResult{}, err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM cache_entries WHERE project_id = ?`, bundle.ProjectID); err != nil {
+		return task.ImportResult{}, fmt.Errorf("clear imported project cache: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return task.ImportResult{}, fmt.Errorf("commit import: %w", err)
+	}
+	return result, nil
+}
+
+// importInitiatives adds or replaces the initiatives.
+func importInitiatives(ctx context.Context, tx *sql.Tx, bundle task.ImportBundle, result *task.ImportResult) error {
 	for _, initiative := range bundle.Initiatives {
 		exists, err := initiativeExists(ctx, tx, initiative.ID, bundle.ProjectID)
 		if err != nil {
-			return task.ImportResult{}, err
+			return err
 		}
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO initiatives
@@ -44,7 +81,7 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 				updated_at = excluded.updated_at
 		`, initiative.ID, initiative.ProjectID, initiative.Name, initiative.Status,
 			initiative.ExternalTicket, initiative.CreatedAt, initiative.UpdatedAt); err != nil {
-			return task.ImportResult{}, fmt.Errorf("import initiative %s: %w", initiative.ID, err)
+			return fmt.Errorf("import initiative %s: %w", initiative.ID, err)
 		}
 		if !exists {
 			result.Created++
@@ -52,19 +89,24 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 			result.Updated++
 		}
 	}
+	return nil
+}
 
+// importTasks adds or replaces the tasks and their tags, and clears their old
+// dependencies for importDependencies.
+func importTasks(ctx context.Context, tx *sql.Tx, bundle task.ImportBundle, result *task.ImportResult) error {
 	for _, imported := range bundle.Tasks {
 		bucket, err := task.NormalizeBucket(imported.Bucket)
 		if err != nil {
-			return task.ImportResult{}, fmt.Errorf("import task %s bucket: %w", imported.ID, err)
+			return fmt.Errorf("import task %s bucket: %w", imported.ID, err)
 		}
 		metadataJSON, err := encodeTaskMetadata(imported.Metadata)
 		if err != nil {
-			return task.ImportResult{}, fmt.Errorf("encode imported task %s metadata: %w", imported.ID, err)
+			return fmt.Errorf("encode imported task %s metadata: %w", imported.ID, err)
 		}
 		exists, err := taskExists(ctx, tx, imported.ID, bundle.ProjectID)
 		if err != nil {
-			return task.ImportResult{}, err
+			return err
 		}
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO tasks
@@ -101,7 +143,7 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 			imported.Disposition, imported.DueAt, imported.Priority, imported.Urgency,
 			imported.WaitUntil, imported.Mode, imported.ID, imported.InitiativeID,
 			metadataJSON, imported.CreatedAt, imported.UpdatedAt); err != nil {
-			return task.ImportResult{}, fmt.Errorf("import task %s: %w", imported.ID, err)
+			return fmt.Errorf("import task %s: %w", imported.ID, err)
 		}
 		if !exists {
 			result.Created++
@@ -109,34 +151,42 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 			result.Updated++
 		}
 		if err := validateStoredTags(imported.Tags); err != nil {
-			return task.ImportResult{}, fmt.Errorf("validate tags for task %s: %w", imported.ID, err)
+			return fmt.Errorf("validate tags for task %s: %w", imported.ID, err)
 		}
 		if err := replaceTaskTags(ctx, tx, imported.ID, imported.Tags); err != nil {
-			return task.ImportResult{}, err
+			return err
 		}
 		result.Tags += len(task.NormalizeTags(imported.Tags))
 		if _, err := tx.ExecContext(ctx, `DELETE FROM task_dependencies WHERE task_id = ?`, imported.ID); err != nil {
-			return task.ImportResult{}, fmt.Errorf("replace task dependencies %s: %w", imported.ID, err)
+			return fmt.Errorf("replace task dependencies %s: %w", imported.ID, err)
 		}
 	}
+	return nil
+}
 
+// importDependencies adds the edges between imported tasks.
+func importDependencies(ctx context.Context, tx *sql.Tx, bundle task.ImportBundle, result *task.ImportResult) error {
 	for _, dependency := range bundle.Dependencies {
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO task_dependencies (task_id, depends_on_id)
 			VALUES (?, ?)
 		`, dependency.TaskID, dependency.DependsOnID); err != nil {
-			return task.ImportResult{}, fmt.Errorf("import dependency %s: %w", dependency.TaskID, err)
+			return fmt.Errorf("import dependency %s: %w", dependency.TaskID, err)
 		}
 		result.Dependencies++
 	}
+	return nil
+}
 
+// importAnnotations adds the annotations a previous import did not.
+func importAnnotations(ctx context.Context, tx *sql.Tx, bundle task.ImportBundle, result *task.ImportResult) error {
 	for _, annotation := range bundle.Annotations {
 		var exists int
 		if err := tx.QueryRowContext(ctx, `
 			SELECT COUNT(*) FROM annotations
 			WHERE task_id = ? AND kind = ? AND body = ? AND created_at = ?
 		`, annotation.TaskID, annotation.Kind, annotation.Body, annotation.CreatedAt).Scan(&exists); err != nil {
-			return task.ImportResult{}, fmt.Errorf("check annotation %s: %w", annotation.TaskID, err)
+			return fmt.Errorf("check annotation %s: %w", annotation.TaskID, err)
 		}
 		if exists > 0 {
 			continue
@@ -145,42 +195,22 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 			INSERT INTO annotations (task_id, kind, body, created_at)
 			VALUES (?, ?, ?, ?)
 		`, annotation.TaskID, annotation.Kind, annotation.Body, annotation.CreatedAt); err != nil {
-			return task.ImportResult{}, fmt.Errorf("import annotation %s: %w", annotation.TaskID, err)
+			return fmt.Errorf("import annotation %s: %w", annotation.TaskID, err)
 		}
 		result.Annotations++
 	}
+	return nil
+}
 
+// importHistory adds the events a previous import did not.
+func importHistory(ctx context.Context, tx *sql.Tx, bundle task.ImportBundle, result *task.ImportResult) error {
 	for _, event := range bundle.History {
-		if event.TaskID == "" && event.InitiativeID == "" {
-			return task.ImportResult{}, errors.New("history event requires task or initiative ID")
-		}
-		if event.Source == "" || event.SourceEventID == "" || event.EventType == "" || event.OccurredAt == "" {
-			return task.ImportResult{}, fmt.Errorf("history event %q is incomplete", event.ID)
-		}
-		if event.TaskID != "" {
-			exists, err := taskExists(ctx, tx, event.TaskID, bundle.ProjectID)
-			if err != nil {
-				return task.ImportResult{}, err
-			}
-			if !exists {
-				return task.ImportResult{}, fmt.Errorf("history task %s not found", event.TaskID)
-			}
-		}
-		if event.InitiativeID != "" {
-			exists, err := initiativeExists(ctx, tx, event.InitiativeID, bundle.ProjectID)
-			if err != nil {
-				return task.ImportResult{}, err
-			}
-			if !exists {
-				return task.ImportResult{}, fmt.Errorf("history initiative %s not found", event.InitiativeID)
-			}
-		}
 		initiativeID := event.InitiativeID
 		if initiativeID == "" {
 			var err error
 			initiativeID, err = taskInitiativeID(ctx, tx, event.TaskID)
 			if err != nil {
-				return task.ImportResult{}, err
+				return err
 			}
 		}
 		eventID := event.ID
@@ -202,22 +232,23 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 			event.Source, event.SourceEventID, event.Sequence, event.EventType,
 			event.Property, event.OldValue, event.NewValue, event.OccurredAt,
 			event.Actor, event.SessionID, recordedAt); err != nil {
-			return task.ImportResult{}, fmt.Errorf("import history event %s: %w", event.SourceEventID, err)
+			return fmt.Errorf("import history event %s: %w", event.SourceEventID, err)
 		}
 		result.History++
 	}
+	return nil
+}
 
+// importSessions adds or replaces the session focus.
+func importSessions(ctx context.Context, tx *sql.Tx, bundle task.ImportBundle) error {
 	for _, session := range bundle.Sessions {
-		if session.State.ProjectID != bundle.ProjectID || session.State.SessionID == "" {
-			return task.ImportResult{}, fmt.Errorf("session %q crosses import project boundary", session.State.SessionID)
-		}
 		stackJSON, err := json.Marshal(session.State.TaskStack)
 		if err != nil {
-			return task.ImportResult{}, fmt.Errorf("encode imported session %s stack: %w", session.State.SessionID, err)
+			return fmt.Errorf("encode imported session %s stack: %w", session.State.SessionID, err)
 		}
 		interestsJSON, err := json.Marshal(session.State.PlansOfInterest)
 		if err != nil {
-			return task.ImportResult{}, fmt.Errorf("encode imported session %s interests: %w", session.State.SessionID, err)
+			return fmt.Errorf("encode imported session %s interests: %w", session.State.SessionID, err)
 		}
 		updatedAt := session.UpdatedAt
 		if updatedAt == "" {
@@ -236,36 +267,38 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 				updated_at = excluded.updated_at
 		`, bundle.ProjectID, session.State.SessionID, session.State.InitiativeID,
 			session.State.FocusedTaskID, string(stackJSON), string(interestsJSON), updatedAt); err != nil {
-			return task.ImportResult{}, fmt.Errorf("import session %s: %w", session.State.SessionID, err)
+			return fmt.Errorf("import session %s: %w", session.State.SessionID, err)
 		}
 	}
+	return nil
+}
 
+// importSessionNotes stores each legacy note as its session's first dump.
+func importSessionNotes(ctx context.Context, tx *sql.Tx, bundle task.ImportBundle) error {
 	for _, note := range bundle.SessionNotes {
-		if note.ProjectID != bundle.ProjectID || note.SessionID == "" {
-			return task.ImportResult{}, fmt.Errorf("session note %q crosses import project boundary", note.SessionID)
-		}
-		createdAt := note.UpdatedAt
-		if createdAt == "" {
-			createdAt = timestamp()
-		}
-		if err := insertLegacySessionDump(ctx, tx, note.ProjectID, note.SessionID, note.Content, note.AcknowledgedAt, createdAt); err != nil {
-			return task.ImportResult{}, err
+		if err := insertLegacySessionDump(ctx, tx, note.ProjectID, note.SessionID, note.Content, note.AcknowledgedAt, note.UpdatedAt); err != nil {
+			return err
 		}
 	}
+	return nil
+}
 
+// importIssues records what the operator has to review.
+func importIssues(ctx context.Context, tx *sql.Tx, bundle task.ImportBundle, result *task.ImportResult) error {
 	for _, issue := range bundle.Issues {
-		if issue.Severity == "" || issue.Message == "" {
-			return task.ImportResult{}, errors.New("migration issue requires severity and message")
-		}
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO migration_issues (project_id, severity, message, created_at)
 			VALUES (?, ?, ?, ?)
 		`, bundle.ProjectID, issue.Severity, issue.Message, timestamp()); err != nil {
-			return task.ImportResult{}, fmt.Errorf("persist migration issue: %w", err)
+			return fmt.Errorf("persist migration issue: %w", err)
 		}
 		result.Issues++
 	}
+	return nil
+}
 
+// importOrigin records the legacy source, when the caller declared one.
+func importOrigin(ctx context.Context, tx *sql.Tx, bundle task.ImportBundle) error {
 	if bundle.OriginPath != "" {
 		if _, err := tx.ExecContext(ctx, `
 			INSERT INTO migration_origins (project_id, origin_path, migrated_at)
@@ -274,61 +307,7 @@ func (s *Store) ApplyImport(ctx context.Context, bundle task.ImportBundle) (task
 				origin_path = excluded.origin_path,
 				migrated_at = excluded.migrated_at
 		`, bundle.ProjectID, bundle.OriginPath, timestamp()); err != nil {
-			return task.ImportResult{}, fmt.Errorf("record migration origin: %w", err)
-		}
-	}
-
-	if _, err := tx.ExecContext(ctx, `DELETE FROM cache_entries WHERE project_id = ?`, bundle.ProjectID); err != nil {
-		return task.ImportResult{}, fmt.Errorf("clear imported project cache: %w", err)
-	}
-	if err := tx.Commit(); err != nil {
-		return task.ImportResult{}, fmt.Errorf("commit import: %w", err)
-	}
-	return result, nil
-}
-
-func validateImportProject(bundle task.ImportBundle) error {
-	if strings.TrimSpace(bundle.ProjectID) == "" {
-		return errors.New("import project ID is required")
-	}
-	for _, initiative := range bundle.Initiatives {
-		if initiative.ProjectID != bundle.ProjectID {
-			return fmt.Errorf("initiative %s crosses project boundary", initiative.ID)
-		}
-	}
-	for _, current := range bundle.Tasks {
-		if current.ID == "" || current.InitiativeID == "" || current.Description == "" {
-			return errors.New("import task requires ID, initiative, and description")
-		}
-		if _, err := task.NormalizeBucket(current.Bucket); err != nil {
-			return fmt.Errorf("task %s: %w", current.ID, err)
-		}
-		if !current.Mode.Valid() {
-			return fmt.Errorf("task %s has invalid mode %d", current.ID, current.Mode)
-		}
-		if current.Priority != "L" && current.Priority != "M" && current.Priority != "H" {
-			return fmt.Errorf("task %s has invalid priority %q", current.ID, current.Priority)
-		}
-	}
-	for _, dependency := range bundle.Dependencies {
-		if dependency.TaskID == dependency.DependsOnID {
-			return fmt.Errorf("task %s depends on itself", dependency.TaskID)
-		}
-	}
-	for _, issue := range bundle.Issues {
-		if issue.Severity != "WARNING" && issue.Severity != "ERROR" {
-			return fmt.Errorf("migration issue %q has invalid severity %q", issue.Message, issue.Severity)
-		}
-		if strings.TrimSpace(issue.Message) == "" {
-			return errors.New("migration issue message cannot be empty")
-		}
-	}
-	for _, event := range bundle.History {
-		if event.TaskID == "" && event.InitiativeID == "" {
-			return errors.New("history event requires task or initiative ID")
-		}
-		if event.Source == "" || event.SourceEventID == "" || event.EventType == "" || event.OccurredAt == "" {
-			return fmt.Errorf("history event %q is incomplete", event.ID)
+			return fmt.Errorf("record migration origin: %w", err)
 		}
 	}
 	return nil

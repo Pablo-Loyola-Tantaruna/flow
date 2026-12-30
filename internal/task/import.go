@@ -21,6 +21,13 @@ type MigrationOrigin struct {
 	MigratedAt string
 }
 
+// Severities of a MigrationIssue. An error means a source record was not fully
+// imported; a warning means it was mapped or changed.
+const (
+	IssueWarning = "WARNING"
+	IssueError   = "ERROR"
+)
+
 // MigrationIssue is a warning or error produced while building or applying a snapshot.
 type MigrationIssue struct {
 	ID        int64

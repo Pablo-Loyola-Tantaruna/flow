@@ -354,7 +354,7 @@ func NewImporter(store *sqlite.Store) *Importer {
 
 // DryRun validates a bundle and reports the changes without writing.
 func (i *Importer) DryRun(ctx context.Context, bundle task.ImportBundle) (task.ImportResult, error) {
-	if err := validateBundle(bundle); err != nil {
+	if err := bundle.Validate(); err != nil {
 		return task.ImportResult{}, err
 	}
 	if err := ctx.Err(); err != nil {
@@ -373,13 +373,10 @@ func (i *Importer) DryRun(ctx context.Context, bundle task.ImportBundle) (task.I
 	}, nil
 }
 
-// Apply writes a validated bundle atomically to the native store.
+// Apply validates a bundle and writes it atomically to the native store.
 func (i *Importer) Apply(ctx context.Context, bundle task.ImportBundle) (task.ImportResult, error) {
 	if i == nil || i.store == nil {
 		return task.ImportResult{}, errors.New("migration store is required")
-	}
-	if err := validateBundle(bundle); err != nil {
-		return task.ImportResult{}, err
 	}
 	return i.store.ApplyImport(ctx, bundle)
 }
@@ -592,110 +589,4 @@ func migrateTags(source []string) ([]string, bool) {
 
 func migrationTimestamp() string {
 	return time.Now().UTC().Format(time.RFC3339Nano)
-}
-
-func validateBundle(bundle task.ImportBundle) error {
-	if strings.TrimSpace(bundle.ProjectID) == "" {
-		return errors.New("import project ID is required")
-	}
-	initiativeIDs := make(map[string]struct{}, len(bundle.Initiatives))
-	for _, initiative := range bundle.Initiatives {
-		if initiative.ID == "" || initiative.ProjectID != bundle.ProjectID || initiative.Name == "" {
-			return fmt.Errorf("invalid imported initiative %q", initiative.Name)
-		}
-		if _, exists := initiativeIDs[initiative.ID]; exists {
-			return fmt.Errorf("duplicate imported initiative %q", initiative.ID)
-		}
-		initiativeIDs[initiative.ID] = struct{}{}
-	}
-	taskIDs := make(map[string]struct{}, len(bundle.Tasks))
-	for _, current := range bundle.Tasks {
-		if current.ID == "" || current.InitiativeID == "" || current.Description == "" {
-			return errors.New("imported task requires ID, initiative, and description")
-		}
-		if _, exists := initiativeIDs[current.InitiativeID]; !exists {
-			return fmt.Errorf("task %q references unknown initiative %q", current.ID, current.InitiativeID)
-		}
-		if _, exists := taskIDs[current.ID]; exists {
-			return fmt.Errorf("duplicate imported task %q", current.ID)
-		}
-		if !current.Mode.Valid() {
-			return fmt.Errorf("task %q has invalid mode %d", current.ID, current.Mode)
-		}
-		if current.Priority != "L" && current.Priority != "M" && current.Priority != "H" {
-			return fmt.Errorf("task %q has invalid priority %q", current.ID, current.Priority)
-		}
-		taskIDs[current.ID] = struct{}{}
-	}
-	for _, dependency := range bundle.Dependencies {
-		if dependency.TaskID == dependency.DependsOnID {
-			return fmt.Errorf("task %q depends on itself", dependency.TaskID)
-		}
-		if _, exists := taskIDs[dependency.TaskID]; !exists {
-			return fmt.Errorf("dependency task %q is not in the import", dependency.TaskID)
-		}
-		if _, exists := taskIDs[dependency.DependsOnID]; !exists {
-			return fmt.Errorf("dependency target %q is not in the import", dependency.DependsOnID)
-		}
-	}
-	for _, annotation := range bundle.Annotations {
-		if _, exists := taskIDs[annotation.TaskID]; !exists {
-			return fmt.Errorf("annotation task %q is not in the import", annotation.TaskID)
-		}
-		if annotation.Kind == "" || annotation.Body == "" || annotation.CreatedAt == "" {
-			return fmt.Errorf("annotation for task %q is incomplete", annotation.TaskID)
-		}
-	}
-	for _, event := range bundle.History {
-		if event.TaskID == "" && event.InitiativeID == "" {
-			return errors.New("history event requires task or initiative ID")
-		}
-		if event.TaskID != "" {
-			if _, exists := taskIDs[event.TaskID]; !exists {
-				return fmt.Errorf("history event task %q is not in the import", event.TaskID)
-			}
-		}
-		if event.InitiativeID != "" {
-			if _, exists := initiativeIDs[event.InitiativeID]; !exists {
-				return fmt.Errorf("history event initiative %q is not in the import", event.InitiativeID)
-			}
-		}
-		if event.Source == "" || event.SourceEventID == "" || event.EventType == "" || event.OccurredAt == "" {
-			return fmt.Errorf("history event %q is incomplete", event.ID)
-		}
-	}
-	for _, session := range bundle.Sessions {
-		if session.State.ProjectID != bundle.ProjectID || session.State.SessionID == "" {
-			return fmt.Errorf("session %q crosses import project boundary", session.State.SessionID)
-		}
-		if session.State.InitiativeID != "" {
-			if _, exists := initiativeIDs[session.State.InitiativeID]; !exists {
-				return fmt.Errorf("session %q references unknown initiative %q", session.State.SessionID, session.State.InitiativeID)
-			}
-		}
-		if session.State.FocusedTaskID != "" {
-			if _, exists := taskIDs[session.State.FocusedTaskID]; !exists {
-				return fmt.Errorf("session %q references unknown task %q", session.State.SessionID, session.State.FocusedTaskID)
-			}
-		}
-		for _, entry := range session.State.TaskStack {
-			if _, exists := taskIDs[entry.TaskID]; !exists {
-				return fmt.Errorf("session %q stack references unknown task %q", session.State.SessionID, entry.TaskID)
-			}
-		}
-	}
-	for _, note := range bundle.SessionNotes {
-		if note.ProjectID != bundle.ProjectID || note.SessionID == "" || note.Content == "" || note.UpdatedAt == "" {
-			return fmt.Errorf("session note %q is incomplete or crosses import project boundary", note.SessionID)
-		}
-	}
-	for _, issue := range bundle.Issues {
-		if issue.Severity != "WARNING" && issue.Severity != "ERROR" {
-			return fmt.Errorf("migration issue has invalid severity %q", issue.Severity)
-		}
-		if strings.TrimSpace(issue.Message) == "" {
-			return errors.New("migration issue message cannot be empty")
-		}
-	}
-	return nil
 }
