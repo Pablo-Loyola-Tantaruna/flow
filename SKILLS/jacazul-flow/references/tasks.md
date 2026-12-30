@@ -3,7 +3,8 @@
 Owner of: task specs, modes, readiness, and the task lifecycle.
 
 A task belongs to one initiative and keeps a full UUID as its identity. Short
-UUIDs are presentation references and must be unambiguous.
+UUIDs are presentation references and must be unambiguous. A reference only
+matches tasks of the selected project; there are no wildcards.
 
 ## Spec
 
@@ -24,6 +25,9 @@ MODE|title|tag|due
 - The plan-spec tag field is accepted for legacy compatibility but is not the
   same as a stored Taskwarrior task tag; use `amend +tag` to manage stored tags.
 - The due field accepts `YYYY-MM-DD`, `yesterday`, `today`, `tomorrow`.
+
+`plan` creates every task or none: when one spec is invalid, correct it and run
+the same command again.
 
 Keep urgency cool: no due date unless the operator asks or it is logically
 mandatory, default priority, and raise priority with `urgent` only for the
@@ -64,11 +68,19 @@ it from there instead of asking for the mode of a listed task.
 
 ## Readiness
 
-A pending task is not necessarily ready: an unfinished dependency or a wait
-date blocks it, and `execute` refuses blocked work. Dependencies express
-order; do not hide ordering in prose.
+A pending task is `READY`, `BLOCKED`, or `WAITING`, and every report uses the
+same rule over the whole project:
 
-- `next` lists the ready tasks of an initiative.
+- `BLOCKED`: a dependency is unfinished, in this or another initiative.
+  `execute` refuses it.
+- `WAITING`: only a future wait date holds it back. It counts as neither ready
+  nor blocked, and `execute` still starts it when you ask for it by UUID.
+- `READY`: nothing holds it back.
+
+Dependencies express order; do not hide ordering in prose.
+
+- `next` lists the ready tasks of an initiative; `tree` shows the marker of
+  every task.
 - `block` adds a dependency and `unblock` removes it.
 - `wait` postpones a task until a date.
 
@@ -92,7 +104,8 @@ jczl-flow execute <second-uuid>
 
 - `reopen` returns a completed task to pending; `discard` drops a task and
   records why. Never close, discard, or mutate completed work silently.
-- `amend` corrects a task's description or ticket.
+- `amend` corrects a task's description, ticket, or tags in one step. It rejects
+  an unknown field and then changes nothing.
 - `commit` drafts a conventional commit message from the focus; it never
   stages or commits files.
 

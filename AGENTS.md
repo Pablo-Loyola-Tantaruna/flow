@@ -264,7 +264,9 @@ Adopt the following composition style for `flow`:
   the command registry metadata in `internal/cli/command.go` when behavior or
   help changes; never fix only a rendered artifact.
 - Run the skill contract tests and verify `jczl-flow skill` renders the updated
-  hub and references. Keep `docs/jacazul-flow-skill.md` synchronized with
+  hub and references. `SKILLS/jacazul-flow` is a committed render: run
+  `make skill` after changing a template or the registry; a contract test
+  fails when it is behind. Keep `docs/jacazul-flow-skill.md` synchronized with
   generator guarantees and decisions; generated skill output must not teach a
   lifecycle different from the implementation.
 - Add or update a contract test when the documentation or skill must preserve

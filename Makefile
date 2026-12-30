@@ -2,7 +2,7 @@
 
 BINARY := bin/jczl-flow
 
-.PHONY: build clean fmt help test tidy vet
+.PHONY: build clean fmt help skill test tidy vet
 
 ## Display this help message
 help:
@@ -32,6 +32,10 @@ fmt:
 	gofmt -w .
 	@command -v goimports >/dev/null 2>&1 && goimports -w . \
 		|| echo "goimports unavailable: import organization skipped"
+
+## Render the agent skill into SKILLS/
+skill:
+	go run ./cmd/jczl-flow skill --out SKILLS/jacazul-flow
 
 ## Run unit tests with race detection and no cache
 test:

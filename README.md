@@ -327,6 +327,7 @@ The existing behavior to preserve:
 make          # list the available targets
 make test     # go clean -testcache && go test -race -v ./...
 make vet      # go vet ./...
+make skill    # render the agent skill into SKILLS/jacazul-flow
 make build    # CGO_ENABLED=0 go build -o bin/jczl-flow ./cmd/jczl-flow
 ```
 

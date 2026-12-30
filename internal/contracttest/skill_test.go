@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -148,6 +149,29 @@ func TestSkillOutWritesLinkedTree(t *testing.T) {
 		}
 	}
 	assertNoStorage(t, harness)
+}
+
+// SKILLS/jacazul-flow is a committed copy of the generated skill. Without this
+// test a change to the templates or the registry leaves it behind silently.
+func TestCommittedSkillMatchesGenerator(t *testing.T) {
+	t.Parallel()
+
+	harness := testharness.NewHarness(t, "skill-project", "skill-session")
+	dir := filepath.Join(t.TempDir(), "jacazul-flow")
+	if output, err := runFlow(t, harness, "skill", "--out", dir); err != nil {
+		t.Fatalf("write skill tree: %v\n%s", err, output)
+	}
+
+	generated := readSkillTree(t, dir)
+	committed := readSkillTree(t, filepath.Join("..", "..", "SKILLS", "jacazul-flow"))
+	if got, want := sortedSkillFiles(committed), sortedSkillFiles(generated); !slices.Equal(got, want) {
+		t.Errorf("committed skill files = %v, want %v\nACTION: Run 'make skill' and commit SKILLS/.", got, want)
+	}
+	for name, content := range generated {
+		if committed[name] != content {
+			t.Errorf("SKILLS/jacazul-flow/%s differs from the generator\nACTION: Run 'make skill' and commit SKILLS/.", name)
+		}
+	}
 }
 
 func TestSkillOutRewritesTreeAndDropsStaleReferences(t *testing.T) {

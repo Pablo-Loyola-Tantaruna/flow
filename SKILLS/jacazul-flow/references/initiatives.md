@@ -43,6 +43,9 @@ the first task as `AC` annotations.
 - An initiative that is paused but not finished goes to `backlog`, which hides
   it from default dashboards; `activate` restores it. Do not discard or rename
   work to hide it.
+- The status follows the tasks: an initiative is completed when all of its
+  tasks are, and active again when one is reopened or added. In `backlog` it
+  stays paused whatever happens to its tasks, until `activate`.
 - `organize` reorders pending tasks inside one initiative.
 - `rename` changes an initiative's name and keeps its tasks, focus, and
   tickets; the plans of interest of every session follow the new name.
