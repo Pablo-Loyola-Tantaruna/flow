@@ -3,9 +3,6 @@ package cli
 import (
 	"fmt"
 	"strings"
-
-	"github.com/jacazul-ai/flow/internal/config"
-	"github.com/jacazul-ai/flow/internal/storage/sqlite"
 )
 
 // ExecuteCommand starts a ready task.
@@ -163,44 +160,4 @@ func (cmd *DiscardCommand) Execute(args []string) error {
 	}
 	fmt.Fprintf(cmd.appOpts.Out(), "Discarded task %s\n", shortID(current.ID))
 	return nil
-}
-
-func openStore(opts *config.AppOptions) (*sqlite.Store, error) {
-	store, _, err := settleStore(opts)
-	return store, err
-}
-
-// settleStore opens the project database after moving one left at the legacy
-// path, and reports whether that move happened.
-func settleStore(opts *config.AppOptions) (*sqlite.Store, bool, error) {
-	moved, err := sqlite.MoveLegacyDatabase(opts.LegacyDatabasePath, opts.DatabasePath)
-	if err != nil {
-		return nil, false, err
-	}
-	if moved {
-		fmt.Fprintf(opts.Stdout, "Moved legacy database to %s\n", opts.DatabasePath)
-	}
-
-	store, err := sqlite.OpenWithMigrationNotice(opts.Context(), opts.DatabasePath, func(info sqlite.MigrationInfo) error {
-		_, err := fmt.Fprintf(opts.Err(), "Schema upgrade required: v%d -> v%d; applying embedded migrations.\n", info.PreviousVersion, info.CurrentVersion)
-		return err
-	})
-	if err != nil {
-		return nil, moved, fmt.Errorf("open project database: %w", err)
-	}
-	return store, moved, nil
-}
-
-func oneTaskID(command string, args []string) (string, error) {
-	if len(args) != 1 || strings.TrimSpace(args[0]) == "" {
-		return "", fmt.Errorf("%s requires exactly one task UUID\nACTION: Run 'jczl-flow help %s'.", command, command)
-	}
-	return args[0], nil
-}
-
-func shortID(id string) string {
-	if len(id) <= 8 {
-		return id
-	}
-	return id[:8]
 }

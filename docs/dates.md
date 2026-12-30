@@ -64,7 +64,7 @@ with `time.RFC3339Nano` first and are not affected.
 
 ## Current: days and display
 
-- "Today" is the UTC date: `overdue` (`internal/cli/views.go`) and the
+- "Today" is the UTC date: `overdue` (`internal/cli/task_views.go`) and the
   `ponder` pulse (`Done Today`, overdue count in
   `internal/cli/dashboard.go`) compare against
   `time.Now().UTC().Format("2006-01-02")`. In Toronto, a task closed at
