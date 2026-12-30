@@ -1174,3 +1174,29 @@ func TestMigrationMapsTaskBucketsAndProjectsInactiveTasksOutOfTree(t *testing.T)
 		}
 	}
 }
+
+func TestMigrationDerivesInitiativeStatusAndOutcome(t *testing.T) {
+	t.Parallel()
+
+	harness := testharness.NewHarness(t, "project-alpha", "session")
+	source := harness.WriteFile(t, "source.json", []byte(`[
+  {"uuid": "11111111-1111-4111-8111-111111111111", "project": "finished", "description": "Closed task",
+   "status": "completed", "annotations": [{"description": "OUTCOME: first"}, {"description": "OUTCOME: second"}]},
+  {"uuid": "22222222-2222-4222-8222-222222222222", "project": "finished", "description": "Deleted task", "status": "deleted", "backlog": 1},
+  {"uuid": "33333333-3333-4333-8333-333333333333", "project": "open", "description": "Open task", "status": "pending"},
+  {"uuid": "44444444-4444-4444-8444-444444444444", "project": "open", "description": "Done task", "status": "completed",
+   "outcome": "field wins", "annotations": [{"description": "OUTCOME: note"}]}
+]`))
+	if output, err := runFlow(t, harness, "migrate", "taskwarrior", "--source", source, "--apply"); err != nil {
+		t.Fatalf("apply migration: %v\n%s", err, output)
+	}
+
+	requireInitiativeStatus(t, harness, "finished", "completed")
+	requireInitiativeStatus(t, harness, "open", "active")
+	rows := pinnedRows(t, harness.DatabasePath, "tasks")
+	for _, want := range []string{`description="Closed task" mode="" status="completed" outcome="first"`, `description="Done task" mode="" status="completed" outcome="field wins"`} {
+		if !strings.Contains(rows, want) {
+			t.Errorf("tasks = %s, want %s", rows, want)
+		}
+	}
+}
