@@ -3,8 +3,10 @@ package migration
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -69,7 +71,8 @@ func LoadLegacyState(dataDir string) ([]LegacySession, error) {
 	}
 
 	sessions := make([]LegacySession, 0, len(focusFiles))
-	for sessionID, path := range focusFiles {
+	for _, sessionID := range slices.Sorted(maps.Keys(focusFiles)) {
+		path := focusFiles[sessionID]
 		focus, err := loadFocusFile(path)
 		if err != nil {
 			return nil, err

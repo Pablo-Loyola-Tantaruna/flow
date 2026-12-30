@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/jacazul-ai/flow/internal/migration"
@@ -79,5 +80,34 @@ func TestLegacyStateMapsFocusAndSessionNote(t *testing.T) {
 	dump, found, err := store.GetLatestSessionDump(context.Background(), "project-alpha", "global", task.ScopeGlobal)
 	if err != nil || !found || dump.Status != task.SessionDumpRead || dump.AcknowledgedAt == "" {
 		t.Fatalf("loaded dump = %#v, found=%t, err=%v; want the acknowledged legacy note as a read dump", dump, found, err)
+	}
+}
+
+// Session warnings reach the operator in import order, so two runs over the
+// same directory must agree.
+func TestLoadLegacyStateReadsSessionsInOrder(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	want := []string{"a", "b", "c", "d", "e", "f", "g", "global"}
+	for _, id := range want {
+		name := "focus-" + id + ".json"
+		if id == "global" {
+			name = "focus.json"
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("{}"), 0o600); err != nil {
+			t.Fatalf("write %s: %v", name, err)
+		}
+	}
+	sessions, err := migration.LoadLegacyState(dir)
+	if err != nil {
+		t.Fatalf("load legacy state: %v", err)
+	}
+	var got []string
+	for _, session := range sessions {
+		got = append(got, session.SessionID)
+	}
+	if !slices.Equal(got, want) {
+		t.Fatalf("session order = %v, want %v", got, want)
 	}
 }
