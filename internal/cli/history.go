@@ -5,19 +5,13 @@ import (
 	"io"
 	"strings"
 
-	"github.com/jacazul-ai/flow/internal/config"
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
 // HistoryCommand renders immutable history for a task or initiative.
 type HistoryCommand struct {
+	appContext
 	ReportFormat
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *HistoryCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute reads task history or initiative history without mutating state.

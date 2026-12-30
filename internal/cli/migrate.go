@@ -33,18 +33,14 @@ func (cmd *MigrateCommand) Execute(args []string) error {
 
 // TaskwarriorMigrationCommand imports Taskwarrior state into native flow.
 type TaskwarriorMigrationCommand struct {
+	appContext
+
 	Source        string `long:"source" description:"Use an explicit Taskwarrior export JSON snapshot"`
 	LegacyMap     string `long:"legacy-map" description:"Optional legacy annotation and mode mapping JSON"`
 	LegacyDataDir string `long:"legacy-data-dir" description:"Optional legacy focus/session directory"`
 	Apply         bool   `long:"apply" description:"Write the migration to native SQLite"`
 	DryRun        bool   `long:"dry-run" description:"Validate without writing (default)"`
 	Issues        bool   `long:"issues" description:"List issues persisted by the last apply"`
-	appOpts       *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped options to the command.
-func (cmd *TaskwarriorMigrationCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute validates and optionally applies one Taskwarrior migration.

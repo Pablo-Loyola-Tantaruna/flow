@@ -3,18 +3,11 @@ package cli
 import (
 	"fmt"
 	"strings"
-
-	"github.com/jacazul-ai/flow/internal/config"
 )
 
 // TicketCommand links a task to an external ticket reference.
 type TicketCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *TicketCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute stores one direct ticket reference on a task.

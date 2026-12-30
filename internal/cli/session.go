@@ -31,14 +31,10 @@ func (cmd *SessionCommand) Execute(args []string) error {
 
 // SessionListCommand lists persisted sessions for the current project.
 type SessionListCommand struct {
+	appContext
 	ReportFormat
-	All     bool `long:"all" description:"Include purged sessions"`
-	appOpts *config.AppOptions
-}
 
-// SetAppOptions supplies project options to the command.
-func (cmd *SessionListCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	All bool `long:"all" description:"Include purged sessions"`
 }
 
 // Execute lists sessions, anchors, age, and activity status.
@@ -115,12 +111,7 @@ func (cmd *SessionListCommand) Execute(args []string) error {
 
 // SessionShowCommand shows the current session focus.
 type SessionShowCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *SessionShowCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute displays the current session focus.
@@ -128,17 +119,12 @@ func (cmd *SessionShowCommand) Execute(args []string) error {
 	if len(args) != 0 {
 		return fmt.Errorf("session show accepts no arguments")
 	}
-	return (&FocusShowCommand{appOpts: cmd.appOpts}).Execute(nil)
+	return (&FocusShowCommand{appContext: cmd.appContext}).Execute(nil)
 }
 
 // SessionResumeCommand displays a pending session handoff.
 type SessionResumeCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *SessionResumeCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute prints the pending dump or reports that it was acknowledged.
@@ -180,12 +166,7 @@ func (cmd *SessionResumeCommand) Execute(args []string) error {
 
 // SessionAckCommand acknowledges the latest pending session dump.
 type SessionAckCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *SessionAckCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute acknowledges the latest pending dump of the session.
@@ -226,12 +207,7 @@ func (cmd *SessionAckCommand) Execute(args []string) error {
 
 // SessionDumpCommand creates a draft from the current focus.
 type SessionDumpCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *SessionDumpCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute persists the current focus as a session handoff draft.
@@ -281,15 +257,11 @@ func (cmd *SessionDumpCommand) Execute(args []string) error {
 
 // SessionFinalizeCommand seals a draft after the agent supplies its sections.
 type SessionFinalizeCommand struct {
+	appContext
+
 	References string `long:"references" description:"Relevant tickets, commits, files, or links"`
 	Actions    string `long:"actions" description:"Ordered next actions for the dump"`
 	Notes      string `long:"notes" description:"Additional dump notes"`
-	appOpts    *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options.
-func (cmd *SessionFinalizeCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute finalizes one draft dump.
@@ -327,13 +299,9 @@ func (cmd *SessionFinalizeCommand) Execute(args []string) error {
 
 // SessionDumpsCommand lists the current session's dump metadata.
 type SessionDumpsCommand struct {
-	All     bool `long:"all" description:"Include history outside the current session state"`
-	appOpts *config.AppOptions
-}
+	appContext
 
-// SetAppOptions supplies project-scoped runtime options.
-func (cmd *SessionDumpsCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	All bool `long:"all" description:"Include history outside the current session state"`
 }
 
 // Execute lists dumps without loading their payloads.
@@ -375,14 +343,10 @@ func (cmd *SessionDumpsCommand) Execute(args []string) error {
 
 // SessionPurgeCommand marks orphan sessions or hard-deletes purged history.
 type SessionPurgeCommand struct {
+	appContext
+
 	Hard    bool `long:"hard" description:"Physically delete logically purged sessions"`
 	Confirm bool `long:"confirm" description:"Confirm the selected purge operation"`
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *SessionPurgeCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute applies logical purge by default and reserves physical deletion for --hard --confirm.

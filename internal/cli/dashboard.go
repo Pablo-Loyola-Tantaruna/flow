@@ -12,17 +12,13 @@ import (
 
 // PonderCommand renders the project-wide initiative dashboard.
 type PonderCommand struct {
+	appContext
 	ReportFormat
+
 	All         bool `long:"all" description:"Include completed initiatives"`
 	WithBacklog bool `long:"with-backlog" description:"Include backlog initiatives"`
 	Table       bool `long:"table" description:"Render the tactical readout as a table"`
 	Force       bool `long:"force" description:"Bypass the dashboard cache"`
-	appOpts     *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *PonderCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders initiative counts for the current project.
@@ -47,17 +43,13 @@ func (cmd *PonderCommand) Execute(args []string) error {
 
 // PlansCommand lists initiatives using the same dashboard model as ponder.
 type PlansCommand struct {
+	appContext
 	ReportFormat
+
 	All         bool `long:"all" description:"Include completed initiatives"`
 	Closed      bool `long:"closed" description:"Show completed initiatives only"`
 	WithBacklog bool `long:"with-backlog" description:"Include backlog initiatives"`
 	Force       bool `long:"force" description:"Bypass the dashboard cache"`
-	appOpts     *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *PlansCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute lists initiative summaries.
@@ -82,12 +74,7 @@ func (cmd *PlansCommand) Execute(args []string) error {
 
 // BacklogCommand hides an initiative from default dashboards.
 type BacklogCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *BacklogCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute moves an initiative to backlog.
@@ -97,12 +84,7 @@ func (cmd *BacklogCommand) Execute(args []string) error {
 
 // ActivateCommand restores an initiative from backlog.
 type ActivateCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *ActivateCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute activates an initiative.
@@ -112,14 +94,9 @@ func (cmd *ActivateCommand) Execute(args []string) error {
 
 // TreeCommand renders dependency markers for an initiative.
 type TreeCommand struct {
+	appContext
 	ReportFormat
 	TagArguments
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *TreeCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders a compact dependency tree view.

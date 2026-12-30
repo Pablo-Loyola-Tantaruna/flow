@@ -12,12 +12,7 @@ import (
 
 // NoteCommand adds or deletes structured task context.
 type NoteCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *NoteCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute adds an annotation or deletes one by creation timestamp.
@@ -74,13 +69,8 @@ func (cmd *NoteCommand) Execute(args []string) error {
 
 // NotesCommand lists all annotations attached to one task.
 type NotesCommand struct {
+	appContext
 	ReportFormat
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *NotesCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders annotations with their creation timestamps.
@@ -122,13 +112,8 @@ func (cmd *NotesCommand) Execute(args []string) error {
 
 // ContextCommand renders direct and inherited context for one task.
 type ContextCommand struct {
+	appContext
 	ReportFormat
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *ContextCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders the task context and dependency-inherited annotations.

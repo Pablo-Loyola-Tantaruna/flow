@@ -3,18 +3,11 @@ package cli
 import (
 	"fmt"
 	"strings"
-
-	"github.com/jacazul-ai/flow/internal/config"
 )
 
 // GoalCommand sets the first-class goal of an initiative.
 type GoalCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *GoalCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute stores all remaining arguments as one initiative goal.

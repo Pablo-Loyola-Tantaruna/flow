@@ -4,19 +4,13 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/jacazul-ai/flow/internal/config"
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
 // AmendCommand updates task description and ticket metadata.
 type AmendCommand struct {
+	appContext
 	TagArguments
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *AmendCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute applies description=, ticket= and tag updates to one task, all of
@@ -88,12 +82,7 @@ func parseAmendment(args []string) (task.TaskMetadataUpdate, error) {
 
 // RenameCommand renames an initiative and preserves its task identity.
 type RenameCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *RenameCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute renames one initiative.
@@ -121,12 +110,7 @@ func (cmd *RenameCommand) Execute(args []string) error {
 
 // UrgentCommand raises the supported task priority input.
 type UrgentCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *UrgentCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute marks a task high priority. Numeric urgency is derived and cannot
@@ -156,12 +140,7 @@ func (cmd *UrgentCommand) Execute(args []string) error {
 
 // BlockCommand adds a dependency to a task.
 type BlockCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *BlockCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute makes the first task depend on the second task.
@@ -199,12 +178,7 @@ func (cmd *BlockCommand) Execute(args []string) error {
 
 // UnblockCommand removes a dependency from a task.
 type UnblockCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *UnblockCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute removes one dependency edge.
@@ -237,12 +211,7 @@ func (cmd *UnblockCommand) Execute(args []string) error {
 
 // WaitCommand postpones task readiness until a date.
 type WaitCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *WaitCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute stores a normalized wait-until date.

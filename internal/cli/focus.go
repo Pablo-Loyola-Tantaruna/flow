@@ -13,6 +13,8 @@ import (
 
 // FocusCommand groups focus navigation commands.
 type FocusCommand struct {
+	appContext
+
 	Show     FocusShowCommand        `command:"show" description:"Show the current focus"`
 	Plan     FocusPlanCommand        `command:"plan" description:"Focus an initiative"`
 	Task     FocusTaskCommand        `command:"task" description:"Focus a task"`
@@ -23,7 +25,6 @@ type FocusCommand struct {
 	Ini      FocusPlanCommand        `command:"ini" description:"Focus an initiative"`
 	Interest FocusInterestCommand    `command:"interest" description:"Manage plans of interest"`
 	Args     []string                `positional-args:"yes"`
-	appOpts  *config.AppOptions
 }
 
 // SetAppOptions supplies project options to all focus subcommands.
@@ -53,10 +54,11 @@ func (cmd *FocusCommand) Execute(args []string) error {
 
 // FocusIndependentCommand provides focus operations for an isolated session.
 type FocusIndependentCommand struct {
-	Plan    FocusIndPlanCommand `command:"plan" description:"Focus an initiative independently"`
-	Task    FocusIndTaskCommand `command:"task" description:"Focus a task independently"`
-	Args    []string            `positional-args:"yes"`
-	appOpts *config.AppOptions
+	appContext
+
+	Plan FocusIndPlanCommand `command:"plan" description:"Focus an initiative independently"`
+	Task FocusIndTaskCommand `command:"task" description:"Focus a task independently"`
+	Args []string            `positional-args:"yes"`
 }
 
 // FocusIndPlanCommand focuses an initiative in the session's own scope.
@@ -96,13 +98,9 @@ func (cmd *FocusIndependentCommand) Execute(args []string) error {
 
 // FocusInterestCommand manages the initiatives shown by dashboard views.
 type FocusInterestCommand struct {
-	Args    []string `positional-args:"yes"`
-	appOpts *config.AppOptions
-}
+	appContext
 
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *FocusInterestCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	Args []string `positional-args:"yes"`
 }
 
 // Execute adds, removes, or lists plans of interest for the current session.
@@ -183,13 +181,8 @@ func (cmd *FocusInterestCommand) Execute(args []string) error {
 
 // FocusShowCommand displays the current session anchor.
 type FocusShowCommand struct {
+	appContext
 	ReportFormat
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *FocusShowCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders current focus state.
@@ -246,12 +239,7 @@ func focusRecord(state task.FocusState, initiativeName string) record {
 
 // FocusPlanCommand anchors a session to an initiative and its next ready task.
 type FocusPlanCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *FocusPlanCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute focuses an initiative and pushes its next ready task.
@@ -313,12 +301,7 @@ func (cmd *FocusPlanCommand) execute(args []string, independent bool) error {
 
 // FocusTaskCommand anchors a session to one task.
 type FocusTaskCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *FocusTaskCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute focuses a task and preserves its initiative anchor.
@@ -366,12 +349,7 @@ func (cmd *FocusTaskCommand) execute(args []string, independent bool) error {
 
 // FocusPopCommand returns to the previous task in the session stack.
 type FocusPopCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *FocusPopCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute pops the current task anchor.
@@ -423,12 +401,7 @@ func (cmd *FocusPopCommand) Execute(args []string) error {
 
 // FocusBackCommand exits the current independent session.
 type FocusBackCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *FocusBackCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute deletes the current non-global session and falls back to global focus.
@@ -460,12 +433,7 @@ func (cmd *FocusBackCommand) Execute(args []string) error {
 
 // FocusClearCommand clears the current session anchor.
 type FocusClearCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *FocusClearCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute clears the session focus without deleting the session.

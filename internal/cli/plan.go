@@ -5,18 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jacazul-ai/flow/internal/config"
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
 // PlanCommand creates a plan and its initial tasks.
 type PlanCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *PlanCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute creates one pending task for each description after the plan name.

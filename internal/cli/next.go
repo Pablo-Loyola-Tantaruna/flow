@@ -2,20 +2,13 @@ package cli
 
 import (
 	"fmt"
-
-	"github.com/jacazul-ai/flow/internal/config"
 )
 
 // NextCommand lists the next ready tasks for a project or initiative.
 type NextCommand struct {
+	appContext
 	ReportFormat
 	TagArguments
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *NextCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders pending tasks whose dependencies are complete.

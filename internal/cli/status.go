@@ -6,23 +6,17 @@ import (
 	"strings"
 	"time"
 
-	"github.com/jacazul-ai/flow/internal/config"
 	"github.com/jacazul-ai/flow/internal/storage/sqlite"
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
 // StatusCommand displays project task state.
 type StatusCommand struct {
+	appContext
 	ReportFormat
 	TagArguments
 	PendingOnly bool `long:"pending" description:"Show pending tasks only"`
 	Force       bool `long:"force" description:"Bypass the status cache"`
-	appOpts     *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *StatusCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute prints tasks, optionally filtered by initiative name.

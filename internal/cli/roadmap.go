@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/jacazul-ai/flow/internal/config"
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
@@ -23,13 +22,8 @@ func (cmd *RoadmapCommand) Execute(args []string) error {
 
 // RoadmapShowCommand displays roadmap phases.
 type RoadmapShowCommand struct {
+	appContext
 	ReportFormat
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *RoadmapShowCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute shows the current ledger.
@@ -76,12 +70,7 @@ func (cmd *RoadmapShowCommand) Execute(args []string) error {
 
 // RoadmapInitCommand creates the roadmap ledger from current initiatives.
 type RoadmapInitCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *RoadmapInitCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute initializes the roadmap once.
@@ -103,16 +92,12 @@ func (cmd *RoadmapInitCommand) Execute(args []string) error {
 
 // RoadmapAddCommand adds a manually classified phase.
 type RoadmapAddCommand struct {
+	appContext
+
 	Phase          string `long:"phase" description:"Roadmap phase"`
 	Description    string `long:"description" description:"Phase description"`
 	InitiativeID   string `long:"initiative-id" description:"Optional initiative UUID"`
 	InitiativeName string `long:"ini" description:"Optional initiative name"`
-	appOpts        *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *RoadmapAddCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute adds a phase to the ledger.
@@ -158,12 +143,7 @@ func (cmd *RoadmapAddCommand) Execute(args []string) error {
 
 // RoadmapShipCommand marks one roadmap phase as shipped.
 type RoadmapShipCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *RoadmapShipCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute marks a roadmap phase as shipped by ID or description.

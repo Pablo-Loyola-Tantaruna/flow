@@ -5,19 +5,14 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/jacazul-ai/flow/internal/config"
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
 // CommitCommand renders a conventional commit draft without executing Git.
 type CommitCommand struct {
-	Fix     bool `long:"fix" description:"Use a Fixes footer when a ticket exists"`
-	appOpts *config.AppOptions
-}
+	appContext
 
-// SetAppOptions supplies project options to the command.
-func (cmd *CommitCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	Fix bool `long:"fix" description:"Use a Fixes footer when a ticket exists"`
 }
 
 // Execute renders the draft for the focused task.

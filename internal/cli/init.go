@@ -56,12 +56,7 @@ func InitStorage(opts *config.AppOptions) (InitResult, error) {
 // InitCommand creates or upgrades the project database without touching
 // initiatives, tasks, sessions, focus, or cache state.
 type InitCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies resolved runtime options to the command.
-func (cmd *InitCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute settles the project database and reports what that changed.

@@ -71,13 +71,9 @@ var kindGuidance = map[string]string{
 
 // SkillCommand renders the canonical jacazul-flow agent skill.
 type SkillCommand struct {
-	Out     string `long:"out" value-name:"DIR" description:"Write the complete skill tree to DIR"`
-	appOpts *config.AppOptions
-}
+	appContext
 
-// SetAppOptions supplies the output stream to the command.
-func (cmd *SkillCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	Out string `long:"out" value-name:"DIR" description:"Write the complete skill tree to DIR"`
 }
 
 // Execute prints the skill hub, or writes the whole tree with --out, without

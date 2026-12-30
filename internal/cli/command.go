@@ -5,23 +5,17 @@ import (
 	"io"
 	"strings"
 
-	"github.com/jacazul-ai/flow/internal/config"
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
 // HelpCommand renders agent-facing workflow guidance.
 type HelpCommand struct {
-	appOpts *config.AppOptions
+	appContext
 }
 
 // NewHelpCommand creates a help command backed by the command registry.
 func NewHelpCommand() *HelpCommand {
 	return &HelpCommand{}
-}
-
-// SetAppOptions supplies the output streams to the command.
-func (cmd *HelpCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute prints root help or the operational brief for one command.

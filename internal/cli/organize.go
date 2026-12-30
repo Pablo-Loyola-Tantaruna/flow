@@ -24,12 +24,7 @@ func (cmd *OrganizeCommand) Execute(args []string) error {
 
 // OrganizeOrderCommand permutes only the pending-task slots named by the user.
 type OrganizeOrderCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped options to the command.
-func (cmd *OrganizeOrderCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute reorders selected pending-task slots in the supplied initiative.
@@ -42,12 +37,7 @@ func (cmd *OrganizeOrderCommand) Execute(args []string) error {
 
 // OrganizeFirstCommand moves one pending task to the first pending slot.
 type OrganizeFirstCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped options to the command.
-func (cmd *OrganizeFirstCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute moves one task to the first pending slot.
@@ -60,12 +50,7 @@ func (cmd *OrganizeFirstCommand) Execute(args []string) error {
 
 // OrganizeAfterCommand moves one pending task after a pending anchor task.
 type OrganizeAfterCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped options to the command.
-func (cmd *OrganizeAfterCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute moves a task after one anchor.
@@ -78,14 +63,10 @@ func (cmd *OrganizeAfterCommand) Execute(args []string) error {
 
 // OrganizeBlockCommand moves an ordered pending-task block to a first or relative position.
 type OrganizeBlockCommand struct {
-	First   bool   `long:"first" description:"Move the block to the first pending slot"`
-	After   string `long:"after" description:"Move the block after this pending task reference"`
-	appOpts *config.AppOptions
-}
+	appContext
 
-// SetAppOptions supplies project-scoped options to the command.
-func (cmd *OrganizeBlockCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	First bool   `long:"first" description:"Move the block to the first pending slot"`
+	After string `long:"after" description:"Move the block after this pending task reference"`
 }
 
 // Execute moves an ordered block of pending tasks.

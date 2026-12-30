@@ -2,19 +2,12 @@ package cli
 
 import (
 	"fmt"
-
-	"github.com/jacazul-ai/flow/internal/config"
 )
 
 // CacheCommand inspects and clears derived output cache entries.
 type CacheCommand struct {
+	appContext
 	ReportFormat
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *CacheCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute supports cache info and scoped cache clear operations.

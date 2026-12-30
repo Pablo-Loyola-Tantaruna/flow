@@ -10,12 +10,7 @@ import (
 
 // ExecuteCommand starts a ready task.
 type ExecuteCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *ExecuteCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute starts one task after checking its dependency chain.
@@ -45,12 +40,7 @@ func (cmd *ExecuteCommand) Execute(args []string) error {
 
 // OutcomeCommand records the required outcome for a task.
 type OutcomeCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *OutcomeCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute records all remaining arguments as one outcome message.
@@ -79,12 +69,7 @@ func (cmd *OutcomeCommand) Execute(args []string) error {
 
 // DoneCommand completes a task after its outcome gate passes.
 type DoneCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *DoneCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute completes one task and reports newly ready tasks in its initiative.
@@ -122,12 +107,7 @@ func (cmd *DoneCommand) Execute(args []string) error {
 
 // ReopenCommand reopens a completed task.
 type ReopenCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *ReopenCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute reopens one completed task.
@@ -157,12 +137,7 @@ func (cmd *ReopenCommand) Execute(args []string) error {
 
 // DiscardCommand discards a task with an audit outcome.
 type DiscardCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project options to the command.
-func (cmd *DiscardCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute discards one task and records the audit outcome.

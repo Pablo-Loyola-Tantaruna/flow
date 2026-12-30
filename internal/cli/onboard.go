@@ -12,14 +12,9 @@ import (
 
 // OnboardCommand renders one deterministic agent context briefing.
 type OnboardCommand struct {
+	appContext
 	ReportFormat
 	TagArguments
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project and session options to the onboard command.
-func (cmd *OnboardCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders handoff, focus, context, and the appropriate workflow view.

@@ -10,13 +10,8 @@ import (
 
 // InfoCommand reports the resolved runtime context without opening storage.
 type InfoCommand struct {
+	appContext
 	ReportFormat
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies resolved runtime options to the command.
-func (cmd *InfoCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders runtime paths, sources, and existence checks.

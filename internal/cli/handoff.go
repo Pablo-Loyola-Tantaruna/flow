@@ -4,18 +4,12 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/jacazul-ai/flow/internal/config"
 	"github.com/jacazul-ai/flow/internal/task"
 )
 
 // HandoffCommand starts a task and records its handoff context.
 type HandoffCommand struct {
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *HandoffCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
+	appContext
 }
 
 // Execute starts the target task when needed and adds a HANDOFF annotation.

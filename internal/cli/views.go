@@ -11,14 +11,9 @@ import (
 
 // ActiveCommand lists tasks currently being executed.
 type ActiveCommand struct {
+	appContext
 	ReportFormat
 	TagArguments
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *ActiveCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders active tasks for the current project or initiative.
@@ -30,14 +25,9 @@ func (cmd *ActiveCommand) Execute(args []string) error {
 
 // BlockedCommand lists pending tasks with unfinished dependencies.
 type BlockedCommand struct {
+	appContext
 	ReportFormat
 	TagArguments
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *BlockedCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders blocked tasks for the current project or initiative.
@@ -49,14 +39,9 @@ func (cmd *BlockedCommand) Execute(args []string) error {
 
 // OverdueCommand lists pending tasks whose due date is before today.
 type OverdueCommand struct {
+	appContext
 	ReportFormat
 	TagArguments
-	appOpts *config.AppOptions
-}
-
-// SetAppOptions supplies project-scoped runtime options to the command.
-func (cmd *OverdueCommand) SetAppOptions(opts *config.AppOptions) {
-	cmd.appOpts = opts
 }
 
 // Execute renders overdue tasks for the current project or initiative.

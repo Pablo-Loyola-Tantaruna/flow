@@ -205,7 +205,8 @@ Adopt the following composition style for `flow`:
   positional argument rules and validation in that command, not in the root
   parser or a shared options package.
 - Resolve process-wide and project-scoped options once at dispatch, then pass
-  them through a small consumer-owned handoff such as `SetAppOptions`. Never
+  them through a small consumer-owned handoff: a command embeds `appContext`
+  instead of copying its `SetAppOptions`. Never
   use package globals or hidden mutable configuration.
 - Keep the process boundary responsible for `os.Exit`, help rendering, version
   output, stderr formatting, and exit status. Command packages return errors
