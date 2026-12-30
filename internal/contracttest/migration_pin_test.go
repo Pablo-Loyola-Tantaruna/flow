@@ -135,14 +135,15 @@ func pinnedRows(t *testing.T, path string, table string) string {
 		if err := rows.Scan(targets...); err != nil {
 			t.Fatalf("scan %s: %v", table, err)
 		}
+		var fields []string
 		for index, value := range values {
 			generatedID := columns[index] == "id" && (table == "workflow_history" || table == "session_dumps")
 			if _, blob := value.([]byte); blob || generatedID {
 				continue
 			}
-			fmt.Fprintf(&out, "%s=%q ", columns[index], fmt.Sprint(value))
+			fields = append(fields, fmt.Sprintf("%s=%q", columns[index], fmt.Sprint(value)))
 		}
-		out.WriteString("\n")
+		out.WriteString(strings.Join(fields, " ") + "\n")
 	}
 	if err := rows.Err(); err != nil {
 		t.Fatalf("read %s: %v", table, err)
