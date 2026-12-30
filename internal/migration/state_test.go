@@ -43,17 +43,17 @@ func TestLegacyStateMapsFocusAndSessionNote(t *testing.T) {
 		t.Fatalf("sessions = %#v, want global session", sessions)
 	}
 
-	bundle, warnings, err := migration.BuildBundleWithState("project-alpha", []migration.LegacyTask{{
+	bundle, err := migration.BuildBundle(migration.Snapshot{ProjectID: "project-alpha", Tasks: []migration.LegacyTask{{
 		UUID:        firstUUID,
 		Project:     "parity",
 		Description: "Task",
 		Status:      "pending",
-	}}, sessions)
+	}}, Sessions: sessions})
 	if err != nil {
 		t.Fatalf("build state bundle: %v", err)
 	}
-	if len(warnings) != 0 {
-		t.Fatalf("state warnings = %v, want none", warnings)
+	if len(bundle.Issues) != 0 {
+		t.Fatalf("state warnings = %v, want none", bundle.Issues)
 	}
 	if len(bundle.Sessions) != 1 || bundle.Sessions[0].State.FocusedTaskID != firstUUID {
 		t.Fatalf("imported sessions = %#v, want focused task", bundle.Sessions)

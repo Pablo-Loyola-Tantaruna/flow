@@ -74,13 +74,17 @@ func (cmd *TaskwarriorMigrationCommand) Execute(args []string) error {
 	if err != nil {
 		return err
 	}
-	bundle, warnings, err := migration.BuildBundleWithStateAndMap(cmd.appOpts.ProjectID, source, legacyState, legacyMap)
+	bundle, err := migration.BuildBundle(migration.Snapshot{
+		ProjectID: cmd.appOpts.ProjectID,
+		Tasks:     source,
+		Sessions:  legacyState,
+		Map:       legacyMap,
+	})
 	if err != nil {
 		return err
 	}
-	issues := migrationIssues(warnings)
-	bundle.Issues = issues
-	hasErrors := printMigrationIssues(cmd.appOpts.Out(), issues)
+	printMigrationIssues(cmd.appOpts.Out(), bundle.Issues)
+	hasErrors := hasRecordErrors(bundle.Issues)
 	if !cmd.Apply {
 		result, err := migration.NewImporter(nil).DryRun(cmd.appOpts.Context(), bundle)
 		if err != nil {
@@ -118,29 +122,10 @@ func (cmd *TaskwarriorMigrationCommand) Execute(args []string) error {
 	return nil
 }
 
-func migrationIssues(warnings []string) []task.MigrationIssue {
-	issues := make([]task.MigrationIssue, 0, len(warnings))
-	for _, warning := range warnings {
-		severity := "WARNING"
-		message := warning
-		if strings.HasPrefix(warning, "ERROR:") {
-			severity = "ERROR"
-			message = strings.TrimSpace(strings.TrimPrefix(warning, "ERROR:"))
-		}
-		issues = append(issues, task.MigrationIssue{Severity: severity, Message: message})
-	}
-	return issues
-}
-
-func printMigrationIssues(out io.Writer, issues []task.MigrationIssue) bool {
-	hasErrors := false
+func printMigrationIssues(out io.Writer, issues []task.MigrationIssue) {
 	for _, issue := range issues {
 		fmt.Fprintf(out, "%s: %s\n", issue.Severity, issue.Message)
-		if issue.Severity == "ERROR" {
-			hasErrors = true
-		}
 	}
-	return hasErrors
 }
 
 func migrationRecordErrors() error {
@@ -185,12 +170,15 @@ func MigrateTaskwarrior(opts *config.AppOptions, request MigrationRequest) (Migr
 	if err != nil {
 		return MigrationOutcome{}, err
 	}
-	bundle, warnings, err := migration.BuildBundleWithStateAndMap(opts.ProjectID, source, legacyState, migration.LegacyMap{})
+	bundle, err := migration.BuildBundle(migration.Snapshot{
+		ProjectID: opts.ProjectID,
+		Tasks:     source,
+		Sessions:  legacyState,
+	})
 	if err != nil {
 		return MigrationOutcome{}, err
 	}
-	outcome := MigrationOutcome{Applied: request.Apply, Issues: migrationIssues(warnings)}
-	bundle.Issues = outcome.Issues
+	outcome := MigrationOutcome{Applied: request.Apply, Issues: bundle.Issues}
 	bundle.OriginPath = request.Origin
 
 	if request.Apply {
@@ -260,7 +248,7 @@ func removeDatabaseFiles(path string) {
 
 func hasRecordErrors(issues []task.MigrationIssue) bool {
 	for _, issue := range issues {
-		if issue.Severity == "ERROR" {
+		if issue.Severity == task.IssueError {
 			return true
 		}
 	}

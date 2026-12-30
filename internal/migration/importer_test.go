@@ -23,7 +23,7 @@ func TestBuildBundleMapsLegacyWorkflowState(t *testing.T) {
 	if err != nil {
 		t.Fatalf("encode dependency fixture: %v", err)
 	}
-	bundle, warnings, err := migration.BuildBundle("project-alpha", []migration.LegacyTask{
+	bundle, err := migration.BuildBundle(migration.Snapshot{ProjectID: "project-alpha", Tasks: []migration.LegacyTask{
 		{
 			ID:             1,
 			UUID:           firstUUID,
@@ -51,12 +51,12 @@ func TestBuildBundleMapsLegacyWorkflowState(t *testing.T) {
 			Entry:       "20260830T120300Z",
 			Modified:    "20260830T120400Z",
 		},
-	})
+	}})
 	if err != nil {
 		t.Fatalf("build import bundle: %v", err)
 	}
-	if len(warnings) != 0 {
-		t.Fatalf("bundle warnings = %v, want none", warnings)
+	if len(bundle.Issues) != 0 {
+		t.Fatalf("bundle warnings = %v, want none", bundle.Issues)
 	}
 	if len(bundle.Initiatives) != 1 || bundle.Initiatives[0].Name != "parity" {
 		t.Fatalf("initiatives = %#v, want parity initiative", bundle.Initiatives)
@@ -83,17 +83,17 @@ func TestBuildBundlePreservesOverLimitLegacyTitleInMetadata(t *testing.T) {
 	t.Parallel()
 
 	full := strings.Repeat("x", 121)
-	bundle, warnings, err := migration.BuildBundle("project-alpha", []migration.LegacyTask{{
+	bundle, err := migration.BuildBundle(migration.Snapshot{ProjectID: "project-alpha", Tasks: []migration.LegacyTask{{
 		UUID:        firstUUID,
 		Project:     "parity",
 		Description: "[EXECUTE] " + full,
 		Status:      "pending",
-	}})
+	}}})
 	if err != nil {
 		t.Fatalf("build long-title bundle: %v", err)
 	}
-	if len(warnings) != 1 || !strings.Contains(warnings[0], "full text preserved") {
-		t.Fatalf("warnings = %v, want preservation warning", warnings)
+	if len(bundle.Issues) != 1 || !strings.Contains(bundle.Issues[0].Message, "full text preserved") {
+		t.Fatalf("warnings = %v, want preservation warning", bundle.Issues)
 	}
 	if got, want := bundle.Tasks[0].Description, strings.Repeat("x", 50)+" FIXME: <truncated:50>"; got != want {
 		t.Fatalf("migrated title = %q, want %q", got, want)
@@ -109,12 +109,12 @@ func TestBuildBundlePreservesOverLimitLegacyTitleInMetadata(t *testing.T) {
 func TestDryRunDoesNotRequireOrMutateAStore(t *testing.T) {
 	t.Parallel()
 
-	bundle, _, err := migration.BuildBundle("project-alpha", []migration.LegacyTask{{
+	bundle, err := migration.BuildBundle(migration.Snapshot{ProjectID: "project-alpha", Tasks: []migration.LegacyTask{{
 		UUID:        firstUUID,
 		Project:     "parity",
 		Description: "Task",
 		Status:      "pending",
-	}})
+	}}})
 	if err != nil {
 		t.Fatalf("build dry-run bundle: %v", err)
 	}
@@ -134,7 +134,7 @@ func TestApplyIsIdempotentAndPreservesDependenciesAndAnnotations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("encode dependency fixture: %v", err)
 	}
-	bundle, _, err := migration.BuildBundle("project-alpha", []migration.LegacyTask{
+	bundle, err := migration.BuildBundle(migration.Snapshot{ProjectID: "project-alpha", Tasks: []migration.LegacyTask{
 		{
 			UUID:        firstUUID,
 			Project:     "parity",
@@ -161,7 +161,7 @@ func TestApplyIsIdempotentAndPreservesDependenciesAndAnnotations(t *testing.T) {
 			Status:      "pending",
 			Depends:     depends,
 		},
-	})
+	}})
 	if err != nil {
 		t.Fatalf("build idempotent bundle: %v", err)
 	}
@@ -218,21 +218,21 @@ func TestBuildBundleReportsUnresolvedDependency(t *testing.T) {
 	if err != nil {
 		t.Fatalf("encode dependency fixture: %v", err)
 	}
-	bundle, warnings, err := migration.BuildBundle("project-alpha", []migration.LegacyTask{{
+	bundle, err := migration.BuildBundle(migration.Snapshot{ProjectID: "project-alpha", Tasks: []migration.LegacyTask{{
 		ID:          1,
 		UUID:        firstUUID,
 		Project:     "parity",
 		Description: "Task",
 		Status:      "pending",
 		Depends:     depends,
-	}})
+	}}})
 	if err != nil {
 		t.Fatalf("unresolved dependency build error = %v, want record-level issue", err)
 	}
 	if len(bundle.Tasks) != 1 || len(bundle.Dependencies) != 0 {
 		t.Fatalf("unresolved dependency bundle = %#v, want task without edge", bundle)
 	}
-	if len(warnings) != 1 || !strings.Contains(warnings[0], "ERROR:") || !strings.Contains(warnings[0], "unresolved") {
-		t.Fatalf("unresolved dependency warnings = %v, want ERROR with unresolved guidance", warnings)
+	if len(bundle.Issues) != 1 || bundle.Issues[0].Severity != task.IssueError || !strings.Contains(bundle.Issues[0].Message, "unresolved") {
+		t.Fatalf("unresolved dependency warnings = %v, want ERROR with unresolved guidance", bundle.Issues)
 	}
 }

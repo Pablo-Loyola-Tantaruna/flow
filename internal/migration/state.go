@@ -9,8 +9,6 @@ import (
 	"slices"
 	"strings"
 	"time"
-
-	"github.com/jacazul-ai/flow/internal/task"
 )
 
 // LegacyFocusState is the JSON shape persisted by legacy FocusManager.
@@ -96,91 +94,6 @@ func LoadLegacyState(dataDir string) ([]LegacySession, error) {
 		sessions = append(sessions, session)
 	}
 	return sessions, nil
-}
-
-// BuildBundleWithState adds legacy focus and session state to a task bundle.
-func BuildBundleWithState(projectID string, source []LegacyTask, sessions []LegacySession) (task.ImportBundle, []string, error) {
-	return BuildBundleWithStateAndMap(projectID, source, sessions, LegacyMap{})
-}
-
-// BuildBundleWithStateAndMap applies explicit legacy prefix mappings while
-// adding legacy focus and session state to a task bundle.
-func BuildBundleWithStateAndMap(projectID string, source []LegacyTask, sessions []LegacySession, legacyMap LegacyMap) (task.ImportBundle, []string, error) {
-	bundle, warnings, err := BuildBundleWithMap(projectID, source, legacyMap)
-	if err != nil {
-		return task.ImportBundle{}, warnings, err
-	}
-	initiativeIDs := make(map[string]string, len(bundle.Initiatives))
-	for _, initiative := range bundle.Initiatives {
-		initiativeIDs[initiative.Name] = initiative.ID
-	}
-	taskIDs := make(map[string]string, len(bundle.Tasks))
-	for _, current := range bundle.Tasks {
-		taskIDs[current.ID] = current.ID
-	}
-
-	for _, sourceSession := range sessions {
-		sessionID := strings.TrimSpace(sourceSession.SessionID)
-		if sessionID == "" {
-			return task.ImportBundle{}, warnings, fmt.Errorf("legacy session ID cannot be empty")
-		}
-		focusedPlan := strings.TrimSpace(sourceSession.Focus.FocusedPlan)
-		if focusedPlan == "" {
-			focusedPlan = strings.TrimSpace(sourceSession.Focus.FocusedIni)
-		}
-		initiativeID := initiativeIDs[focusedPlan]
-		if focusedPlan != "" && initiativeID == "" {
-			warnings = append(warnings, fmt.Sprintf("session %s: focused initiative %q not found", sessionID, focusedPlan))
-		}
-		focusedTask, warning := resolveTaskReference(sourceSession.Focus.FocusedTaskUUID, taskIDs)
-		if warning != "" {
-			warnings = append(warnings, fmt.Sprintf("session %s: %s", sessionID, warning))
-		}
-		state := task.FocusState{
-			ProjectID:       projectID,
-			SessionID:       sessionID,
-			InitiativeID:    initiativeID,
-			FocusedTaskID:   focusedTask,
-			TaskStack:       []task.FocusEntry{},
-			PlansOfInterest: append([]string(nil), sourceSession.Focus.PlansOfInterest...),
-		}
-		if len(state.PlansOfInterest) == 0 {
-			state.PlansOfInterest = append(state.PlansOfInterest, sourceSession.Focus.InisOfInterest...)
-		}
-		for _, entry := range sourceSession.Focus.TaskTrack {
-			taskID, warning := resolveTaskReference(entry.UUID, taskIDs)
-			if warning != "" {
-				warnings = append(warnings, fmt.Sprintf("session %s: %s", sessionID, warning))
-				continue
-			}
-			plan := strings.TrimSpace(entry.Plan)
-			if plan == "" {
-				plan = strings.TrimSpace(entry.Ini)
-			}
-			state.TaskStack = append(state.TaskStack, task.FocusEntry{
-				TaskID:       taskID,
-				InitiativeID: initiativeIDs[plan],
-			})
-		}
-		bundle.Sessions = append(bundle.Sessions, task.ImportedSession{
-			State:     state,
-			UpdatedAt: sourceSession.NoteUpdatedAt,
-		})
-		if sourceSession.NoteContent != "" {
-			updatedAt := sourceSession.NoteUpdatedAt
-			if updatedAt == "" {
-				updatedAt = migrationTimestamp()
-			}
-			bundle.SessionNotes = append(bundle.SessionNotes, task.ImportedSessionNote{
-				ProjectID:      projectID,
-				SessionID:      sessionID,
-				Content:        sourceSession.NoteContent,
-				AcknowledgedAt: sourceSession.NoteAcknowledged,
-				UpdatedAt:      updatedAt,
-			})
-		}
-	}
-	return bundle, warnings, nil
 }
 
 func loadFocusFile(path string) (LegacyFocusState, error) {
