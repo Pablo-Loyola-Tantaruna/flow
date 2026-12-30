@@ -1,0 +1,150 @@
+== dry-run
+ERROR: task 11111111-1111-4111-8111-111111111111 history: invalid timestamp "never"
+ERROR: task 11111111-1111-4111-8111-111111111111 history event is missing source ID or type
+WARNING: task 22222222-2222-4222-8222-222222222222: mapped legacy mode prefix [TRIAGE] to INVESTIGATE
+WARNING: task 22222222-2222-4222-8222-222222222222: mapped legacy annotation kind "DONE" to OUTCOME
+WARNING: task 22222222-2222-4222-8222-222222222222: unknown annotation kind "ODD" retained as NOTE
+ERROR: task 33333333-3333-4333-8333-333333333333 entry: invalid timestamp "bad entry"
+ERROR: task 33333333-3333-4333-8333-333333333333 modified: invalid timestamp "bad modified"
+WARNING: task 33333333-3333-4333-8333-333333333333: unknown mode prefix [STRANGE] retained in description
+ERROR: task 33333333-3333-4333-8333-333333333333 due: invalid date "bad due"
+ERROR: task 33333333-3333-4333-8333-333333333333 wait: invalid date "bad wait"
+ERROR: task 33333333-3333-4333-8333-333333333333 start: invalid timestamp "bad start"
+ERROR: task 33333333-3333-4333-8333-333333333333 end: invalid timestamp "bad end"
+WARNING: task 33333333-3333-4333-8333-333333333333: unknown status "paused" mapped to pending
+WARNING: task 33333333-3333-4333-8333-333333333333: unknown priority "urgent" defaulted to M
+WARNING: task 77777777-7777-4777-8777-777777777777: title exceeded 120 characters; full text preserved in description
+ERROR: task 22222222-2222-4222-8222-222222222222 depends on itself
+ERROR: task 22222222-2222-4222-8222-222222222222 dependency "missing": unresolved source reference
+ERROR: task 33333333-3333-4333-8333-333333333333 dependencies: invalid dependency reference true
+WARNING: session global: task reference "nowhere" not found
+Migration dry-run: no changes written
+Records: created=7 updated=0 unchanged=0 dependencies=5 annotations=6 tags=3 history=0 issues=19
+ERROR: migration completed with record errors
+ACTION: Review the ERROR entries and correct the source snapshot before rerunning
+== apply
+ERROR: task 11111111-1111-4111-8111-111111111111 history: invalid timestamp "never"
+ERROR: task 11111111-1111-4111-8111-111111111111 history event is missing source ID or type
+WARNING: task 22222222-2222-4222-8222-222222222222: mapped legacy mode prefix [TRIAGE] to INVESTIGATE
+WARNING: task 22222222-2222-4222-8222-222222222222: mapped legacy annotation kind "DONE" to OUTCOME
+WARNING: task 22222222-2222-4222-8222-222222222222: unknown annotation kind "ODD" retained as NOTE
+ERROR: task 33333333-3333-4333-8333-333333333333 entry: invalid timestamp "bad entry"
+ERROR: task 33333333-3333-4333-8333-333333333333 modified: invalid timestamp "bad modified"
+WARNING: task 33333333-3333-4333-8333-333333333333: unknown mode prefix [STRANGE] retained in description
+ERROR: task 33333333-3333-4333-8333-333333333333 due: invalid date "bad due"
+ERROR: task 33333333-3333-4333-8333-333333333333 wait: invalid date "bad wait"
+ERROR: task 33333333-3333-4333-8333-333333333333 start: invalid timestamp "bad start"
+ERROR: task 33333333-3333-4333-8333-333333333333 end: invalid timestamp "bad end"
+WARNING: task 33333333-3333-4333-8333-333333333333: unknown status "paused" mapped to pending
+WARNING: task 33333333-3333-4333-8333-333333333333: unknown priority "urgent" defaulted to M
+WARNING: task 77777777-7777-4777-8777-777777777777: title exceeded 120 characters; full text preserved in description
+ERROR: task 22222222-2222-4222-8222-222222222222 depends on itself
+ERROR: task 22222222-2222-4222-8222-222222222222 dependency "missing": unresolved source reference
+ERROR: task 33333333-3333-4333-8333-333333333333 dependencies: invalid dependency reference true
+WARNING: session global: task reference "nowhere" not found
+Migration applied
+Records: created=11 updated=0 unchanged=0 dependencies=5 annotations=5 tags=3 history=2 issues=19
+ERROR: migration completed with record errors
+ACTION: Review the ERROR entries and correct the source snapshot before rerunning
+== apply again
+ERROR: task 11111111-1111-4111-8111-111111111111 history: invalid timestamp "never"
+ERROR: task 11111111-1111-4111-8111-111111111111 history event is missing source ID or type
+WARNING: task 22222222-2222-4222-8222-222222222222: mapped legacy mode prefix [TRIAGE] to INVESTIGATE
+WARNING: task 22222222-2222-4222-8222-222222222222: mapped legacy annotation kind "DONE" to OUTCOME
+WARNING: task 22222222-2222-4222-8222-222222222222: unknown annotation kind "ODD" retained as NOTE
+ERROR: task 33333333-3333-4333-8333-333333333333 entry: invalid timestamp "bad entry"
+ERROR: task 33333333-3333-4333-8333-333333333333 modified: invalid timestamp "bad modified"
+WARNING: task 33333333-3333-4333-8333-333333333333: unknown mode prefix [STRANGE] retained in description
+ERROR: task 33333333-3333-4333-8333-333333333333 due: invalid date "bad due"
+ERROR: task 33333333-3333-4333-8333-333333333333 wait: invalid date "bad wait"
+ERROR: task 33333333-3333-4333-8333-333333333333 start: invalid timestamp "bad start"
+ERROR: task 33333333-3333-4333-8333-333333333333 end: invalid timestamp "bad end"
+WARNING: task 33333333-3333-4333-8333-333333333333: unknown status "paused" mapped to pending
+WARNING: task 33333333-3333-4333-8333-333333333333: unknown priority "urgent" defaulted to M
+WARNING: task 77777777-7777-4777-8777-777777777777: title exceeded 120 characters; full text preserved in description
+ERROR: task 22222222-2222-4222-8222-222222222222 depends on itself
+ERROR: task 22222222-2222-4222-8222-222222222222 dependency "missing": unresolved source reference
+ERROR: task 33333333-3333-4333-8333-333333333333 dependencies: invalid dependency reference true
+WARNING: session global: task reference "nowhere" not found
+Backup: <path>
+Migration applied
+Records: created=0 updated=11 unchanged=0 dependencies=5 annotations=0 tags=3 history=2 issues=19
+ERROR: migration completed with record errors
+ACTION: Review the ERROR entries and correct the source snapshot before rerunning
+== initiatives
+id="7680d83f-2420-5659-a259-10250da45a92" project_id="project" name="alpha" status="active" external_ticket="" created_at="<now>" updated_at="<now>" metadata_json="{}" 
+id="c1756c70-ec5c-51e0-9b27-f2abbcc0b227" project_id="project" name="beta" status="backlog" external_ticket="" created_at="<now>" updated_at="<now>" metadata_json="{}" 
+id="73a1546b-e79c-59eb-bbba-08fb2685853c" project_id="project" name="gamma" status="active" external_ticket="" created_at="<now>" updated_at="<now>" metadata_json="{}" 
+id="fc1e91d6-429b-5862-bd06-706103e835c3" project_id="project" name="unscoped" status="active" external_ticket="" created_at="<now>" updated_at="<now>" metadata_json="{}" 
+== tasks
+id="11111111-1111-4111-8111-111111111111" initiative_id="7680d83f-2420-5659-a259-10250da45a92" description="Close the contract" mode="DESIGN" status="completed" outcome="Contract closed" external_ticket="#7" created_at="2020-01-01T00:00:00Z" updated_at="2020-01-02T00:00:00Z" started_at="2020-01-01T01:00:00Z" completed_at="2020-01-02T00:00:00Z" disposition="" due_at="" task_mode_code="1" priority="H" urgency="0" wait_until="" position="1" metadata_json="{}" bucket="active" 
+id="22222222-2222-4222-8222-222222222222" initiative_id="7680d83f-2420-5659-a259-10250da45a92" description="Mapped mode" mode="INVESTIGATE" status="active" outcome="[LEGACY:DONE] mapped kind" external_ticket="" created_at="2020-01-03T00:00:00Z" updated_at="2020-01-03T00:00:00Z" started_at="2020-01-03T00:00:00Z" completed_at="" disposition="" due_at="2020-01-10" task_mode_code="3" priority="M" urgency="4.5" wait_until="2020-01-05" position="2" metadata_json="{}" bucket="active" 
+id="33333333-3333-4333-8333-333333333333" initiative_id="7680d83f-2420-5659-a259-10250da45a92" description="[STRANGE] Unknown mode" mode="" status="pending" outcome="" external_ticket="" created_at="<now>" updated_at="<now>" started_at="" completed_at="" disposition="" due_at="" task_mode_code="0" priority="M" urgency="0" wait_until="" position="3" metadata_json="{}" bucket="archive" 
+id="44444444-4444-4444-8444-444444444444" initiative_id="c1756c70-ec5c-51e0-9b27-f2abbcc0b227" description="Paused work" mode="" status="pending" outcome="" external_ticket="" created_at="2020-01-04T00:00:00Z" updated_at="2020-01-04T00:00:00Z" started_at="" completed_at="" disposition="" due_at="" task_mode_code="0" priority="M" urgency="0" wait_until="" position="1" metadata_json="{}" bucket="active" 
+id="55555555-5555-4555-8555-555555555555" initiative_id="73a1546b-e79c-59eb-bbba-08fb2685853c" description="Dropped work" mode="" status="completed" outcome="" external_ticket="" created_at="2020-01-05T00:00:00Z" updated_at="2020-01-05T00:00:00Z" started_at="" completed_at="" disposition="discarded" due_at="" task_mode_code="0" priority="M" urgency="0" wait_until="" position="1" metadata_json="{}" bucket="trash" 
+id="66666666-6666-4666-8666-666666666666" initiative_id="73a1546b-e79c-59eb-bbba-08fb2685853c" description="Discarded by tag" mode="" status="completed" outcome="" external_ticket="" created_at="2020-01-06T00:00:00Z" updated_at="2020-01-06T00:00:00Z" started_at="" completed_at="" disposition="discarded" due_at="" task_mode_code="0" priority="M" urgency="0" wait_until="" position="2" metadata_json="{}" bucket="active" 
+id="77777777-7777-4777-8777-777777777777" initiative_id="fc1e91d6-429b-5862-bd06-706103e835c3" description="Long title Long title Long title Long title Long t FIXME: <truncated:50>" mode="" status="pending" outcome="" external_ticket="" created_at="2020-01-07T00:00:00Z" updated_at="2020-01-07T00:00:00Z" started_at="" completed_at="" disposition="" due_at="" task_mode_code="0" priority="M" urgency="0" wait_until="" position="1" metadata_json="{\"description\":\"Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title Long title\",\"fixmes\":[\"FIXME: \\u003ctruncated:50\\u003e\"]}" bucket="active" 
+== task_tags
+task_id="11111111-1111-4111-8111-111111111111" tag="api" 
+task_id="11111111-1111-4111-8111-111111111111" tag="core" 
+task_id="66666666-6666-4666-8666-666666666666" tag="old" 
+== task_dependencies
+task_id="22222222-2222-4222-8222-222222222222" depends_on_id="11111111-1111-4111-8111-111111111111" 
+task_id="44444444-4444-4444-8444-444444444444" depends_on_id="11111111-1111-4111-8111-111111111111" 
+task_id="44444444-4444-4444-8444-444444444444" depends_on_id="22222222-2222-4222-8222-222222222222" 
+task_id="44444444-4444-4444-8444-444444444444" depends_on_id="55555555-5555-4555-8555-555555555555" 
+task_id="77777777-7777-4777-8777-777777777777" depends_on_id="55555555-5555-4555-8555-555555555555" 
+== annotations
+id="1" task_id="11111111-1111-4111-8111-111111111111" kind="DECISION" body="Keep one table" created_at="2020-01-01T02:00:00Z" 
+id="2" task_id="11111111-1111-4111-8111-111111111111" kind="OUTCOME" body="Contract closed" created_at="2020-01-02T00:00:00Z" 
+id="3" task_id="22222222-2222-4222-8222-222222222222" kind="OUTCOME" body="[LEGACY:DONE] mapped kind" created_at="2020-01-03T00:00:00Z" 
+id="4" task_id="22222222-2222-4222-8222-222222222222" kind="NOTE" body="[LEGACY:ODD] unknown kind" created_at="2020-01-03T00:00:00Z" 
+id="5" task_id="22222222-2222-4222-8222-222222222222" kind="NOTE" body="(empty legacy annotation)" created_at="2020-01-03T00:00:00Z" 
+== workflow_history
+task_id="11111111-1111-4111-8111-111111111111" initiative_id="7680d83f-2420-5659-a259-10250da45a92" source="taskchampion" source_event_id="e1" sequence="1" event_type="create" property="" old_value="" new_value="" occurred_at="2020-01-01T00:00:00Z" actor="ana" session_id="" recorded_at="<now>" 
+task_id="11111111-1111-4111-8111-111111111111" initiative_id="7680d83f-2420-5659-a259-10250da45a92" source="taskchampion" source_event_id="e2" sequence="2" event_type="update" property="status" old_value="pending" new_value="completed" occurred_at="2020-01-01T00:00:00Z" actor="" session_id="s1" recorded_at="<now>" 
+== sessions
+project_id="project" session_id="global" focused_initiative_id="7680d83f-2420-5659-a259-10250da45a92" focused_task_id="22222222-2222-4222-8222-222222222222" task_stack_json="[{\"task_id\":\"22222222-2222-4222-8222-222222222222\",\"initiative_id\":\"7680d83f-2420-5659-a259-10250da45a92\"},{\"task_id\":\"44444444-4444-4444-8444-444444444444\",\"initiative_id\":\"c1756c70-ec5c-51e0-9b27-f2abbcc0b227\"}]" updated_at="2020-01-08T00:00:00Z" plans_of_interest_json="[\"beta\",\"alpha\"]" state="active" purged_at="" scope="ind" 
+project_id="project" session_id="s1" focused_initiative_id="73a1546b-e79c-59eb-bbba-08fb2685853c" focused_task_id="" task_stack_json="[]" updated_at="2020-01-08T00:00:00Z" plans_of_interest_json="null" state="active" purged_at="" scope="ind" 
+== session_dumps
+project_id="project" session_id="global" sequence="1" status="pending" created_at="2020-01-08T00:00:00Z" delivered_at="" acknowledged_at="" focus_summary="legacy session note" content_encoding="gzip" content_size="14" content_sha256="86ab44959053447d282385b0ec04b7d4e23845fb6640ef8246403f286f4f6b5d" updated_at="2020-01-08T00:00:00Z" scope="global" origin="legacy" 
+project_id="project" session_id="s1" sequence="1" status="read" created_at="2020-01-08T00:00:00Z" delivered_at="" acknowledged_at="2020-01-09T00:00:00Z" focus_summary="legacy session note" content_encoding="gzip" content_size="44" content_sha256="749253a49ce3b0df94df0f1c7ad49de9576cd80d0b19d6fc7742a822d02ffabe" updated_at="2020-01-08T00:00:00Z" scope="ind" origin="legacy" 
+== migration_issues
+id="1" project_id="project" severity="ERROR" message="task 11111111-1111-4111-8111-111111111111 history: invalid timestamp \"never\"" created_at="<now>" 
+id="2" project_id="project" severity="ERROR" message="task 11111111-1111-4111-8111-111111111111 history event is missing source ID or type" created_at="<now>" 
+id="3" project_id="project" severity="WARNING" message="task 22222222-2222-4222-8222-222222222222: mapped legacy mode prefix [TRIAGE] to INVESTIGATE" created_at="<now>" 
+id="4" project_id="project" severity="WARNING" message="task 22222222-2222-4222-8222-222222222222: mapped legacy annotation kind \"DONE\" to OUTCOME" created_at="<now>" 
+id="5" project_id="project" severity="WARNING" message="task 22222222-2222-4222-8222-222222222222: unknown annotation kind \"ODD\" retained as NOTE" created_at="<now>" 
+id="6" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 entry: invalid timestamp \"bad entry\"" created_at="<now>" 
+id="7" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 modified: invalid timestamp \"bad modified\"" created_at="<now>" 
+id="8" project_id="project" severity="WARNING" message="task 33333333-3333-4333-8333-333333333333: unknown mode prefix [STRANGE] retained in description" created_at="<now>" 
+id="9" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 due: invalid date \"bad due\"" created_at="<now>" 
+id="10" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 wait: invalid date \"bad wait\"" created_at="<now>" 
+id="11" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 start: invalid timestamp \"bad start\"" created_at="<now>" 
+id="12" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 end: invalid timestamp \"bad end\"" created_at="<now>" 
+id="13" project_id="project" severity="WARNING" message="task 33333333-3333-4333-8333-333333333333: unknown status \"paused\" mapped to pending" created_at="<now>" 
+id="14" project_id="project" severity="WARNING" message="task 33333333-3333-4333-8333-333333333333: unknown priority \"urgent\" defaulted to M" created_at="<now>" 
+id="15" project_id="project" severity="WARNING" message="task 77777777-7777-4777-8777-777777777777: title exceeded 120 characters; full text preserved in description" created_at="<now>" 
+id="16" project_id="project" severity="ERROR" message="task 22222222-2222-4222-8222-222222222222 depends on itself" created_at="<now>" 
+id="17" project_id="project" severity="ERROR" message="task 22222222-2222-4222-8222-222222222222 dependency \"missing\": unresolved source reference" created_at="<now>" 
+id="18" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 dependencies: invalid dependency reference true" created_at="<now>" 
+id="19" project_id="project" severity="WARNING" message="session global: task reference \"nowhere\" not found" created_at="<now>" 
+id="20" project_id="project" severity="ERROR" message="task 11111111-1111-4111-8111-111111111111 history: invalid timestamp \"never\"" created_at="<now>" 
+id="21" project_id="project" severity="ERROR" message="task 11111111-1111-4111-8111-111111111111 history event is missing source ID or type" created_at="<now>" 
+id="22" project_id="project" severity="WARNING" message="task 22222222-2222-4222-8222-222222222222: mapped legacy mode prefix [TRIAGE] to INVESTIGATE" created_at="<now>" 
+id="23" project_id="project" severity="WARNING" message="task 22222222-2222-4222-8222-222222222222: mapped legacy annotation kind \"DONE\" to OUTCOME" created_at="<now>" 
+id="24" project_id="project" severity="WARNING" message="task 22222222-2222-4222-8222-222222222222: unknown annotation kind \"ODD\" retained as NOTE" created_at="<now>" 
+id="25" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 entry: invalid timestamp \"bad entry\"" created_at="<now>" 
+id="26" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 modified: invalid timestamp \"bad modified\"" created_at="<now>" 
+id="27" project_id="project" severity="WARNING" message="task 33333333-3333-4333-8333-333333333333: unknown mode prefix [STRANGE] retained in description" created_at="<now>" 
+id="28" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 due: invalid date \"bad due\"" created_at="<now>" 
+id="29" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 wait: invalid date \"bad wait\"" created_at="<now>" 
+id="30" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 start: invalid timestamp \"bad start\"" created_at="<now>" 
+id="31" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 end: invalid timestamp \"bad end\"" created_at="<now>" 
+id="32" project_id="project" severity="WARNING" message="task 33333333-3333-4333-8333-333333333333: unknown status \"paused\" mapped to pending" created_at="<now>" 
+id="33" project_id="project" severity="WARNING" message="task 33333333-3333-4333-8333-333333333333: unknown priority \"urgent\" defaulted to M" created_at="<now>" 
+id="34" project_id="project" severity="WARNING" message="task 77777777-7777-4777-8777-777777777777: title exceeded 120 characters; full text preserved in description" created_at="<now>" 
+id="35" project_id="project" severity="ERROR" message="task 22222222-2222-4222-8222-222222222222 depends on itself" created_at="<now>" 
+id="36" project_id="project" severity="ERROR" message="task 22222222-2222-4222-8222-222222222222 dependency \"missing\": unresolved source reference" created_at="<now>" 
+id="37" project_id="project" severity="ERROR" message="task 33333333-3333-4333-8333-333333333333 dependencies: invalid dependency reference true" created_at="<now>" 
+id="38" project_id="project" severity="WARNING" message="session global: task reference \"nowhere\" not found" created_at="<now>" 

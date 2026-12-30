@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -64,4 +65,39 @@ func shortIDForTest(id string) string {
 		return id
 	}
 	return id[:8]
+}
+
+// comparePin checks output against testdata/name byte for byte and reports the
+// first line that differs. After an intended change, run the test with
+// FLOW_UPDATE_PINS=1 and review the diff.
+func comparePin(t *testing.T, name string, got string) {
+	t.Helper()
+
+	golden := filepath.Join("testdata", name)
+	if os.Getenv("FLOW_UPDATE_PINS") != "" {
+		if err := os.WriteFile(golden, []byte(got), 0o644); err != nil {
+			t.Fatalf("update pinned output: %v", err)
+		}
+		return
+	}
+	content, err := os.ReadFile(golden)
+	if err != nil {
+		t.Fatalf("read pinned output: %v", err)
+	}
+	if got == string(content) {
+		return
+	}
+	gotLines, wantLines := strings.Split(got, "\n"), strings.Split(string(content), "\n")
+	for index := range max(len(gotLines), len(wantLines)) {
+		gotLine, wantLine := "<end of output>", "<end of output>"
+		if index < len(gotLines) {
+			gotLine = gotLines[index]
+		}
+		if index < len(wantLines) {
+			wantLine = wantLines[index]
+		}
+		if gotLine != wantLine {
+			t.Fatalf("output changed at %s:%d\n got: %q\nwant: %q", golden, index+1, gotLine, wantLine)
+		}
+	}
 }
