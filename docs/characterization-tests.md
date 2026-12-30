@@ -60,7 +60,7 @@ Run the pin several times in a row before relying on it.
 
 ## Reference
 
-`report_pin_contract_test.go` pins `status`, `plans`, `ponder` and `next`
+`internal/contracttest/report_pin_test.go` pins `status`, `plans`, `ponder` and `next`
 before the query-count refactor of
 [#13](https://github.com/jacazul-ai/flow/issues/13). Its mutation record: of
 four mutations, the existing suite already caught three; only the pin caught

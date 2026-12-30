@@ -153,9 +153,10 @@ Preserve these domain contracts unless a design decision explicitly changes
 cmd/jczl-flow/    CLI executable entry point: main.go only
 cmd/jczl-silo/    development tool that generates silos: main.go only
 flow.go           public boundary: Run, Init, MigrateTaskwarrior, Env, Streams, EnvFromOS
-*_test.go         contract tests at the module root, through flow.Run
+*_test.go         tests of the public Go API: Run, Init, MigrateTaskwarrior, embedding
 internal/cli/      command implementations and command routing
 internal/config/   application-wide options and dispatch integration
+internal/contracttest/ command contract tests, through flow.Run; test files only
 internal/testharness/ isolated test fixtures and fake external commands
 internal/silo/     generated workflow data (silos) through flow.Run
 README.md         migration context and public design direction
@@ -237,7 +238,12 @@ Adopt the following composition style for `flow`:
   tests for validation and domain calls, plus contract tests through
   `flow.Run` for routing, help, exit status, stdout/stderr, project isolation,
   and actionable errors. They run in process with an explicit `Env` and
-  captured `Streams`; do not build the binary to test a command.
+  captured `Streams`; do not build the binary to test a command. They live in
+  `internal/contracttest`, in a file named after the behavior; only tests of
+  the public Go API stay at the module root.
+- Start each test with `t.Parallel()`. Leave it out only when the test changes
+  the process itself: `t.Setenv`, `t.Chdir`, a fake command on `PATH`, or the
+  process streams.
 - Use `t.TempDir()`, controlled environment variables, fake executables, local
   HTTP test servers, and controlled stdin. Tests must not use the developer's
   home directory, real Taskwarrior data, live network services, or production

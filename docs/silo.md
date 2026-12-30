@@ -36,7 +36,7 @@ invalid description leaves no database behind. It returns each task's short
 UUID keyed by description; tests use that map to replace generated UUIDs
 with stable placeholders.
 
-The report pin in `report_pin_contract_test.go` is the first consumer; see
+The report pin in `internal/contracttest/report_pin_test.go` is the first consumer; see
 [characterization-tests.md](characterization-tests.md).
 
 ## `jczl-silo`

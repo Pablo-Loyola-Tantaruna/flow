@@ -156,6 +156,7 @@ internal/storage/sqlite Store opened from the resolved database path
 
 internal/task           domain types and validation
 internal/migration      Taskwarrior snapshot import
+internal/contracttest   command contract tests through flow.Run, test files only
 internal/testharness    isolated fixtures for contract tests
 internal/silo           populates a project database through flow.Run
 ```

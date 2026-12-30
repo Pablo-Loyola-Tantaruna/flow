@@ -1,0 +1,151 @@
+package contracttest
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/jacazul-ai/flow/internal/silo"
+	"github.com/jacazul-ai/flow/internal/testharness"
+)
+
+// TestReportOutputOnChainedFixture is a characterization test: it pins the
+// exact output of the report commands before their query pattern changes, and
+// the golden stays frozen during that refactor (docs/characterization-tests.md).
+// The fixture covers a ticket at the head of a chain overridden by a nearer
+// one mid-chain (alpha), a chain with no ticket (beta), a mid-chain ticket
+// below an untagged head (gamma), completed and active tasks, and pending
+// positions interleaved across initiatives.
+func TestReportOutputOnChainedFixture(t *testing.T) {
+	t.Parallel()
+
+	harness := testharness.NewHarness(t, "project", "session")
+	ids := buildChainedReportFixture(t, harness)
+	for _, name := range []string{"alpha", "beta", "gamma"} {
+		ids[initiativeIDForTest(t, harness, name)[:8]] = "<" + name + ">"
+	}
+
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{
+			args: []string{"status", "--force"},
+			want: `══ Plan: ALL ACTIVE ══
+PENDING:
+- [<G1>] G1
+- [<A2>] [#ROOT-1] A2
+- [<B2>] B2
+- [<G2>] [#MID-2] G2
+- [<A3>] [#MID-3] A3
+- [<B3>] B3
+- [<G3>] [#MID-2] G3
+- [<A4>] [#MID-3] A4
+COMPLETED:
+- [<A1>] [#ROOT-1] A1
+- [<B1>] B1
+`,
+		},
+		{
+			args: []string{"status", "alpha", "--force"},
+			want: `══ Plan: alpha ══
+PENDING:
+- [<A2>] [#ROOT-1] A2
+- [<A3>] [#MID-3] A3
+- [<A4>] [#MID-3] A4
+COMPLETED:
+- [<A1>] [#ROOT-1] A1
+`,
+		},
+		{
+			args: []string{"status", "gamma", "--force"},
+			want: `══ Plan: gamma ══
+PENDING:
+- [<G1>] G1
+- [<G2>] [#MID-2] G2
+- [<G3>] [#MID-2] G3
+`,
+		},
+		{
+			args: []string{"plans", "--force"},
+			want: `PROJECT: project
+INITIATIVES:
+- [ACTIVE] alpha [id:<alpha>] pending:3 active:0 completed:1 blocked:2
+- [ACTIVE] beta [id:<beta>] pending:2 active:0 completed:1 blocked:1
+- [ACTIVE] gamma [id:<gamma>] pending:2 active:1 completed:0 blocked:2
+`,
+		},
+		{
+			args: []string{"ponder", "--force"},
+			want: `PROJECT: project
+
+SESSION CONTEXT:
+  Focus: None | Task: None
+
+[PULSE SUMMARY]
+  Focused: None | Plans: 3 | Done Today: 2
+  Health | Pending: 8 | Active: 1 | Overdue: 0
+  Global | Pending: 8 | Active: 1 | Registry: 0 Arch / 0 Trash
+
+[TASK LANDSCAPE]
+  alpha | Active: 0 | Ready: 1 | Total: 3
+  beta | Active: 0 | Ready: 1 | Total: 2
+  gamma | Active: 1 | Ready: 0 | Total: 3
+
+[TACTICAL READOUT]
+- [ACTIVE] <G1> | -------- | gamma |  | G1 | [16.9]
+- [PENDING] <A2> | -------- | alpha |  | A2 | [12.9]
+- [PENDING] <B2> | -------- | beta |  | B2 | [12.9]
+- [PENDING] <G2> | -------- | gamma |  | G2 | [7.9]
+- [PENDING] <A3> | -------- | alpha |  | A3 | [7.9]
+- [PENDING] <B3> | -------- | beta |  | B3 | [-0.1]
+- [PENDING] <G3> | -------- | gamma |  | G3 | [-0.1]
+- [PENDING] <A4> | -------- | alpha |  | A4 | [-0.1]
+
+`,
+		},
+		{
+			args: []string{"next"},
+			want: "<A2> A2\n<B2> B2\n",
+		},
+		{
+			args: []string{"next", "alpha"},
+			want: "<A2> A2\n",
+		},
+	} {
+		output, err := runFlow(t, harness, tc.args...)
+		if err != nil {
+			t.Fatalf("run %v: %v\n%s", tc.args, err, output)
+		}
+		if got := replaceIDs(output, ids); got != tc.want {
+			t.Errorf("%v output changed\n--- got\n%s--- want\n%s", tc.args, got, tc.want)
+		}
+	}
+}
+
+// buildChainedReportFixture generates the fixture silo and returns each
+// task's short UUID mapped to a <description> placeholder.
+func buildChainedReportFixture(t *testing.T, harness *testharness.Harness) map[string]string {
+	t.Helper()
+
+	created, err := silo.Generate(context.Background(), flowEnv(harness), []silo.Chain{
+		{Name: "alpha", Tasks: []string{"A1", "A2", "A3", "A4"}, Tickets: map[int]string{0: "#ROOT-1", 2: "#MID-3"}, Completed: 1},
+		{Name: "beta", Tasks: []string{"B1", "B2", "B3"}, Completed: 1},
+		{Name: "gamma", Tasks: []string{"G1", "G2", "G3"}, Tickets: map[int]string{1: "#MID-2"}, Active: true},
+	})
+	if err != nil {
+		t.Fatalf("generate report fixture: %v", err)
+	}
+	ids := make(map[string]string, len(created))
+	for description, id := range created {
+		ids[id] = "<" + description + ">"
+	}
+	return ids
+}
+
+func replaceIDs(output string, ids map[string]string) string {
+	for id, placeholder := range ids {
+		output = strings.ReplaceAll(output, id, placeholder)
+	}
+	return output
+}
