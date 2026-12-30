@@ -49,68 +49,19 @@ go install github.com/jacazul-ai/flow/cmd/jczl-flow@latest
 The module root is the only public package. Everything else stays under
 `internal/`, which the Go toolchain prevents other modules from importing.
 
-```go
-package flow
+`go doc github.com/jacazul-ai/flow` is the reference for the exact types. The
+entry points are:
 
-// Run executes one flow command and returns its process exit status.
-func Run(ctx context.Context, args []string, env Env, streams Streams) int
+| Entry point | Purpose |
+|---|---|
+| `Run` | Execute one command with explicit args, `Env` and `Streams`; return its exit status |
+| `EnvFromOS` | Build `Env` from the process environment, for standalone executables only |
+| `Init` | Settle the project database and return what changed, printing nothing |
+| `MigrateTaskwarrior` | Migrate an export into a new database, printing nothing |
 
-// Env is the resolved runtime context for one invocation.
-type Env struct {
-	ProjectID    string
-	SessionID    string
-	DatabasePath string
-	Home         string
-}
-
-// Streams are the invocation's standard streams.
-type Streams struct {
-	Stdin  io.Reader
-	Stdout io.Writer
-	Stderr io.Writer
-}
-
-// EnvFromOS builds Env from process environment for standalone executables.
-func EnvFromOS() Env
-
-// Init settles the project database and returns what changed, printing nothing.
-func Init(ctx context.Context, env Env) (InitResult, error)
-
-// InitResult describes what Init changed in the project database.
-type InitResult struct {
-	Path, LegacyPath         string
-	Moved, Created, Upgraded bool
-	From, To                 int64
-	Origin                   *MigrationOrigin // nil unless migrated
-}
-
-// MigrationOrigin is the legacy source a database was migrated from.
-type MigrationOrigin struct {
-	Path       string
-	MigratedAt time.Time
-}
-
-// MigrateTaskwarrior migrates an export into a new database, printing nothing.
-func MigrateTaskwarrior(ctx context.Context, env Env, options MigrateOptions) (MigrateResult, error)
-
-// MigrateOptions selects the export, the origin to record with it, and the
-// optional legacy focus and session directory.
-type MigrateOptions struct {
-	Source, Origin, LegacyDataDir string
-	Apply                         bool
-}
-
-// MigrateResult describes what a migration validated or wrote.
-type MigrateResult struct {
-	Applied bool
-	Records MigrateCounts  // Created, Updated, Unchanged, Dependencies, ...
-	Issues  []MigrateIssue // Severity, Message
-}
-
-// Error classes for errors.Is; the messages carry the ACTION.
-var ErrSchemaNewer, ErrDatabaseConflict error
-var ErrDatabaseExists, ErrMigrationRecordErrors error
-```
+Failures are classified with `errors.Is` against `ErrSchemaNewer`,
+`ErrDatabaseConflict`, `ErrDatabaseExists` and `ErrMigrationRecordErrors`; the
+messages carry the `ACTION:`.
 
 Rules:
 
