@@ -4,13 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-
-	"github.com/pressly/goose/v3"
 )
-
-func init() {
-	goose.AddNamedMigrationContext("00019_session_notes_to_dumps.go", upSessionNotesToDumps, downSessionNotesToDumps)
-}
 
 // legacySessionNote is one row of the retired session_notes table.
 type legacySessionNote struct {

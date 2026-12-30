@@ -202,11 +202,12 @@ cache lives in `cache_entries`, scoped by project and session.
 
 Schema evolution uses Pressly Goose as an embedded library, not as a CLI
 subprocess. `Store` applies pending migrations when it opens a database. The
-provider has eleven ordered migration steps:
+provider reads only the store's own migrations, never the process-wide goose
+registry, so a host program that also uses goose stays separate. The ordered
+steps are:
 
 1. initial schema;
-2. task lifecycle columns (a Go migration, so it can add missing columns to
-   databases created by the earlier migration runner);
+2. task lifecycle columns;
 3. roadmap ledger;
 4. native session notes (retired by 19);
 5. task due dates;

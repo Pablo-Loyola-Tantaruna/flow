@@ -454,6 +454,8 @@ func (s *Store) migrate(ctx context.Context, databaseExists bool, notice Migrati
 		s.db,
 		migrationFS,
 		goose.WithLogger(goose.NopLogger()),
+		goose.WithDisableGlobalRegistry(true),
+		goose.WithGoMigrations(goMigrations()...),
 	)
 	if err != nil {
 		return fmt.Errorf("create migration provider: %w", err)
