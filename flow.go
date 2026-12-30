@@ -127,6 +127,8 @@ func Run(ctx context.Context, args []string, env Env, streams Streams) int {
 
 	opts := appOptions(ctx, env, stdout, stderr)
 	parser := flags.NewParser(&opts, flags.Default&^flags.PrintErrors)
+	// NewParser takes the name from os.Args[0], which belongs to the host.
+	parser.Name = "jczl-flow"
 	parser.Usage = "[Options] command"
 	parser.CommandHandler = config.WithAppOptions(&opts)
 

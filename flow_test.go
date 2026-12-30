@@ -294,3 +294,20 @@ func TestRunSeparatesCommandFailuresFromSyntaxErrors(t *testing.T) {
 		}
 	})
 }
+
+// The program name belongs to the engine. Read from os.Args[0], it would be
+// the name of whatever program embeds flow.
+func TestUsageErrorsNameTheCommand(t *testing.T) {
+	t.Parallel()
+
+	code, _, stderr := run(t, context.Background(), flow.Env{Home: t.TempDir()}, "no-such-command")
+	if code != 1 {
+		t.Fatalf("exit = %d, want 1", code)
+	}
+	if !strings.Contains(stderr, "Usage:\n  jczl-flow [Options] command <command>\n") {
+		t.Fatalf("stderr = %q, want usage that names jczl-flow", stderr)
+	}
+	if host := filepath.Base(os.Args[0]); strings.Contains(stderr, host) {
+		t.Fatalf("stderr = %q, leaked the host program name %q", stderr, host)
+	}
+}
